@@ -5,17 +5,15 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Picture, PostEntry, projectStatusLabels } from '@/components/SiteContent'
 import { getCMS, mediaFile } from '@/lib/public-content'
 import { pageMetadata } from '@/lib/page-metadata'
+import { readProject, readProjectArticles } from '@/lib/project-queries'
 import '../projects.css'
 
 type PageProps = { params: Promise<{ slug: string }> }
 
 const findProject = cache(async (slug: string) => {
-  const cms = await getCMS()
-  const { docs } = await cms.find({
-    collection: 'projects', where: { slug: { equals: slug } }, limit: 1, depth: 1, overrideAccess: false,
-  })
-  if (!docs[0]) notFound()
-  return docs[0]
+  const project = await readProject(await getCMS(), slug)
+  if (!project) notFound()
+  return project
 })
 
 export async function generateMetadata({ params }: PageProps) {
@@ -38,14 +36,7 @@ export default async function ProjectDetail({ params }: PageProps) {
   const category = typeof project.category === 'object' ? project.category : null
   const cover = mediaFile(project.cover)
   const screenshots = (project.gallery ?? []).map(mediaFile).filter(media => media !== null)
-  const postIDs = (project.relatedPosts ?? []).map(post => typeof post === 'number' ? post : post.id)
-  const articles = await cms.find({
-    collection: 'posts', overrideAccess: false, depth: 1, pagination: false, sort: ['-publishedAt', 'id'],
-    where: { or: [
-      { relatedProjects: { contains: project.id } },
-      ...(postIDs.length ? [{ id: { in: postIDs } }] : []),
-    ] },
-  })
+  const articles = await readProjectArticles(cms, project)
   const sections = [
     ['核心功能', project.features], ['技术架构', project.architecture],
     ['关键实现', project.implementation], ['技术难点', project.challenges], ['项目成果', project.results],
@@ -76,8 +67,8 @@ export default async function ProjectDetail({ params }: PageProps) {
       {project.demoURL && <a href={project.demoURL}>在线体验</a>}
       {project.githubURL && <a href={project.githubURL}>GitHub 源码</a>}
     </div></CaseSection>}
-    {!!articles.docs.length && <CaseSection title="相关文章">
-      {articles.docs.map(post => <PostEntry key={post.id} post={post} />)}
+    {!!articles.length && <CaseSection title="相关文章">
+      {articles.map(post => <PostEntry key={post.id} post={post} />)}
     </CaseSection>}
   </main>
 }

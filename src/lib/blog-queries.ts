@@ -1,5 +1,6 @@
 import type { Payload, Where } from 'payload'
 import type { Category, Post, Tag } from '../payload-types'
+import { detailPopulate, postCardFields } from './content-projections'
 
 export type ArchiveFilter = { field: 'category'; term: Category } | { field: 'tags'; term: Tag }
 export const postsPerPage = 12
@@ -17,13 +18,13 @@ export async function readArchive(cms: Payload, page: number, filter?: ArchiveFi
   return cms.find({
     collection: 'posts', where, draft: false, overrideAccess: false, depth: 1,
     limit: postsPerPage, page, sort: ['-publishedAt', '-id'],
-    select: { title:true, slug:true, summary:true, cover:true, publishedAt:true, createdAt:true, category:true, tags:true, featured:true },
+    select: postCardFields,
   })
 }
 
 export async function readPost(cms: Payload, slug: string) {
   const posts = await cms.find({ collection: 'posts', where: { slug: { equals: slug }, _status:{equals:'published'} },
-    overrideAccess: false, draft:false, depth:2, limit:1 })
+    overrideAccess: false, draft:false, depth:2, populate: detailPopulate, limit:1 })
   return posts.docs[0] ?? null
 }
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {test} from 'node:test'
 import {getPayload} from 'payload'
+import sharp from 'sharp'
 import {paragraphs} from '../../src/lib/paragraphs'
 
 test('published archive, taxonomies, article navigation and authenticated preview', async () => {
@@ -24,6 +25,9 @@ test('published archive, taxonomies, article navigation and authenticated previe
   const tag=await cms.create({collection:'tags',data:{name:prefix,slug:prefix}})
   const password=randomUUID()
   const user=await cms.create({collection:'users',data:{email:prefix+'@example.test',password}})
+  const image=await sharp({create:{width:12,height:8,channels:3,background:'#b1b0b0'}}).png().toBuffer()
+  const media=await cms.create({collection:'media',data:{alt:'Embedded '+prefix},
+    file:{data:image,name:prefix+'.png',size:image.length,mimetype:'image/png'}})
   const get=(path:string, headers?:Record<string,string>)=>fetch(new URL(path,origin),{headers})
   try {
     for(const suffix of ['older','draft','newer']) {
@@ -34,7 +38,13 @@ test('published archive, taxonomies, article navigation and authenticated previe
       }})
       posts.push(created.id)
     }
-    await cms.update({collection:'posts',id:posts[2],data:{relatedPosts:[posts[0],posts[1]]}})
+    body.root.children.push(
+      {type:'upload',version:3,relationTo:'media',value:media.id,fields:{}},
+      {...paragraph,children:[{...paragraph,type:'link',version:3,
+        fields:{linkType:'internal',doc:{relationTo:'posts',value:posts[0]}},
+        children:paragraphs('Linked article in body').root.children[0].children}]},
+    )
+    await cms.update({collection:'posts',id:posts[2],data:{body,relatedPosts:[posts[0],posts[1]]}})
     for(const url of ['/blog','/blog/category/'+prefix,'/blog/tag/'+prefix]){
       const response=await get(url)
       assert.equal(response.status,200)
@@ -46,6 +56,9 @@ test('published archive, taxonomies, article navigation and authenticated previe
     for(const expected of ['id="section-1"','id="section-2"','href="#section-2"','hljs-keyword','复制代码','复制分享链接','上一篇','相关文章',prefix+'-older']){
       assert.ok(html.includes(expected),expected)
     }
+    assert.ok(html.includes('alt="Embedded '+prefix+'"'))
+    assert.ok(html.includes('/api/media/file/'+media.filename))
+    assert.match(html,new RegExp('<a[^>]*href="/blog/'+prefix+'-older"[^>]*>Linked article in body</a>'))
     assert.ok(!html.includes(prefix+'-draft'))
     for(const url of ['/blog/'+prefix+'-draft','/preview/posts/'+posts[1],'/blog/tag/missing-'+prefix]){
       const response=await get(url)
@@ -59,6 +72,7 @@ test('published archive, taxonomies, article navigation and authenticated previe
     assert.ok(!previewHTML.includes('复制分享链接'))
   } finally {
     for(const id of posts.reverse()) await cms.delete({collection:'posts',id})
+    await cms.delete({collection:'media',id:media.id})
     await cms.delete({collection:'categories',id:term.id})
     await cms.delete({collection:'tags',id:tag.id})
     await cms.delete({collection:'users',id:user.id})
