@@ -17,11 +17,13 @@ export default async function Home() {
   const home = await readHomePage(await getCMS())
   const { projects, posts } = home
   const profile = home.sections.some(section => section.kind === 'intro') ? await getProfile() : null
+  const introFirst = home.sections[0]?.kind === 'intro'
+  const IntroHeading = introFirst ? 'h1' : 'h2'
   const avatar = mediaFile(profile?.avatar)
   const modules: Record<string,ReactNode> = {
     intro: profile && <section className="hero"><div className="hero-copy">
       <div className="hero-kicker">{avatar ? <Picture media={avatar} sizes="38px"/> : <span className="small-rule"/>}{profile.role || '个人作品集'}</div>
-      <h1>{profile.name}<i aria-hidden="true">.</i></h1>
+      <IntroHeading className="hero-title">{profile.name}<i aria-hidden="true">.</i></IntroHeading>
       <p>{profile.tagline || '这里收录我的技术作品、开发手记与开源记录。'}</p>
       <div className="hero-actions"><Link className="primary" href="/projects">浏览作品</Link><Link className="secondary" href="/blog">阅读博客</Link></div>
       <Contacts profile={profile}/>
@@ -31,5 +33,8 @@ export default async function Home() {
     contributions:<Section title="开源贡献">{home.contributions?.length ? <ContributionList items={home.contributions}/> : <p className="empty">暂无公开的贡献记录。</p>}</Section>,
     updates:<Section title="近期动态">{home.updates?.length ? home.updates.map(u=><div className="note-row" key={u.id || u.date}><time dateTime={u.date}>{formatDate(u.date)}</time><p>{u.text}</p></div>) : <p className="empty">暂无近期动态。</p>}</Section>,
   }
-  return <main className="wrap">{home.sections.map(s=><div key={s.kind}>{modules[s.kind]}</div>)}</main>
+  return <main className="wrap">
+    {!introFirst && <h1 className="sr-only">首页</h1>}
+    {home.sections.map(s=><div key={s.kind}>{modules[s.kind]}</div>)}
+  </main>
 }

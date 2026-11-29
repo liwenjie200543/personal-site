@@ -54,8 +54,8 @@ button { cursor:pointer }
 .hero-kicker img { width:38px; height:38px; object-fit:cover; border-radius:50% }
 .small-rule { width:30px; height:2px; background:var(--accent) }
 h1,h2,h3,p { margin:0 }
-.hero h1,.page-title h1 { font-family:var(--serif); font-size:clamp(3.8rem,7.2vw,6.9rem); line-height:1.06; letter-spacing:-.065em; font-weight:500; overflow-wrap:anywhere; margin:20px 0 }
-.hero h1 i { color:var(--accent) }
+.hero-title,.page-title h1 { font-family:var(--serif); font-size:clamp(3.8rem,7.2vw,6.9rem); line-height:1.06; letter-spacing:-.065em; font-weight:500; overflow-wrap:anywhere; margin:20px 0 }
+.hero-title i { color:var(--accent) }
 .hero-copy > p,.page-title > p:not(.eyeline) { font-size:clamp(1rem,1.35vw,1.18rem); line-height:1.85; color:var(--muted); max-width:36em }
 .hero-actions { gap:12px; margin:29px 0 20px; flex-wrap:wrap }
 .primary,.secondary { display:inline-flex; align-items:center; justify-content:center; min-height:45px; padding:8px 20px; font-weight:600; font-size:.92rem; border:1px solid var(--rule); border-radius:3px }
@@ -67,7 +67,7 @@ h1,h2,h3,p { margin:0 }
 .home-section { padding:34px 0 40px; border-top:1px solid var(--rule) }
 .section-heading { justify-content:space-between; gap:16px; margin-bottom:24px }
 h2,.section-heading h2 { font:600 clamp(1.45rem,2.4vw,2.1rem)/1.35 var(--serif); letter-spacing:-.035em }
-h3 { font:600 clamp(1.25rem,2vw,1.7rem)/1.35 var(--serif) }
+h3,.entry-heading { font:600 clamp(1.25rem,2vw,1.7rem)/1.35 var(--serif) }
 .section-heading>a { color:var(--muted); font-size:.9rem }
 .project-entry { display:grid; grid-template-columns:1.08fr 1fr; align-items:center; gap:clamp(22px,5vw,65px); margin:20px 0 }
 .project-entry + .project-entry { margin-top:32px }
@@ -75,7 +75,7 @@ h3 { font:600 clamp(1.25rem,2vw,1.7rem)/1.35 var(--serif) }
 .project-visual img,.type-cover { width:100%; aspect-ratio:2.1; object-fit:cover }
 .type-cover { background:#274837; color:#e8efcc; display:grid; place-items:center; padding:8%; border:10px solid #bbcab4; outline:1px solid #a6b99f; outline-offset:-1px }
 .type-cover span { font:italic 500 clamp(1.7rem,4vw,3.8rem)/1.1 var(--serif); letter-spacing:-.065em; text-align:center }
-.project-copy h3,.post-entry h3 { margin:9px 0 }
+.entry-heading { margin:9px 0; letter-spacing:normal }
 .project-copy p,.post-entry p,.empty,.friend-list p,.note-row p,.footer p,.footer small { color:var(--muted) }
 .tags { gap:7px; margin:12px 0 }
 .tags span,.tags a { padding:2px 8px; font-size:.82rem; background:var(--wash); border-radius:2px }
@@ -105,7 +105,7 @@ h3 { font:600 clamp(1.25rem,2vw,1.7rem)/1.35 var(--serif) }
   .mast nav { gap:14px; font-size:.87rem }
   .hero { grid-template-columns:1fr; gap:24px; padding:36px 0 }
   .hero-art img { aspect-ratio:1.85 }
-  .hero h1 { margin:15px 0 }
+  .hero-title { margin:15px 0 }
   .hero-actions { margin:19px 0 12px }
   .project-entry,.friend-list { grid-template-columns:1fr }
   .note-row { grid-template-columns:1fr; gap:8px }

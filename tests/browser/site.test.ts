@@ -39,6 +39,7 @@ test(
         await cms.updateGlobal({ slug: 'profile', data: { tagline: profile.tagline } })
         await cms.updateGlobal({ slug: 'home-page', data: { sections: home.sections } })
         await cms.delete({ collection: 'posts', where: { slug: { equals: slug } } })
+        await cms.delete({ collection: 'tags', where: { slug: { equals: slug } } })
         await cms.delete({ collection: 'projects', where: { slug: { equals: slug } } })
         await cms.delete({ collection: 'friends', where: { name: { equals: slug } } })
         await cms.delete({ collection: 'media', where: { alt: { equals: slug } } })
@@ -186,6 +187,48 @@ test(
       )
       await visitor.goto('/about')
       await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(profile.name)
+    })
+
+    await t.test('archive entries are level two and related case-study entries are level three', async () => {
+      const tag = await cms.create({ collection: 'tags', data: { slug, name: slug } })
+      await cms.update({ collection: 'posts', where: { slug: { equals: slug } }, data: { tags: [tag.id] } })
+      for (const path of ['/projects', '/blog', '/blog/category/practice', '/blog/tag/' + slug]) {
+        await visitor.goto(path)
+        const main = visitor.getByRole('main')
+        await expect(main.getByRole('heading', { level: 1 })).toHaveCount(1)
+        const cards = main.getByRole('article')
+        expect(await cards.count(), path).toBeGreaterThan(0)
+        await expect(cards.getByRole('heading', { level: 2 })).toHaveCount(await cards.count())
+      }
+      await visitor.goto('/projects/personal-site')
+      const related = visitor.getByRole('heading', { name: '相关文章', level: 2 }).locator('..')
+      await expect(related.getByRole('heading', { level: 3 }).first()).toBeVisible()
+    })
+
+    await t.test('the homepage starts with one level-one heading for each intro position', async () => {
+      const main = visitor.getByRole('main')
+      const title = main.getByRole('heading', { level: 1 })
+      const intro = { kind: 'intro', visible: true } as const
+      const projects = { kind: 'projects', visible: true } as const
+      for (const sections of [[intro, projects], [projects, intro], [{ ...intro, visible: false }, projects], []]) {
+        await cms.updateGlobal({ slug: 'home-page', data: { sections } })
+        await visitor.goto('/')
+        const introFirst = sections[0]?.kind === 'intro' && sections[0].visible
+        const name = introFirst ? profile.name : '首页'
+        await expect(title).toHaveCount(1)
+        await expect(title).toHaveAccessibleName(name)
+        await expect(main.getByRole('heading').first()).toHaveAccessibleName(name)
+        if (sections.includes(projects)) {
+          await expect(main.getByRole('heading', { level: 2, name: '精选作品' })).toBeVisible()
+          await expect(main.getByRole('heading', { level: 3 }).first()).toBeVisible()
+        }
+        if (sections[1]?.kind === 'intro') {
+          await expect(main.getByRole('heading', { level: 2, name: profile.name })).toBeVisible()
+        } else if (!introFirst) {
+          await expect(main.getByRole('heading', { name: profile.name })).toHaveCount(0)
+        }
+      }
+      await cms.updateGlobal({ slug: 'home-page', data: { sections: home.sections } })
     })
 
     await t.test('hide a homepage module through its CMS visibility control', async () => {
