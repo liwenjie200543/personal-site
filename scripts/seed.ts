@@ -42,11 +42,17 @@ async function seed(cms: Payload) {
   }
   const home = await cms.findGlobal({slug:'home-page',depth:0})
   if (!home.updatedAt) {
-    await cms.updateGlobal({slug:'home-page',data:{projects:projects.map(item=>item.id),contributions}})
+    await cms.updateGlobal({slug:'home-page',data:{
+      projects: projects.map(item=>item.id), contributions,
+      updates: [{date:'2026-11-29T18:50:40Z',text:'博客归档、富文本阅读和草稿预览已随 PR #15 合入站点主分支。'}],
+    }})
   }
   const profile = await cms.findGlobal({slug:'profile',depth:0})
   if (!profile.updatedAt) {
-    await cms.updateGlobal({slug:'profile',data:{githubURL:'https://github.com/liwenjie200543'}})
+    await cms.updateGlobal({slug:'profile',data:{
+      githubURL:'https://github.com/liwenjie200543',
+      tagline:'我开发终端编码工具 KuseCode，也向开源项目提交改动。这里收录作品和实现过程。',
+    }})
   }
   await cms.kv.set(completedKey,true)
 }

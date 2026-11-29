@@ -79,12 +79,14 @@ home_url="$SITE_URL/api/globals/home-page"
 profile_url="$SITE_URL/api/globals/profile"
 https "$home_url?depth=1" | jq -e '
   [.projects[].slug] == ["personal-site","kusecode"]
+  and (.updates[0].text | contains("PR #15"))
+  and (.updates[0].date | startswith("2026-11-29T18:50:40"))
   and [.contributions[].prURL] == [
     "https://github.com/apache/magpie/pull/2499",
     "https://github.com/assistant-ui/assistant-ui/pull/10773",
     "https://github.com/OpenHands/OpenHands/pull/19275"
   ]' >/dev/null
-https "$profile_url" | jq -e '.githubURL == "https://github.com/liwenjie200543"' >/dev/null
+https "$profile_url" | jq -e '.githubURL == "https://github.com/liwenjie200543" and (.tagline | contains("KuseCode"))' >/dev/null
 kuse_id=$(https "$SITE_URL/api/projects?where%5Bslug%5D%5Bequals%5D=kusecode" | jq -er '.docs[0].id')
 editor_token=$(https -H 'Content-Type: application/json' --data-binary "@$state/login.json" "$SITE_URL/api/users/login" | jq -er '.token')
 echo "::add-mask::$editor_token"
