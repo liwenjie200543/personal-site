@@ -58,7 +58,8 @@ jobs:
           docker compose up -d app
           test "$(docker compose port app 3000)" = '127.0.0.1:13000'
           test "$(docker compose port db 5432)" = '127.0.0.1:55432'
-          curl --retry 12 --retry-connrefused --retry-delay 2 --max-time 150 -fsS "$SITE_URL/projects/kusecode" -o "$RUNNER_TEMP/dev-project.html"
+          # Docker publishes the host port before the Next.js process starts listening.
+          curl --retry 12 --retry-all-errors --retry-delay 2 --retry-max-time 150 --max-time 120 -fsS "$SITE_URL/projects/kusecode" -o "$RUNNER_TEMP/dev-project.html"
           grep -q 'KuseCode' "$RUNNER_TEMP/dev-project.html"
           project=$(curl -fsS "$SITE_URL/api/projects?where%5Bslug%5D%5Bequals%5D=kusecode&depth=1")
           media=$(jq -er '.docs[0].cover.filename | @uri' <<< "$project")
