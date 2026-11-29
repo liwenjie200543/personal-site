@@ -1,7 +1,8 @@
+import { pageMetadata } from '../../../lib/page-metadata'
 import { getCMS, mediaFile } from '../../../lib/public-content'
 import { Picture } from '../../../components/SiteContent'
 
-export const metadata = {title:'友情链接'}
+export const generateMetadata = () => pageMetadata({path:'/friends',title:'友情链接'})
 export default async function Friends() {
   const cms = await getCMS()
   const {docs} = await cms.find({collection:'friends',overrideAccess:false,pagination:false,sort:['sortOrder','name'],depth:1})
