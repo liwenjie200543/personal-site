@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { themePreference, themeStorageKey } from '../lib/theme'
 
 export function ThemeSwitch() {
@@ -30,10 +30,50 @@ export function ThemeSwitch() {
   }}><span aria-hidden="true">{dark ? '☀' : '◐'}</span></button>
 }
 
-export function CopyButton({text, label}: {text:string;label:string}) {
-  const [state, setState] = useState('')
-  return <button type="button" className="text-button" onClick={async () => {
-    try { await navigator.clipboard.writeText(text); setState('已复制') }
-    catch { setState('请手动复制') }
-  }}><span aria-live="polite">{state || label}</span></button>
+function openManualCopy(dialog: HTMLDialogElement | null) {
+  if (!dialog || dialog.open) return
+  dialog.showModal()
+  const field = dialog.querySelector('textarea')
+  field?.focus()
+  field?.select()
+}
+
+export function CopyButton({ text, label }: { text: string; label: string }) {
+  const [copies, setCopies] = useState(0)
+  const [manual, setManual] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const titleId = useId()
+  const helpId = useId()
+
+  useEffect(() => {
+    if (!copies) return
+    const timer = window.setTimeout(() => setCopies(0), 2500)
+    return () => window.clearTimeout(timer)
+  }, [copies])
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopies(count => count + 1)
+    } catch {
+      setCopies(0)
+      setManual(true)
+    }
+  }
+
+  return <>
+    <span className="copy-control">
+      <button type="button" ref={trigger} className="text-button" onClick={copy}>{label}</button>
+      <span role="status">{copies > 0 && <span key={copies}>已复制</span>}</span>
+    </span>
+    {manual && <dialog className="copy-dialog" ref={openManualCopy}
+      aria-labelledby={titleId} aria-describedby={helpId}
+      onClose={() => { setManual(false); trigger.current?.focus() }}>
+      <h2 id={titleId}>手动{label}</h2>
+      <p id={helpId}>原文已选中。按 Ctrl+C（Mac 用 ⌘C）复制，手机上可长按选中文字并选择“复制”。</p>
+      <textarea aria-label="待复制的原文" aria-describedby={helpId} readOnly
+        rows={text.includes('\n') ? 6 : 3} value={text}/>
+      <form method="dialog"><button className="copy-dismiss" type="submit">完成</button></form>
+    </dialog>}
+  </>
 }

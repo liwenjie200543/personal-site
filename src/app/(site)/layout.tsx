@@ -20,7 +20,13 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter:{card:'summary_large_image'}, title: {default:settings.seo?.title || settings.title, template:'%s · '+settings.title}, description:settings.seo?.description || '作品、技术写作与个人近况。', icons:icon?.url || '/favicon.ico' }
 }
 export default function SiteLayout({children}: {children:ReactNode}) {
-  return <html lang="zh-CN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:initialThemeScript}}/></head><body><NoScriptRecovery/><SiteChrome>{children}</SiteChrome></body></html>
+  return <html lang="zh-CN" suppressHydrationWarning>
+    <head>
+      <script dangerouslySetInnerHTML={{__html:initialThemeScript}}/>
+      <noscript><style>{'.theme-button,.copy-control{display:none!important}'}</style></noscript>
+    </head>
+    <body><NoScriptRecovery/><SiteChrome>{children}</SiteChrome></body>
+  </html>
 }
 
 async function SiteChrome({children}: {children:ReactNode}) {
