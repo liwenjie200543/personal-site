@@ -3,6 +3,8 @@ import { getPayload } from 'payload'
 import config from '../src/payload.config'
 import { paragraphs } from '../src/lib/paragraphs'
 
+// A one-shot command must not attach to a running Next.js hot-reload socket.
+process.env.DISABLE_PAYLOAD_HMR = 'true'
 const cms = await getPayload({ config })
 try {
   const category = await cms.find({ collection: 'categories', where: {slug:{equals:'practice'}}, limit:1 })
