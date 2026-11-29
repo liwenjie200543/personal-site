@@ -4,6 +4,8 @@
 
 ## 配置
 
+本机可以直接运行 PostgreSQL 17。已有 PostgreSQL 服务时，用具备创建角色权限的数据库账号运行 `createuser --pwprompt personal_site` 和 `createdb --owner=personal_site personal_site`，再将 `.env` 的 `DATABASE_URL` 指向这个数据库的实际本机端口。使用已建好的专用角色和数据库时可直接填写连接串。为应用单独生成 `PAYLOAD_SECRET`，随后执行 `pnpm payload migrate`、可选的 `pnpm seed:demo` 和 `pnpm dev`。本次 Windows 验收使用回环地址上的 PostgreSQL 17.12。数据库容器与全容器开发的步骤见下文。
+
 复制 .env.example 到 .env。两次运行 `node -p "require('node:crypto').randomBytes(32).toString('hex')"` 分别生成数据库密码与 Payload Secret。将第一个值同时填入 POSTGRES_PASSWORD 和 DATABASE_URL 的密码位置，将第二个值填入 PAYLOAD_SECRET。SITE_URL 使用浏览器实际访问的源，默认 http://localhost:3000。
 
 用 `docker compose up -d --wait db` 启动本机数据库，仅绑定回环地址 55432。首次运行及拉取新迁移后执行 `pnpm payload migrate`，然后 `pnpm dev`。在本机打开 /admin 初始化管理员。日常停用可运行 `docker compose stop`，保留数据库卷。

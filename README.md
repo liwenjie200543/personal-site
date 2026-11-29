@@ -23,7 +23,9 @@ pnpm dev
 
 后台会根据浏览器语言显示简体中文或英文。登录后可在个人账号设置里切换界面语言。
 
-![桌面首页](docs/qa/home-desktop.webp)
+![桌面首页，展示站主介绍与 KuseCode 实机封面](docs/qa/homepage-desktop.webp)
+
+查看[手机深色模式长截图](docs/qa/homepage-mobile.webp)，或阅读[整站验收记录](docs/ACCEPTANCE.md)。
 
 ## 页面入口
 
