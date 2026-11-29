@@ -35,6 +35,7 @@ button { cursor:pointer }
 .monogram { width:31px; height:31px; display:grid; place-items:center; background:var(--button); color:var(--inverse); font:italic bold .88rem/1 Georgia,serif; letter-spacing:-.16em; padding-right:3px }
 .wordmark img { width:31px; height:31px; object-fit:contain }
 .theme-button { border:1px solid var(--rule); border-radius:50%; width:34px; height:34px; display:grid; place-items:center; font-size:1.35rem; line-height:1 }
+.theme-button:disabled,.copy-control button:disabled { opacity:.55; cursor:wait }
 .copy-control { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:.4em }
 .copy-control [role=status] { color:inherit; font-size:.85em }
 .copy-dialog { position:fixed; inset:0; margin:auto; width:min(32rem,calc(100% - 2rem)); max-height:85vh; overflow:auto; padding:1.25rem; border:1px solid var(--rule); border-radius:.35rem; background:var(--paper); color:var(--ink); text-align:start; font-size:1rem; line-height:1.6 }
