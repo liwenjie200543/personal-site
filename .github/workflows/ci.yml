@@ -57,7 +57,7 @@ jobs:
           grep -q 'Li Wenjie' /tmp/home.html
           curl -fLsS http://localhost:3000/admin -o /tmp/admin.html
           grep -iq 'payload' /tmp/admin.html
-          node --test tests/http/projects.test.mjs
+          node --test tests/http/projects.test.mjs tests/http/not-found.test.mjs
           pnpm exec tsx --test tests/http/project-content.test.ts
           node --import tsx --test tests/http/blog.test.ts
           node --test tests/http/discovery.test.mjs

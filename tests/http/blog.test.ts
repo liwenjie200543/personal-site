@@ -13,6 +13,7 @@ test('published archive, taxonomies, article navigation and authenticated previe
   const {default:config}=await import('../../src/payload.config')
   const cms=await getPayload({config})
   const prefix='qa-'+randomUUID()
+  const privateSummary='Private draft summary '+randomUUID()
   const body=paragraphs('测试正文')
   const paragraph=body.root.children[0]
   const heading={...paragraph,type:'heading',tag:'h2'}
@@ -29,7 +30,7 @@ test('published archive, taxonomies, article navigation and authenticated previe
     for(const suffix of ['older','draft','newer']) {
       const published=suffix!=='draft'
       const created=await cms.create({collection:'posts',draft:!published,data:{
-        title:prefix+'-'+suffix,slug:prefix+'-'+suffix,category:term.id,tags:[tag.id],summary:prefix,body,
+        title:prefix+'-'+suffix,slug:prefix+'-'+suffix,category:term.id,tags:[tag.id],summary:published?prefix:privateSummary,body,
         _status:published?'published':'draft',publishedAt:'2030-01-01T00:00:00.000Z',
       }})
       posts.push(created.id)
@@ -50,6 +51,8 @@ test('published archive, taxonomies, article navigation and authenticated previe
     for(const url of ['/blog/'+prefix+'-draft','/preview/posts/'+posts[1],'/blog/tag/missing-'+prefix]){
       const response=await get(url)
       assert.equal(response.status,404,url)
+      const missingHTML=await response.text()
+      assert.ok(missingHTML.includes('页面未找到') && !missingHTML.includes(privateSummary),url)
     }
     const login=await cms.login({collection:'users',data:{email:user.email,password}})
     const preview=await get('/preview/posts/'+posts[1],{Authorization:'JWT '+login.token})
