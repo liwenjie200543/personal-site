@@ -4,7 +4,7 @@ import { ProjectEntry } from '@/components/SiteContent'
 import { getCMS } from '@/lib/public-content'
 import './projects.css'
 
-export const metadata = { title: '作品' }
+import { pageMetadata } from '@/lib/page-metadata'
 
 type Query = { category?: string | string[]; page?: string | string[] }
 
@@ -15,12 +15,21 @@ function archiveURL(category?: string, page = 1) {
   return query.size ? '/projects?' + query : '/projects'
 }
 
-export default async function Projects({ searchParams }: { searchParams: Promise<Query> }) {
-  const { category, page: pageParam } = await searchParams
+function parseQuery({ category, page: pageParam }: Query) {
   if (Array.isArray(category) || Array.isArray(pageParam)) notFound()
   const page = Number(pageParam ?? 1)
   if (!Number.isSafeInteger(page) || page < 1) notFound()
 
+  return { category, page }
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Query> }) {
+  const { category, page } = parseQuery(await searchParams)
+  return pageMetadata({ title: '作品', path: archiveURL(category, page) })
+}
+
+export default async function Projects({ searchParams }: { searchParams: Promise<Query> }) {
+  const { category, page } = parseQuery(await searchParams)
   const cms = await getCMS()
   const categories = await cms.find({
     collection: 'categories', pagination: false, sort: 'name', depth: 0, overrideAccess: false,

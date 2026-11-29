@@ -32,6 +32,7 @@ pnpm dev
 | `/blog`、`/blog/[slug]` | 文章归档、富文本正文、目录、代码复制和相邻文章 |
 | `/blog/category/[slug]`、`/blog/tag/[slug]` | 分类与标签归档 |
 | `/about`、`/friends` | 作者资料、联系渠道、简历入口、公开友链 |
+| `/rss.xml`、`/sitemap.xml`、`/robots.txt` | 订阅最新文章和发现公开内容 |
 | `/admin` | 管理员登录、上传、编辑、预览、发布和站点设置 |
 
 ## 内容与维护

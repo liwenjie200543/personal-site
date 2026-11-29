@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Picture, PostEntry, projectStatusLabels } from '@/components/SiteContent'
 import { getCMS, mediaFile } from '@/lib/public-content'
+import { pageMetadata } from '@/lib/page-metadata'
 import '../projects.css'
 
 type PageProps = { params: Promise<{ slug: string }> }
@@ -19,11 +20,12 @@ const findProject = cache(async (slug: string) => {
 
 export async function generateMetadata({ params }: PageProps) {
   const project = await findProject((await params).slug)
-  return {
+  return pageMetadata({
+    path: '/projects/' + encodeURIComponent(project.slug),
     title: project.seo?.title || project.title,
     description: project.seo?.description || project.summary,
-    alternates: { canonical: '/projects/' + encodeURIComponent(project.slug) },
-  }
+    cover: project.cover,
+  })
 }
 
 function CaseSection({ title, children }: { title: string; children: ReactNode }) {

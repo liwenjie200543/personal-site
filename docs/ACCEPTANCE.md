@@ -22,6 +22,7 @@
 | 首页、个人资料、友链 | [PR #11](https://github.com/liwenjie200543/personal-site/pull/11) · [运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46296622724) · [桌面](qa/home-desktop.webp) · [手机](qa/home-mobile.webp) |
 | 项目归档与案例 | [PR #14](https://github.com/liwenjie200543/personal-site/pull/14) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46297616313) · [桌面](qa/projects-desktop.webp) · [手机](qa/project-mobile.webp) |
 | 博客归档与阅读 | [PR #15](https://github.com/liwenjie200543/personal-site/pull/15) · [运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46297189495) · [桌面](qa/blog-desktop.webp) · [手机](qa/blog-mobile.webp) |
+| SEO、RSS、sitemap 与发布刷新 | [PR #18](https://github.com/liwenjie200543/personal-site/pull/18) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298076327) |
 | 生产容器、数据库与媒体备份恢复 | [PR #12](https://github.com/liwenjie200543/personal-site/pull/12) · [容器运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46297027631) |
 
 ## 在独立环境复验

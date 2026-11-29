@@ -26,6 +26,10 @@ PR 触发 `Application checks` 和 `Production container checks`。前者运行�
 
 在本地演示库运行 `pnpm seed:demo` 可创建本仓库的项目资料和一篇明确标记的示例文章。该命令按 slug 跳过已有内容。
 
+## 发布、撤回和订阅
+
+公开页面按请求读取已发布版本，React cache 只复用单次渲染内的查询。公开页面、RSS 和 sitemap 的数据查询都执行匿名访问控制；撤回文章后下一个请求即可看到更新。RSS 返回基于实际 XML 内容生成的 ETag，客户端携带 If-None-Match 可在内容未变时获得 304。RSS 展示最近 30 篇，sitemap 按页读取全部公开条目。正式运行时把 SITE_URL 设置为真实 HTTPS 源，canonical、分享链接和 XML 索引会以它为基准。
+
 ## 全容器开发
 
 填写 .env 后也可执行以下命令。开发服务监听本机，src 目录实时挂载，上传存入 dev_media 命名卷，数据库使用 pgdata 卷。修改依赖或根配置后重新构建镜像。
