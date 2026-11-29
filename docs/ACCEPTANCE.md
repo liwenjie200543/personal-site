@@ -25,9 +25,11 @@
 | SEO、RSS、sitemap 与发布刷新 | [PR #18](https://github.com/liwenjie200543/personal-site/pull/18) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298076327) |
 | 生产容器、数据库与媒体备份恢复 | [PR #12](https://github.com/liwenjie200543/personal-site/pull/12) · [容器运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46297027631) |
 | 已发布文章的相邻文章查询 | [PR #19](https://github.com/liwenjie200543/personal-site/pull/19) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298183443) |
-| 整站浏览器验收与生产容器演练 | [PR #22](https://github.com/liwenjie200543/personal-site/pull/22) · [当前提交的完整检查](https://github.com/liwenjie200543/personal-site/pull/22/checks) |
+| 首屏主题与导航状态 | [PR #20](https://github.com/liwenjie200543/personal-site/pull/20) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298442434) |
+| 作品、开源贡献与可重复初始化 | [PR #21](https://github.com/liwenjie200543/personal-site/pull/21) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298786698) · [生产容器检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298786671) · [实机截图](qa/contributions-desktop.webp) |
+| 整站浏览器验收与生产容器演练 | [PR #22](https://github.com/liwenjie200543/personal-site/pull/22) · [生产应用与 Chromium](https://github.com/liwenjie200543/personal-site/actions/runs/46298587143) · [容器与恢复](https://github.com/liwenjie200543/personal-site/actions/runs/46298587155) · [最新提交检查](https://github.com/liwenjie200543/personal-site/pull/22/checks) |
 
-在 Windows 上使用 Node.js 24.22.3、pnpm 10.34.9、本机 Google Chrome、独立 PostgreSQL 和 Next.js 开发服务，五条浏览器用例全部通过。实测了从后台 Preview 链接打开草稿并在新窗口阅读正文。保持开发服务运行时，另一个终端执行 `pnpm test:integration` 后正常退出。GitHub 的应用检查在 Linux 上对生产构建重复运行浏览器用例。
+在 Windows 上使用 Node.js 24.22.3、pnpm 10.34.9、本机 Google Chrome、独立 PostgreSQL 和 Next.js 开发服务，五条浏览器用例全部通过。实测了从后台 Preview 链接打开草稿并在新窗口阅读正文。保持开发服务运行时，另一个终端执行 `pnpm test:integration` 后正常退出。GitHub 运行记录显示 Linux 生产构建通过五条浏览器用例；独立容器检查完成了 HTTPS、数据持久化、备份和还原。
 
 ## 在独立环境复验
 
