@@ -2,6 +2,9 @@
 .project-filters { padding-bottom: 1.25rem; border-bottom: 1px solid var(--rule); }
 .project-filters a { padding: .35rem .85rem; border: 1px solid var(--rule); text-decoration: none !important; border-radius: 2px; }
 .project-filters a[aria-current="page"] { background: var(--button); color: var(--inverse); border-color: var(--button); }
+@media (forced-colors: active) {
+  .project-filters a[aria-current="page"] { text-decoration: underline !important; text-underline-offset: .2em; }
+}
 .project-index .project-entry { padding: 1.5rem 0; }
 .project-index .project-entry + .project-entry { border-top: 1px solid var(--rule); }
 .project-empty { padding: 2.75rem 0; color: var(--muted); }
