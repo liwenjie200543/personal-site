@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
 import { paragraphs } from '../src/lib/paragraphs'
@@ -14,6 +15,12 @@ try {
     background:'文章、作品和站点资料各有不同的编辑需求。这个仓库用一套后台维护这些内容。',
     architecture:'Next.js 同时提供公开页面和 Payload 后台。PostgreSQL 保存结构化数据，媒体文件由独立目录持久化。',
   }})
+  if (!project.cover && project.githubURL === 'https://github.com/liwenjie200543/personal-site') {
+    const filePath = fileURLToPath(new URL('../docs/qa/home-desktop.webp', import.meta.url))
+    const found = await cms.find({collection:'media',where:{filename:{equals:'home-desktop.webp'}},limit:1})
+    const cover = found.docs[0] || await cms.create({collection:'media',data:{alt:'Personal Site 桌面首页实机截图'},filePath})
+    await cms.update({collection:'projects',id:project.id,data:{cover:cover.id,gallery:[cover.id]}})
+  }
   const existing = await cms.count({collection:'posts',where:{slug:{equals:'draft-to-publication'}}})
   if (!existing.totalDocs) await cms.create({collection:'posts', data:{
     title:'从草稿到发布，内容经历了什么？', slug:'draft-to-publication', featured:true,
