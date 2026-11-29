@@ -31,7 +31,8 @@ export function ProjectEntry({project}: {project:Project}) {
     </div>
   </article>
 }
-export function PostEntry({post}: {post:Post}) {
+type PostSummary = Pick<Post,'slug'|'title'|'summary'|'cover'|'category'|'tags'|'publishedAt'|'createdAt'|'featured'>
+export function PostEntry({post}: {post:PostSummary}) {
   const cover = mediaFile(post.cover)
   return <article className="post-entry">
     <div><div className="eyeline"><time dateTime={post.publishedAt || post.createdAt}>{formatDate(post.publishedAt || post.createdAt)}</time>

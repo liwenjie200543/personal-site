@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict'
+import {randomUUID} from 'node:crypto'
+import {test} from 'node:test'
+import {getPayload} from 'payload'
+import {paragraphs} from '../../src/lib/paragraphs'
+
+test('published archive, taxonomies, article navigation and authenticated preview', async () => {
+  const database = new URL(process.env.DATABASE_URL || '')
+  const origin = new URL(process.env.SITE_URL || '')
+  const local = ['127.0.0.1','localhost']
+  assert.ok(local.includes(origin.hostname) && local.includes(database.hostname) && database.pathname === '/personal_site_test')
+  const {default:config}=await import('../../src/payload.config')
+  const cms=await getPayload({config})
+  const prefix='qa-'+randomUUID()
+  const body=paragraphs('测试正文')
+  const paragraph=body.root.children[0]
+  const heading={...paragraph,type:'heading',tag:'h2'}
+  body.root.children=[heading,paragraph,heading,{
+    type:'block',version:2,format:'',fields:{blockType:'Code',language:'javascript',code:'const answer = 42;'},
+  }]
+  const posts:number[]=[]
+  const term=await cms.create({collection:'categories',data:{name:prefix,slug:prefix}})
+  const tag=await cms.create({collection:'tags',data:{name:prefix,slug:prefix}})
+  const password=randomUUID()
+  const user=await cms.create({collection:'users',data:{email:prefix+'@example.test',password}})
+  const get=(path:string, headers?:Record<string,string>)=>fetch(new URL(path,origin),{headers})
+  try {
+    for(const suffix of ['older','draft','newer']) {
+      const published=suffix!=='draft'
+      const created=await cms.create({collection:'posts',draft:!published,data:{
+        title:prefix+'-'+suffix,slug:prefix+'-'+suffix,category:term.id,tags:[tag.id],summary:prefix,body,
+        _status:published?'published':'draft',publishedAt:'2030-01-01T00:00:00.000Z',
+      }})
+      posts.push(created.id)
+    }
+    await cms.update({collection:'posts',id:posts[2],data:{relatedPosts:[posts[0],posts[1]]}})
+    for(const url of ['/blog','/blog/category/'+prefix,'/blog/tag/'+prefix]){
+      const response=await get(url)
+      assert.equal(response.status,200)
+      const html=await response.text()
+      assert.ok(html.includes(prefix+'-newer'))
+      assert.ok(!html.includes(prefix+'-draft'))
+    }
+    const html=await (await get('/blog/'+prefix+'-newer')).text()
+    for(const expected of ['id="section-1"','id="section-2"','href="#section-2"','hljs-keyword','复制代码','复制分享链接','上一篇','相关文章',prefix+'-older']){
+      assert.ok(html.includes(expected),expected)
+    }
+    assert.ok(!html.includes(prefix+'-draft'))
+    for(const url of ['/blog/'+prefix+'-draft','/preview/posts/'+posts[1],'/blog/tag/missing-'+prefix]){
+      const response=await get(url)
+      assert.equal(response.status,404,url)
+    }
+    const login=await cms.login({collection:'users',data:{email:user.email,password}})
+    const preview=await get('/preview/posts/'+posts[1],{Authorization:'JWT '+login.token})
+    assert.equal(preview.status,200)
+    const previewHTML=await preview.text()
+    assert.ok(previewHTML.includes(prefix+'-draft') && previewHTML.includes('hljs-keyword'))
+    assert.ok(!previewHTML.includes('复制分享链接'))
+  } finally {
+    for(const id of posts.reverse()) await cms.delete({collection:'posts',id})
+    await cms.delete({collection:'categories',id:term.id})
+    await cms.delete({collection:'tags',id:tag.id})
+    await cms.delete({collection:'users',id:user.id})
+    await cms.destroy()
+  }
+})
