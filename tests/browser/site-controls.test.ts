@@ -2,6 +2,26 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { chromium, expect } from '@playwright/test'
 
+test('the current project filter remains visible in forced colors', async (t) => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ baseURL: process.env.SITE_URL, forcedColors: 'active', javaScriptEnabled: false })
+  await page.goto('/projects')
+  const filters = page.getByRole('navigation', { name: '作品分类' })
+  const all = filters.getByRole('link', { name: '全部', exact: true })
+  const category = filters.getByRole('link').nth(1)
+  await expect(all).toHaveCSS('text-decoration-line', 'underline')
+  await expect(category).toHaveCSS('text-decoration-line', 'none')
+  await all.focus()
+  await page.keyboard.press('Tab')
+  await expect(category).toBeFocused()
+  await expect(category).toHaveCSS('outline-style', 'solid')
+  await page.keyboard.press('Enter')
+  await expect(category).toHaveAttribute('aria-current', 'page')
+  await expect(category).toHaveCSS('text-decoration-line', 'underline')
+  await expect(all).toHaveCSS('text-decoration-line', 'none')
+})
+
 test('visitor controls preserve native navigation and support keyboard and touch copying', async (t) => {
   const baseURL = process.env.SITE_URL
   assert.ok(baseURL)
