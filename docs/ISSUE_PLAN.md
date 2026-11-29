@@ -5,29 +5,39 @@
 | 里程碑 | Issue | 前置 |
 | --- | --- | --- |
 | M1 | [#1 基础应用、数据库与 CI](https://github.com/liwenjie200543/personal-site/issues/1) | 无 |
+| M1 | [#31 CI 的 pnpm 安装步骤](https://github.com/liwenjie200543/personal-site/issues/31) | #1 |
 | M1 | [#2 内容模型和媒体](https://github.com/liwenjie200543/personal-site/issues/2) | #1 |
 | M2 | [#3 视觉系统、首页、关于、友链](https://github.com/liwenjie200543/personal-site/issues/3) | #2 |
+| M2 | [#34 公开个人资料与联系入口](https://github.com/liwenjie200543/personal-site/issues/34) | #3、#13 |
 | M2 | [#4 作品浏览](https://github.com/liwenjie200543/personal-site/issues/4) | #2、#3 |
 | M2 | [#5 博客阅读](https://github.com/liwenjie200543/personal-site/issues/5) | #2、#3 |
 | M2 | [#24 手机长文目录](https://github.com/liwenjie200543/personal-site/issues/24) | #5 |
+| M2 | [#28 响应式媒体尺寸](https://github.com/liwenjie200543/personal-site/issues/28) | #4、#13 |
 | M2 | [#6 SEO、订阅、更新](https://github.com/liwenjie200543/personal-site/issues/6) | #3、#4、#5 |
 | M2 | [#13 已核实的作品与开源贡献](https://github.com/liwenjie200543/personal-site/issues/13) | #3、#4 |
 | M2 | [#27 中文缺页导航](https://github.com/liwenjie200543/personal-site/issues/27) | #3、#4、#5 |
 | M2 | [#16 文章上下篇查询](https://github.com/liwenjie200543/personal-site/issues/16) | #5 |
 | M2 | [#17 首屏主题和导航状态](https://github.com/liwenjie200543/personal-site/issues/17) | #3 |
 | M2 | [#23 Homepage card projections](https://github.com/liwenjie200543/personal-site/issues/23) | #3、#13 |
+| M2 | [#30 Keyboard scrolling in articles](https://github.com/liwenjie200543/personal-site/issues/30) | #5 |
 | M3 | [#7 生产容器与 Oracle 部署准备](https://github.com/liwenjie200543/personal-site/issues/7) | #1、#2 |
 | M3 | [#8 整站验收与维护说明](https://github.com/liwenjie200543/personal-site/issues/8) | #6、#7 |
 
 ```mermaid
 flowchart LR
+  I1 --> I31["31 CI 的 pnpm 安装步骤"]
   I1["1 基础应用"] --> I2["2 内容模型"]
   I2 --> I3["3 视觉与首页"]
+  I3 --> I34["34 公开个人资料"]
+  I13 --> I34
   I2 --> I4["4 作品"]
   I3 --> I4
   I2 --> I5["5 博客"]
   I3 --> I5
+  I5 --> I30["30 Keyboard scrolling in articles"]
   I5 --> I24["24 手机长文目录"]
+  I4 --> I28["28 响应式媒体尺寸"]
+  I13 --> I28
   I3 --> I6["6 SEO 与订阅"]
   I4 --> I6
   I5 --> I6

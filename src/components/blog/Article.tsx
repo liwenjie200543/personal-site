@@ -7,6 +7,7 @@ import type { Post } from '../../payload-types'
 import { Picture } from '../SiteContent'
 import { CopyButton } from '../SiteControls'
 import { ArticleOutline } from './ArticleOutline'
+import { ReadingScrollRegion } from './ReadingScrollRegion'
 import './blog.css'
 
 type NearbyPost = Pick<Post,'id'|'slug'|'title'>
@@ -21,9 +22,9 @@ function CodeSample({code,language}:{code:string;language:string}) {
   const html = highlightCode(code,language)
   return <figure className="blog-code">
     <figcaption><span>{language || '代码'}</span><CopyButton text={code} label="复制代码"/></figcaption>
-    <pre>{html !== null
+    <ReadingScrollRegion as="pre" label="代码示例">{html !== null
       ? <code dangerouslySetInnerHTML={{__html:html}}/>
-      : <code>{code}</code>}</pre>
+      : <code>{code}</code>}</ReadingScrollRegion>
   </figure>
 }
 export function Article({post,preview,older,newer}: Props) {
@@ -43,6 +44,11 @@ export function Article({post,preview,older,newer}: Props) {
       }
       return '/blog'
     }}),
+    table:({node,nodesToJSX})=>(
+      <ReadingScrollRegion as="div" className="lexical-table-container" label="文章表格">
+        <table className="lexical-table"><tbody>{nodesToJSX({nodes:node.children})}</tbody></table>
+      </ReadingScrollRegion>
+    ),
     heading:({node,nodesToJSX})=>{
       const Tag = (['h2','h3','h4','h5','h6'] as const).find(tag=>tag===node.tag) || 'h2'
       return <Tag id={ids.get(node)}>{nodesToJSX({nodes:node.children})}</Tag>
@@ -65,7 +71,7 @@ export function Article({post,preview,older,newer}: Props) {
         </div>
         {post.tags?.length ? <nav className="tags" aria-label="文章标签">{post.tags.map(t=>typeof t==='object' && <Link key={t.id} href={'/blog/tag/'+encodeURIComponent(t.slug)}>#{t.name}</Link>)}</nav> : null}
       </header>
-      {cover && <Picture className="article-cover" media={cover}/>}
+      {cover && <Picture className="article-cover" media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(91vw, 960px)"/>}
       <div className="article-spread">
         <ArticleOutline headings={headings}/>
         <div className="article-column">

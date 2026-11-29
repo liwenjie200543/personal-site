@@ -30,7 +30,7 @@ async function SiteChrome({children}: {children:ReactNode}) {
   return <>
     <a href="#main-content" className="skip">跳到正文</a>
     <header className="mast"><div className="wrap mast-inner">
-      <Link href="/" className="wordmark">{logo ? <Picture media={logo}/> : <span className="monogram" aria-hidden="true">LW</span>}{settings.title}</Link>
+      <Link href="/" className="wordmark">{logo ? <Picture media={logo} sizes="31px"/> : <span className="monogram" aria-hidden="true">LW</span>}{settings.title}</Link>
       <SiteNavigation links={nav} origin={new URL(process.env.SITE_URL!).origin}/><ThemeSwitch/>
     </div></header>
     <div id="main-content" tabIndex={-1}>{children}</div>

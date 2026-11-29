@@ -9,7 +9,7 @@ export default async function Friends() {
   return <main className="wrap interior"><header className="page-title"><h1>友情链接</h1></header>
     {docs.length ? <ul className="friend-list">{docs.map(friend=>{
       const logo = mediaFile(friend.logo)
-      return <li key={friend.id}>{logo ? <Picture media={logo}/> : <span className="friend-letter">{friend.name.slice(0,1)}</span>}
+      return <li key={friend.id}>{logo ? <Picture media={logo} sizes="54px"/> : <span className="friend-letter">{friend.name.slice(0,1)}</span>}
         <div><h2><a href={friend.url}>{friend.name}</a></h2><p>{friend.summary}</p><small>{new URL(friend.url).host}</small></div></li>
     })}</ul> : <p className="empty">暂无公开的友情链接。</p>}
   </main>

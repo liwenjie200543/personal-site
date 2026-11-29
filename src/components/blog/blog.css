@@ -30,7 +30,7 @@
 .blog-prose img { display:block; max-width:100%; height:auto; margin:1.4em auto }
 .blog-prose a,.article-links a,.article-neighbors a,.article-heading .eyeline a { text-decoration:underline }
 .blog-prose .lexical-table-container { max-width:100%; overflow-x:auto }
-.blog-prose table { min-width:100%; width:max-content; max-width:none; font-size:.94rem }
+.blog-prose table { border-collapse:collapse; min-width:100%; width:max-content; max-width:none; font-size:.94rem }
 .blog-prose th { background:var(--wash); text-align:start }
 .blog-prose td,.blog-prose th { max-width:28em; white-space:normal }
 .blog-prose :not(pre)>code { font-size:.92em; background:var(--wash); border-radius:3px; padding:.08em .3em }
@@ -38,6 +38,8 @@
 .blog-code figcaption { display:flex; justify-content:space-between; align-items:center; padding:.55rem 1rem; color:#d5dfd1; border-bottom:1px solid #475749; font-size:.85rem }
 .blog-code button:hover { color:white }
 .blog-code pre { margin:0; padding:1rem; overflow:auto; white-space:pre; overflow-wrap:normal; line-height:1.65 }
+.blog-code pre > code { display:block; width:max-content; min-width:100% }
+.blog-prose .lexical-table-container:focus-visible,.blog-code pre:focus-visible { outline:2px solid currentColor; outline-offset:-3px }
 .blog-code .hljs-keyword,.blog-code .hljs-selector-tag,.blog-code .hljs-literal { color:#ffc993 }
 .blog-code .hljs-string,.blog-code .hljs-attr,.blog-code .hljs-addition { color:#b7e1a9 }
 .blog-code .hljs-title,.blog-code .hljs-name,.blog-code .hljs-function { color:#a6dbee }
