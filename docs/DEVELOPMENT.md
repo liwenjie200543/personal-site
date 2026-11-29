@@ -18,7 +18,7 @@
 
 按顺序执行 `pnpm lint`、`pnpm typecheck`、`pnpm test`。单测无需数据库。集成测试专用库名为 personal_site_test，主机必须为 localhost 或 127.0.0.1。创建该独立数据库后，在当前 shell 设置指向它的 DATABASE_URL、PAYLOAD_SECRET 和 SITE_URL，再执行 `pnpm payload migrate`、`pnpm test:integration` 和 `pnpm build`。CI 使用临时 PostgreSQL service container，每个 job 自行生成会话密钥。
 
-PR 触发 `Application checks` 和 `Production container checks`。前者运行代码检查、测试、生产构建与 Chromium 验收，后者在隔离的容器网络中演练 HTTPS、持久化和备份还原。仓库维护者可以按这些名称选择 required checks。当前部署与 CI 分开。
+PR 触发 `Application checks` 和 `Production container checks`。前者运行代码检查、测试和生产构建，并在 Chromium 与 WebKit 中验证浏览器行为。后者在隔离的容器网络中验证开发编排、生产 HTTPS、持久化和备份还原。仓库维护者可以按这些名称选择 required checks。当前部署与 CI 分开。
 
 ## 内容编辑与示例
 
