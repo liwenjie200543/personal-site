@@ -35,6 +35,8 @@
 
 本机预览和浏览器观测使用开发服务。Linux CI 另以生产构建运行 HTTP 和 Chromium 流程。站点支持站主自行添加教育经历、简历、LinkedIn、友链和真实文章；生产域名、TLS 证书及 Oracle 实例容量由站主在部署时核实。
 
+生产构建成功，Next.js 会输出 `Compiled with warnings`。在独立本地构建中读取 Webpack 的编译记录，确认 Payload 后台的 Sass 样式报告了 `Future import deprecation is not yet active`。当前 lockfile 使用 Sass 1.77.4，Payload 的 Next 集成为 `import` 配置了弃用提示静默选项。
+
 ### 分项运行记录
 
 | 交付 | 结果证据 |
