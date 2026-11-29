@@ -1,0 +1,33 @@
+# Issue 计划
+
+下表对应 GitHub 原生 blocked-by 关系。箭头从前置任务指向依赖它的任务。
+
+| 里程碑 | Issue | 前置 |
+| --- | --- | --- |
+| M1 | [#1 基础应用、数据库与 CI](https://github.com/liwenjie200543/personal-site/issues/1) | 无 |
+| M1 | [#2 内容模型和媒体](https://github.com/liwenjie200543/personal-site/issues/2) | #1 |
+| M2 | [#3 视觉系统、首页、关于、友链](https://github.com/liwenjie200543/personal-site/issues/3) | #2 |
+| M2 | [#4 作品浏览](https://github.com/liwenjie200543/personal-site/issues/4) | #2、#3 |
+| M2 | [#5 博客阅读](https://github.com/liwenjie200543/personal-site/issues/5) | #2、#3 |
+| M2 | [#6 SEO、订阅、更新](https://github.com/liwenjie200543/personal-site/issues/6) | #3、#4、#5 |
+| M3 | [#7 生产容器与 Oracle 部署准备](https://github.com/liwenjie200543/personal-site/issues/7) | #1、#2 |
+| M3 | [#8 整站验收与维护说明](https://github.com/liwenjie200543/personal-site/issues/8) | #6、#7 |
+
+```mermaid
+flowchart LR
+  I1["1 基础应用"] --> I2["2 内容模型"]
+  I2 --> I3["3 视觉与首页"]
+  I2 --> I4["4 作品"]
+  I3 --> I4
+  I2 --> I5["5 博客"]
+  I3 --> I5
+  I3 --> I6["6 SEO 与订阅"]
+  I4 --> I6
+  I5 --> I6
+  I1 --> I7["7 部署准备"]
+  I2 --> I7
+  I6 --> I8["8 验收"]
+  I7 --> I8
+```
+
+每个 Issue 使用 `feature/issue-编号-描述`。PR 指向 main，正文用 Closes 关联 Issue。CI 成功并取得站主授权后合并，再删除临时分支。main 现有签名规则由仓库维护者管理。
