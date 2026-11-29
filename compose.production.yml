@@ -29,6 +29,8 @@ services:
       context: .
       target: operations
     environment: *app-env
+    volumes:
+      - media:/app/media
     networks: [backend]
     depends_on:
       db:

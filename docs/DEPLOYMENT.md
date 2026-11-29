@@ -47,6 +47,8 @@ docker compose up --wait -d nginx
 docker compose ps
 ```
 
+演示环境需要样例作品时，可在迁移后运行 `docker compose run --rm -T migrate pnpm seed:demo`。这会把项目截图写入应用共享的媒体卷。
+
 管理员脚本将凭据从终端标准输入送入应用容器，通过回环接口初始化账号。已有管理员的实例直接使用后台登录。使用域名和受信任证书验证 `/`、`/admin` 以及上传图片读取；HTTP 应重定向到 SITE_URL 的 HTTPS 地址。需要修改监听地址时，调整配置后执行 `docker compose up -d nginx`。
 
 ## 更新与证书

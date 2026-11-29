@@ -14,6 +14,7 @@ echo "::add-mask::$password"
 
 docker compose up --wait -d db
 docker compose run --rm -T migrate
+docker compose run --rm -T migrate pnpm seed:demo
 docker compose up --wait -d app
 # The first user exists before the proxy is started.
 printf '%s\n%s\n' "$user_email" "$password" | bash scripts/create-admin.sh --stdin
@@ -22,6 +23,15 @@ https() { curl --retry 8 --retry-all-errors --retry-delay 2 --cacert "$TLS_DIR/f
 code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$HTTP_PORT/about")
 [[ "$code" == 308 ]]
 https "$SITE_URL/" > "$state/home.html"
+grep -q '/projects/personal-site' "$state/home.html"
+grep -q '/blog/draft-to-publication' "$state/home.html"
+https "$SITE_URL/images/workstation.webp" > "$state/workstation.webp"
+cmp public/images/workstation.webp "$state/workstation.webp"
+cover=$(https "$SITE_URL/api/projects?where%5Bslug%5D%5Bequals%5D=personal-site&depth=1" | jq -er '.docs[0].cover.url')
+https "$SITE_URL${cover#"$SITE_URL"}" > "$state/cover.webp"
+test -s "$state/cover.webp"
+https "$SITE_URL/about" > "$state/about.html"
+https "$SITE_URL/friends" > "$state/friends.html"
 https -L "$SITE_URL/admin" > "$state/admin.html"
 grep -iq payload "$state/admin.html"
 for service in db app; do
