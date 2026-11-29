@@ -17,3 +17,11 @@
 按顺序执行 `pnpm lint`、`pnpm typecheck`、`pnpm test`。单测无需数据库。集成测试专用库名为 personal_site_test，主机必须为 localhost 或 127.0.0.1。创建该独立数据库后，在当前 shell 设置指向它的 DATABASE_URL、PAYLOAD_SECRET 和 SITE_URL，再执行 `pnpm payload migrate`、`pnpm test:integration` 和 `pnpm build`。CI 使用临时 PostgreSQL service container，每个 job 自行生成会话密钥。
 
 PR 检查名称为 `Application checks`。该名称可供仓库维护者今后选择 required check。部署与 CI 分开。
+
+## 内容编辑与示例
+
+迁移自动创建三个文章分类。在 /admin 的文章集合中填写标题、slug、摘要、分类与正文。使用保存草稿、预览和发布操作。预览要求管理员会话；需要撤回时在后台取消发布。可在媒体库上传公开图片（单文件上限 12 MiB），并填写替代文本。MEDIA_DIR 可指定持久化目录，默认使用项目下的 media。
+
+作品中可选填截图、技术实现、链接及关联文章。友链的显示开关控制匿名访问。全局设置分为个人资料、网站设置和首页设置，首页模块可以拖动排序。
+
+在本地演示库运行 `pnpm seed:demo` 可创建本仓库的项目资料和一篇明确标记的示例文章。该命令按 slug 跳过已有内容。

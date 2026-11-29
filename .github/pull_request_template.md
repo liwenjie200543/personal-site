@@ -1,13 +1,15 @@
-## 关联任务
+## Linked issue
 
 Closes #
 
-## 实现与取舍
+## Summary
 
-## 验证
+Describe the user-visible change and any important implementation decisions.
 
-列出运行过的命令、结果及尚待验证的项目。界面改动附桌面与手机截图。
+## Verification
 
-## 数据与运维影响
+List the checks you ran and their results. Attach desktop and mobile screenshots for interface changes.
 
-说明迁移、环境变量、媒体卷或回滚要求。
+## Operational impact
+
+Describe any migration, environment variable, storage, or rollback requirements.
