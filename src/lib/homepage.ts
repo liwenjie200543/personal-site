@@ -1,21 +1,13 @@
 import type { Payload } from 'payload'
 import type { Post } from '../payload-types'
+import { cardPopulate, postCardFields } from './content-projections'
 
 const projectFields = {
   title: true, slug: true, summary: true, cover: true, category: true, featured: true,
   stack: true, status: true, demoURL: true, githubURL: true,
 } as const
-const postFields = {
-  title: true, slug: true, summary: true, cover: true, category: true, tags: true,
-  publishedAt: true, createdAt: true, featured: true,
-} as const
 const cardReads = {
-  overrideAccess: false, depth: 1, pagination: false,
-  populate: {
-    categories: { name: true },
-    tags: { name: true, slug: true },
-    media: { url: true, filename: true, alt: true, width: true, height: true },
-  },
+  overrideAccess: false, depth: 1, pagination: false, populate: cardPopulate,
 } as const
 
 function ids(items: (number | { id: number })[] | null | undefined) {
@@ -43,9 +35,9 @@ async function projectCards(cms: Payload, pinned: number[]) {
 
 async function postCards(cms: Payload, pinned: number[]) {
   const size = 4
-  const query = { ...cardReads, collection: 'posts', draft: false, select: postFields } as const
+  const query = { ...cardReads, collection: 'posts', draft: false, select: postCardFields } as const
   const uniqueIDs = [...new Set(pinned)]
-  type Card = Pick<Post, 'id' | keyof typeof postFields>
+  type Card = Pick<Post, 'id' | keyof typeof postCardFields>
   const ordered: Card[] = []
   // Check pins in editor order. A draft or a deleted pin leaves a slot open
   // for a later public pin, even if the editor selected more than four IDs.
