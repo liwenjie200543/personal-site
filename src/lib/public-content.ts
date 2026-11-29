@@ -8,7 +8,11 @@ export const getProfile = cache(async () => (await getCMS()).findGlobal({slug:'p
 export const getSettings = cache(async () => (await getCMS()).findGlobal({slug:'site-settings', overrideAccess:false, depth:1}))
 
 export function mediaFile(value: number | Media | null | undefined) {
-  return value && typeof value === 'object' && value.url ? value : null
+  if (!value || typeof value !== 'object' || !value.url) return null
+  const origin = new URL(process.env.SITE_URL!).origin
+  const source = new URL(value.url, origin)
+  if (source.origin !== origin || !source.pathname.startsWith('/api/media/file/')) return null
+  return { ...value, url: source.pathname + source.search }
 }
 
 export function formatDate(value?: string | null) {
