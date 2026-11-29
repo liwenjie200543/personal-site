@@ -38,3 +38,5 @@ docker compose --profile web up -d app
 ```
 
 打开 http://localhost:3000/admin 创建本地管理员。使用 DEV_PORT 更换本机端口时需同步更新 SITE_URL。纯宿主开发与容器开发的数据库可以共用，媒体目录需使用同一套模式保存或单独复制。
+
+首次运行 `pnpm seed:demo` 会写入 Personal Site、KuseCode、示例文章和两张实机截图。未编辑过的个人资料会关联公开 GitHub 账号，未编辑过的首页会预选两项作品和三条已合并的上游 PR。已有同 slug 内容保持原值，首次成功后会记录完成标志；后续再次运行会保留改名、删除、清空、重排等编辑。KuseCode 封面来自[已固定版本的源码](https://github.com/liwenjie200543/KuseCode/blob/5bb8ec5b80540335b0bdc3b4850faa6c78c544c2/src/runtime/trace.ts#L34-L47)。

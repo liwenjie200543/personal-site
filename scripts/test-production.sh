@@ -73,3 +73,28 @@ if bash scripts/restore.sh "$state/backup"; then echo 'Expected a non-empty rest
 docker compose up --wait -d app nginx
 check_data
 echo 'Production migration, proxy, persistence, and isolated restore checks passed.'
+
+# Check editorial changes survive the next invocation of the optional demo seed.
+home_url="$SITE_URL/api/globals/home-page"
+profile_url="$SITE_URL/api/globals/profile"
+https "$home_url?depth=1" | jq -e '
+  [.projects[].slug] == ["personal-site","kusecode"]
+  and [.contributions[].prURL] == [
+    "https://github.com/apache/magpie/pull/2499",
+    "https://github.com/assistant-ui/assistant-ui/pull/10773",
+    "https://github.com/OpenHands/OpenHands/pull/19275"
+  ]' >/dev/null
+https "$profile_url" | jq -e '.githubURL == "https://github.com/liwenjie200543"' >/dev/null
+kuse_id=$(https "$SITE_URL/api/projects?where%5Bslug%5D%5Bequals%5D=kusecode" | jq -er '.docs[0].id')
+editor_token=$(https -H 'Content-Type: application/json' --data-binary "@$state/login.json" "$SITE_URL/api/users/login" | jq -er '.token')
+echo "::add-mask::$editor_token"
+edit() { https -X "$1" -H "Authorization: JWT $editor_token" -H 'Content-Type: application/json' --data-binary "$3" "$2" >/dev/null; }
+edit PATCH "$SITE_URL/api/projects/$kuse_id" '{"slug":"editor-chosen-slug","title":"Editor title","cover":null}'
+edit POST "$home_url" '{"contributions":[],"projects":[]}'
+edit POST "$profile_url" '{"githubURL":null}'
+docker compose run --rm -T migrate pnpm seed:demo
+https "$SITE_URL/api/projects/$kuse_id" | jq -e '.title=="Editor title" and .slug=="editor-chosen-slug" and .cover==null' >/dev/null
+https "$SITE_URL/api/projects?where%5Bslug%5D%5Bequals%5D=kusecode" | jq -e '.totalDocs==0' >/dev/null
+https "$home_url?depth=0" | jq -e '(.projects|length)==0 and (.contributions|length)==0' >/dev/null
+https "$profile_url" | jq -e '.githubURL==null' >/dev/null
+echo 'Verified portfolio links, selection order, and retained editor changes after repeat seeding.'

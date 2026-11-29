@@ -100,3 +100,15 @@ h3 { font:600 clamp(1.25rem,2vw,1.7rem)/1.35 var(--serif) }
   .eyeline { gap:8px }
 }
 @media(prefers-reduced-motion:no-preference) { a,button { transition:color .15s,background .15s } }
+
+.contributions { list-style:none; padding:0; margin:0; }
+.contributions li { display:grid; grid-template-columns:minmax(160px,.85fr) minmax(0,2fr) auto; align-items:center; column-gap:clamp(18px,3vw,52px); row-gap:8px; border-top:1px solid var(--rule); padding:22px 0; }
+.contribution-project h3 { font-size:clamp(1.25rem,1.8vw,1.55rem); letter-spacing:-.025em; }
+.contribution-project p { color:var(--accent); font-size:.84rem; font-variant-numeric:tabular-nums; margin-top:3px; }
+.contribution-summary { color:var(--muted); line-height:1.75; }
+.contribution-link { color:var(--accent); font:600 .88rem/1.3 ui-monospace,monospace; white-space:nowrap; text-decoration:underline; text-underline-offset:.25em; padding:10px 0; }
+@media(max-width:740px) {
+  .contributions li { grid-template-columns:minmax(0,1fr) auto; padding:18px 0; }
+  .contribution-link { grid-column:2; grid-row:1; }
+  .contribution-summary { grid-column:1/-1; }
+}
