@@ -1,0 +1,46 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import type { Media, Post, Profile, Project } from '../payload-types'
+import { formatDate, mediaFile } from '../lib/public-content'
+import { CopyButton } from './SiteControls'
+
+export function Picture({ media, className }: {media: Media; className?: string}) {
+  if (!media.url) return null
+  const local = mediaFile(media)
+  if (!local) return null
+  return <Image className={className} src={local.url} width={media.width || 800} height={media.height || 600} alt={media.alt || ''} />
+}
+export function Contacts({profile}: {profile:Profile}) {
+  const github = profile.githubURL ?? (!profile.updatedAt ? 'https://github.com/liwenjie200543' : undefined)
+  return <div className="contacts">
+    {github && <a href={github}>GitHub</a>}
+    {profile.linkedinURL && <a href={profile.linkedinURL}>LinkedIn</a>}
+    {profile.email && <><a href={'mailto:'+profile.email}>{profile.email}</a><CopyButton text={profile.email} label="复制邮箱"/></>}
+  </div>
+}
+export function ProjectEntry({project}: {project:Project}) {
+  const cover = mediaFile(project.cover)
+  return <article className="project-entry">
+    <Link className="project-visual" href={'/projects/'+encodeURIComponent(project.slug)} aria-label={project.title}>
+      {cover ? <Picture media={cover}/> : <div className="type-cover" aria-hidden="true"><span>{project.title}</span></div>}
+    </Link>
+    <div className="project-copy">
+      <div className="eyeline">{typeof project.category === 'object' && project.category?.name} {project.featured && <span>精选作品</span>}</div>
+      <h3><Link href={'/projects/'+encodeURIComponent(project.slug)}>{project.title}</Link></h3>
+      <p>{project.summary}</p>
+      <div className="tags">{project.stack?.map(s=><span key={s}>{s}</span>)}</div>
+      <div className="contacts"><Link href={'/projects/'+encodeURIComponent(project.slug)}>作品详情</Link>{project.demoURL && <a href={project.demoURL}>在线体验</a>}</div>
+    </div>
+  </article>
+}
+export function PostEntry({post}: {post:Post}) {
+  const cover = mediaFile(post.cover)
+  return <article className="post-entry">
+    <div><div className="eyeline"><time dateTime={post.publishedAt || post.createdAt}>{formatDate(post.publishedAt || post.createdAt)}</time>
+      {typeof post.category === 'object' && <span>{post.category.name}</span>}{post.featured && <span>精选</span>}</div>
+      <h3><Link href={'/blog/'+encodeURIComponent(post.slug)}>{post.title}</Link></h3>
+      <p>{post.summary}</p>
+      <div className="tags">{post.tags?.map(tag=> typeof tag==='object' && <Link key={tag.id} href={'/blog/tag/'+encodeURIComponent(tag.slug)}>#{tag.name}</Link>)}</div>
+    </div>{cover && <Picture className="post-cover" media={cover}/>}
+  </article>
+}
