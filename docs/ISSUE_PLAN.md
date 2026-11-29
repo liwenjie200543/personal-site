@@ -21,6 +21,7 @@
 | M2 | [#17 首屏主题和导航状态](https://github.com/liwenjie200543/personal-site/issues/17) | #3 |
 | M2 | [#33 KuseCode terminal cover](https://github.com/liwenjie200543/personal-site/issues/33) | #13 |
 | M2 | [#23 Homepage card projections](https://github.com/liwenjie200543/personal-site/issues/23) | #3、#13 |
+| M2 | [#39 Responsive image engineering note](https://github.com/liwenjie200543/personal-site/issues/39) | #5、#28 |
 | M2 | [#30 Keyboard scrolling in articles](https://github.com/liwenjie200543/personal-site/issues/30) | #5 |
 | M3 | [#7 生产容器与 Oracle 部署准备](https://github.com/liwenjie200543/personal-site/issues/7) | #1、#2 |
 | M3 | [#8 整站验收与维护说明](https://github.com/liwenjie200543/personal-site/issues/8) | #6、#7 |
@@ -37,6 +38,8 @@ flowchart LR
   I3 --> I4
   I2 --> I5["5 博客"]
   I3 --> I5
+  I5 --> I39["39 Responsive image engineering note"]
+  I28 --> I39
   I5 --> I30["30 Keyboard scrolling in articles"]
   I5 --> I24["24 手机长文目录"]
   I4 --> I28["28 响应式媒体尺寸"]
