@@ -1,0 +1,8 @@
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - '@swc/core'
+  - unrs-resolver
+overrides:
+  '@lexical/headless>happy-dom': 21.0.4
+  '@esbuild-kit/core-utils>esbuild': 0.25.12

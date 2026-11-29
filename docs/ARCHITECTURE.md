@@ -1,0 +1,35 @@
+# 架构
+
+同一个 Node.js 进程承载 Next.js App Router 与 Payload。前台使用服务端组件，后台通过 Payload 的 RootLayout、RootPage 和 REST handlers 接入。两个 route group 分开加载前后台布局和样式。
+
+```text
+浏览器 → Nginx（生产入口）→ Next.js + Payload → PostgreSQL
+                                     └── 媒体持久卷
+```
+
+开发环境由 Compose 启动 PostgreSQL，宿主运行 Next.js。生产代理与持久卷的验收归入 #7。公共内容查询需指定访问控制；Payload Local API 默认允许绕过访问控制，调用方需要显式使用 `overrideAccess: false`。
+
+## 版本选择
+
+| 依赖 | 选用版本与依据 |
+| --- | --- |
+| Node / pnpm | Node 24.22.3 LTS，pnpm 10.34.9；满足 Payload 包和官方模板的 engines。 |
+| Next / React | 16.4.6 / 19.3.1，与模板对应，Next 位于适配器声明的兼容区间。 |
+| Payload / PostgreSQL adapter / Lexical adapter | 3.94.2，同版本包组，通过适配器使用 Drizzle。 |
+| PostgreSQL | 17 系列，开发容器与 CI 使用相同主版本。 |
+| Tailwind / TypeScript | 4.3.5 / 5.9.3，PostCSS 构建 CSS，TypeScript 严格模式。 |
+
+参考 [Payload 集成模板](https://github.com/payloadcms/payload/tree/v3.94.2/templates/website)、[Payload 安装](https://payloadcms.com/docs/getting-started/installation)、[Next.js 文档](https://nextjs.org/docs)、[React](https://react.dev/)、[PostgreSQL 17](https://www.postgresql.org/docs/17/)、[Tailwind CSS](https://tailwindcss.com/docs) 和 [GitHub Actions](https://docs.github.com/en/actions)。
+
+## 目录
+
+```text
+src/app/(site)/       公开页面
+src/app/(payload)/    后台与 REST
+src/collections/      内容集合配置
+src/lib/              配置验证和共享逻辑
+src/migrations/       版本控制中的数据库迁移
+tests/                单元与隔离数据库测试
+.github/              PR 模板、Issue 模板、CI
+docs/                 产品、模型、开发与部署说明
+```
