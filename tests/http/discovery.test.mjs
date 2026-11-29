@@ -35,3 +35,19 @@ test('content pages advertise the correct canonical URL, RSS link, and sharing c
     assert.match(html,/<meta name="twitter:card" content="summary_large_image"/)
   }
 })
+
+test('the sourced engineering note is linked from the blog, its project, and RSS', async () => {
+  const path = '/blog/responsive-cover-sizes'
+  const pages = await Promise.all([path, '/blog', '/projects/personal-site', '/rss.xml'].map(async (route) => {
+    const response = await fetch(new URL(route, origin))
+    assert.equal(response.status, 200, route)
+    return response.text()
+  }))
+  const [article, blog, project, feed] = pages
+  assert.ok(article.includes('href="https://github.com/liwenjie200543/personal-site/pull/29"'))
+  assert.ok(article.includes('29,664 → 4,012 B'))
+  assert.ok(article.includes('href="/projects/personal-site"'))
+  assert.ok(blog.includes('href="' + path + '"'))
+  assert.ok(project.includes('href="' + path + '"'))
+  assert.ok(feed.includes(origin + path))
+})
