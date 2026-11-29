@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Invoked by the disposable GitHub Actions Compose project.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "Production check failed at line $LINENO" >&2' ERR
 : "${RUNNER_TEMP:?Requires an isolated CI runner}"
 : "${TLS_DIR:?Missing test certificate}"
 : "${SITE_URL:?Missing HTTPS origin}"
@@ -23,8 +24,10 @@ code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$HTTP_PORT/about
 https "$SITE_URL/" > "$state/home.html"
 https -L "$SITE_URL/admin" > "$state/admin.html"
 grep -iq payload "$state/admin.html"
-[[ -z "$(docker compose port db 5432 2>/dev/null || true)" ]]
-[[ -z "$(docker compose port app 3000 2>/dev/null || true)" ]]
+for service in db app; do
+  docker inspect "$(docker compose ps -q "$service")" --format '{{json .HostConfig.PortBindings}}' |
+    jq -e 'length == 0' >/dev/null
+done
 
 jq -cn --arg email "$user_email" --arg password "$password" '{email:$email,password:$password}' > "$state/login.json"
 token=$(https -H 'Content-Type: application/json' --data-binary "@$state/login.json" "$SITE_URL/api/users/login" | jq -er '.token')
