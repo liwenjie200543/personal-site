@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | M1 | [#1 基础应用、数据库与 CI](https://github.com/liwenjie200543/personal-site/issues/1) | 无 |
 | M1 | [#31 CI 的 pnpm 安装步骤](https://github.com/liwenjie200543/personal-site/issues/31) | #1 |
+| M1 | [#42 CSS 构建依赖更新](https://github.com/liwenjie200543/personal-site/issues/42) | #1 |
 | M1 | [#2 内容模型和媒体](https://github.com/liwenjie200543/personal-site/issues/2) | #1 |
 | M2 | [#3 视觉系统、首页、关于、友链](https://github.com/liwenjie200543/personal-site/issues/3) | #2 |
 | M2 | [#34 公开个人资料与联系入口](https://github.com/liwenjie200543/personal-site/issues/34) | #3、#13 |
@@ -25,6 +26,7 @@
 ```mermaid
 flowchart LR
   I1 --> I31["31 CI 的 pnpm 安装步骤"]
+  I1 --> I42["42 CSS 构建依赖更新"]
   I1["1 基础应用"] --> I2["2 内容模型"]
   I2 --> I3["3 视觉与首页"]
   I3 --> I34["34 公开个人资料"]
