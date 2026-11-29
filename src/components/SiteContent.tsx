@@ -18,18 +18,23 @@ export function Contacts({profile}: {profile:Profile}) {
     {profile.email && <><a href={'mailto:'+profile.email}>{profile.email}</a><CopyButton text={profile.email} label="复制邮箱"/></>}
   </div>
 }
-export function ProjectEntry({project}: {project:Project}) {
+export const projectStatusLabels: Record<Project['status'], string> = {
+  active: '进行中', completed: '已完成', archived: '已归档',
+}
+
+type ProjectSummary = Pick<Project, 'title' | 'slug' | 'cover' | 'summary' | 'category' | 'featured' | 'stack' | 'status' | 'githubURL' | 'demoURL'>
+export function ProjectEntry({project}: {project:ProjectSummary}) {
   const cover = mediaFile(project.cover)
   return <article className="project-entry">
     <Link className="project-visual" href={'/projects/'+encodeURIComponent(project.slug)} aria-label={project.title}>
       {cover ? <Picture media={cover}/> : <div className="type-cover" aria-hidden="true"><span>{project.title}</span></div>}
     </Link>
     <div className="project-copy">
-      <div className="eyeline">{typeof project.category === 'object' && project.category?.name} {project.featured && <span>精选作品</span>}</div>
+      <div className="eyeline">{typeof project.category === 'object' && project.category?.name} {project.featured && <span>精选作品</span>} <span>{projectStatusLabels[project.status]}</span></div>
       <h3><Link href={'/projects/'+encodeURIComponent(project.slug)}>{project.title}</Link></h3>
       <p>{project.summary}</p>
       <div className="tags">{project.stack?.map(s=><span key={s}>{s}</span>)}</div>
-      <div className="contacts"><Link href={'/projects/'+encodeURIComponent(project.slug)}>作品详情</Link>{project.demoURL && <a href={project.demoURL}>在线体验</a>}</div>
+      <div className="contacts"><Link href={'/projects/'+encodeURIComponent(project.slug)}>作品详情</Link>{project.demoURL && <a href={project.demoURL}>在线体验</a>}{project.githubURL && <a href={project.githubURL}>GitHub 源码</a>}</div>
     </div>
   </article>
 }
