@@ -17,6 +17,7 @@
 | M2 | [#13 已核实的作品与开源贡献](https://github.com/liwenjie200543/personal-site/issues/13) | #3、#4 |
 | M2 | [#16 文章上下篇查询](https://github.com/liwenjie200543/personal-site/issues/16) | #5 |
 | M2 | [#17 首屏主题和导航状态](https://github.com/liwenjie200543/personal-site/issues/17) | #3 |
+| M2 | [#33 KuseCode terminal cover](https://github.com/liwenjie200543/personal-site/issues/33) | #13 |
 | M2 | [#23 Homepage card projections](https://github.com/liwenjie200543/personal-site/issues/23) | #3、#13 |
 | M2 | [#39 Responsive image engineering note](https://github.com/liwenjie200543/personal-site/issues/39) | #5、#28 |
 | M2 | [#30 Keyboard scrolling in articles](https://github.com/liwenjie200543/personal-site/issues/30) | #5 |
@@ -51,6 +52,7 @@ flowchart LR
   I7 --> I8
   I3 --> I13["13 核实作品与贡献"]
   I4 --> I13
+  I13 --> I33["33 KuseCode terminal cover"]
   I3 --> I23["23 Homepage card projections"]
   I13 --> I23
 ```

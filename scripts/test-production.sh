@@ -78,7 +78,7 @@ echo 'Production migration, proxy, persistence, and isolated restore checks pass
 home_url="$SITE_URL/api/globals/home-page"
 profile_url="$SITE_URL/api/globals/profile"
 https "$home_url?depth=1" | jq -e '
-  [.projects[].slug] == ["personal-site","kusecode"]
+  [.projects[].slug] == ["kusecode","personal-site"]
   and (.updates[0].text | contains("PR #15"))
   and (.updates[0].date | startswith("2026-11-29T18:50:40"))
   and [.contributions[].prURL] == [
@@ -88,7 +88,10 @@ https "$home_url?depth=1" | jq -e '
   ]' >/dev/null
 https "$profile_url" | jq -e '.githubURL == "https://github.com/liwenjie200543" and (.tagline | contains("KuseCode"))' >/dev/null
 https "$profile_url?depth=1" | jq -e '.email=="liwenjie043@gmail.com" and (.avatar.url | endswith("/github-avatar.webp")) and (.bio | contains("KuseCode"))' >/dev/null
-kuse_id=$(https "$SITE_URL/api/projects?where%5Bslug%5D%5Bequals%5D=kusecode" | jq -er '.docs[0].id')
+https "$SITE_URL/api/projects?where%5Bslug%5D%5Bequals%5D=kusecode&depth=1" > "$state/kusecode.json"
+jq -e '.docs[0] | .cover.filename=="kusecode-terminal.webp"
+  and [.gallery[].filename]==["kusecode-terminal.webp","kusecode-source.webp"]' "$state/kusecode.json" >/dev/null
+kuse_id=$(jq -er '.docs[0].id' "$state/kusecode.json")
 editor_token=$(https -H 'Content-Type: application/json' --data-binary "@$state/login.json" "$SITE_URL/api/users/login" | jq -er '.token')
 echo "::add-mask::$editor_token"
 edit() { https -X "$1" -H "Authorization: JWT $editor_token" -H 'Content-Type: application/json' --data-binary "$3" "$2" >/dev/null; }
