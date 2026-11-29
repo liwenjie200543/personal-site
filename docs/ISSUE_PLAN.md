@@ -28,6 +28,7 @@
 | M2 | [#39 Responsive image engineering note](https://github.com/liwenjie200543/personal-site/issues/39) | #5、#28 |
 | M2 | [#30 Keyboard scrolling in articles](https://github.com/liwenjie200543/personal-site/issues/30) | #5 |
 | M2 | [#48 Public detail relationship projections](https://github.com/liwenjie200543/personal-site/issues/48) | #4、#5、#23 |
+| M2 | [#60 Technical card title wrapping](https://github.com/liwenjie200543/personal-site/issues/60) | #4、#5 |
 | M2 | [#55 Accessible homepage and archive headings](https://github.com/liwenjie200543/personal-site/issues/55) | #3、#4、#5 |
 | M3 | [#7 生产容器与 Oracle 部署准备](https://github.com/liwenjie200543/personal-site/issues/7) | #1、#2 |
 | M1 | [#45 开发容器实机验证](https://github.com/liwenjie200543/personal-site/issues/45) | #1、#7 |
@@ -83,6 +84,8 @@ flowchart LR
   I3 --> I55["55 Accessible heading hierarchy"]
   I4 --> I55
   I5 --> I55
+  I4 --> I60["60 Technical card title wrapping"]
+  I5 --> I60
 ```
 
 每个 Issue 使用 `feature/issue-编号-描述`。PR 指向 main，正文用 Closes 关联 Issue。CI 成功并取得站主授权后合并，再删除临时分支。main 现有签名规则由仓库维护者管理。
