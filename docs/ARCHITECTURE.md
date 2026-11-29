@@ -33,3 +33,9 @@ tests/                单元与隔离数据库测试
 .github/              PR 模板、Issue 模板、CI
 docs/                 产品、模型、开发与部署说明
 ```
+
+## Homepage card queries
+
+The homepage first reads the ordered visibility settings at depth zero. It requests relationships and inline content only for the enabled modules. A hidden post or project module makes zero collection queries for its cards. Visible cards select display fields and their media, category, and tag metadata. Project pins retain editor order and fall back to three featured projects when no pins resolve. Article pins retain editor order, omit drafts, and fill remaining places with distinct latest published articles, up to four.
+
+The PostgreSQL regression fixture in `tests/integration/homepage.test.ts` stores a 28,000-character rich-text field alongside a real upload. In a local PostgreSQL 17.12 run, serializing the same post before and after projection yielded 85,740 and 643 bytes. The same project yielded 85,682 and 512 bytes. These are UTF-8 JSON sizes returned to the server component; URL length and fixture identifiers affect the exact totals.
