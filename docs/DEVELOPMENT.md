@@ -25,3 +25,16 @@ PR 检查名称为 `Application checks`。该名称可供仓库维护者今后�
 作品中可选填截图、技术实现、链接及关联文章。友链的显示开关控制匿名访问。全局设置分为个人资料、网站设置和首页设置，首页模块可以拖动排序。
 
 在本地演示库运行 `pnpm seed:demo` 可创建本仓库的项目资料和一篇明确标记的示例文章。该命令按 slug 跳过已有内容。
+
+## 全容器开发
+
+填写 .env 后也可执行以下命令。开发服务监听本机，src 目录实时挂载，上传存入 dev_media 命名卷，数据库使用 pgdata 卷。修改依赖或根配置后重新构建镜像。
+
+```sh
+docker compose --profile web build app
+docker compose up --wait -d db
+docker compose run --rm -T app pnpm payload migrate
+docker compose --profile web up -d app
+```
+
+打开 http://localhost:3000/admin 创建本地管理员。使用 DEV_PORT 更换本机端口时需同步更新 SITE_URL。纯宿主开发与容器开发的数据库可以共用，媒体目录需使用同一套模式保存或单独复制。

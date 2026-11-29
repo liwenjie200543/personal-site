@@ -1,0 +1,13 @@
+**
+!src/
+!src/**
+!scripts/
+!scripts/**
+!public/
+!public/**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
+!next.config.*
+!postcss.config.*
