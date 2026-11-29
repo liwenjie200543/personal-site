@@ -56,7 +56,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
         aria-current={item.id === selected?.id ? 'page' : undefined}>{item.name}</Link>)}
     </nav>
     <section aria-label="作品列表">
-      {projects.docs.map(project => <ProjectEntry key={project.id} project={project} />)}
+      {projects.docs.map(project => <ProjectEntry key={project.id} project={project} heading="h2" />)}
       {!projects.totalDocs && <p className="project-empty">
         {selected ? '该分类暂无作品。' : '暂无公开作品。'} {selected && <Link href="/projects">查看全部作品</Link>}
       </p>}

@@ -39,7 +39,7 @@ export async function Archive({term, page: value}: Props) {
     </nav>
     {tags.docs.length > 0 && <nav className="tags archive-tags" aria-label="按标签浏览">{tags.docs.map(t=><Link key={t.id} href={'/blog/tag/'+encodeURIComponent(t.slug)} aria-current={term?.collection==='tags' && t.slug===term.slug ? 'page' : undefined}>#{t.name}</Link>)}</nav>}
     <div className="archive-results">
-      {result.docs.length ? result.docs.map(post=><PostEntry key={post.id} post={post}/>) : <p className="empty">暂无已发布文章。</p>}
+      {result.docs.length ? result.docs.map(post=><PostEntry key={post.id} post={post} heading="h2"/>) : <p className="empty">暂无已发布文章。</p>}
     </div>
     {result.totalPages > 1 && <nav className="blog-pages" aria-label="文章分页">
       {result.prevPage && <Link href={href(result.prevPage)}>上一页</Link>}
