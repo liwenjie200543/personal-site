@@ -17,6 +17,7 @@
 | M2 | [#28 响应式媒体尺寸](https://github.com/liwenjie200543/personal-site/issues/28) | #4、#13 |
 | M2 | [#6 SEO、订阅、更新](https://github.com/liwenjie200543/personal-site/issues/6) | #3、#4、#5 |
 | M2 | [#13 已核实的作品与开源贡献](https://github.com/liwenjie200543/personal-site/issues/13) | #3、#4 |
+| M2 | [#27 中文缺页导航](https://github.com/liwenjie200543/personal-site/issues/27) | #3、#4、#5 |
 | M2 | [#16 文章上下篇查询](https://github.com/liwenjie200543/personal-site/issues/16) | #5 |
 | M2 | [#17 首屏主题和导航状态](https://github.com/liwenjie200543/personal-site/issues/17) | #3 |
 | M2 | [#33 KuseCode terminal cover](https://github.com/liwenjie200543/personal-site/issues/33) | #13 |
@@ -57,6 +58,9 @@ flowchart LR
   I8 --> I40
   I3 --> I13["13 核实作品与贡献"]
   I4 --> I13
+  I3 --> I27["27 中文缺页导航"]
+  I4 --> I27
+  I5 --> I27
   I13 --> I33["33 KuseCode terminal cover"]
   I3 --> I23["23 Homepage card projections"]
   I13 --> I23
