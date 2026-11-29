@@ -76,12 +76,13 @@ h3,.entry-heading { font:600 clamp(1.25rem,2vw,1.7rem)/1.35 var(--serif) }
 .project-visual img,.type-cover { width:100%; aspect-ratio:2.1; object-fit:cover }
 .type-cover { background:#274837; color:#e8efcc; display:grid; place-items:center; padding:8%; border:10px solid #bbcab4; outline:1px solid #a6b99f; outline-offset:-1px }
 .type-cover span { font:italic 500 clamp(1.7rem,4vw,3.8rem)/1.1 var(--serif); letter-spacing:-.065em; text-align:center }
+.entry-heading,.type-cover span { overflow-wrap:anywhere }
 .entry-heading { margin:9px 0; letter-spacing:normal }
 .project-copy p,.post-entry p,.empty,.friend-list p,.note-row p,.footer p,.footer small { color:var(--muted) }
 .tags { gap:7px; margin:12px 0 }
 .tags span,.tags a { padding:2px 8px; font-size:.82rem; background:var(--wash); border-radius:2px }
 .post-entry { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:20px 0; border-top:1px solid var(--rule) }
-.post-cover { width:min(26%,180px); aspect-ratio:1.55; object-fit:cover }
+.post-cover { flex-shrink:0; width:min(26%,180px); aspect-ratio:1.55; object-fit:cover }
 .note-row { padding:22px 0; display:grid; gap:22px; grid-template-columns:minmax(130px,1fr) 3fr; border-top:1px solid var(--rule) }
 .note-row time,.friend-list small { color:var(--muted); font-variant-numeric:tabular-nums }
 .note-row p { white-space:pre-line }
