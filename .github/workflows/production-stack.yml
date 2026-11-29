@@ -41,6 +41,30 @@ jobs:
           docker compose --profile operations build app migrate
       - name: Exercise HTTPS, persistence, backup and restore
         run: bash scripts/test-production.sh
+      - name: Smoke test the development web profile
+        env:
+          COMPOSE_FILE: docker-compose.yml
+          COMPOSE_PROFILES: web
+          COMPOSE_PROJECT_NAME: dev-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          DEV_PORT: 13000
+          SITE_URL: http://localhost:13000
+        run: |
+          set -euo pipefail
+          trap 'docker compose logs --tail=60 app db' ERR
+          docker compose build app
+          docker compose up --wait -d db
+          docker compose run --rm -T app pnpm payload migrate
+          docker compose run --rm -T app pnpm seed:demo
+          docker compose up -d app
+          test "$(docker compose port app 3000)" = '127.0.0.1:13000'
+          test "$(docker compose port db 5432)" = '127.0.0.1:55432'
+          # Docker publishes the host port before the Next.js process starts listening.
+          curl --retry 12 --retry-all-errors --retry-delay 2 --retry-max-time 150 --max-time 120 -fsS "$SITE_URL/projects/kusecode" -o "$RUNNER_TEMP/dev-project.html"
+          grep -q 'KuseCode' "$RUNNER_TEMP/dev-project.html"
+          project=$(curl -fsS "$SITE_URL/api/projects?where%5Bslug%5D%5Bequals%5D=kusecode&depth=1")
+          media=$(jq -er '.docs[0].cover.filename | @uri' <<< "$project")
+          curl -fsS "$SITE_URL/api/media/file/$media" -o "$RUNNER_TEMP/dev-project.webp"
+          test "$(file --brief --mime-type "$RUNNER_TEMP/dev-project.webp")" = 'image/webp'
       - name: Inspect failed stack
         if: failure()
         run: |
