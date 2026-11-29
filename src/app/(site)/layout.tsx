@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = settings.seo?.description || '作品、技术写作与个人近况。'
   return { metadataBase: new URL(siteOrigin()), alternates:{types:{'application/rss+xml':'/rss.xml'}},
     openGraph:{type:'website',siteName:settings.title,locale:'zh_CN',title:settings.seo?.title || settings.title,description,images:['/images/workstation.webp']},
-    twitter:{card:'summary_large_image'}, title: {default:settings.seo?.title || settings.title, template:'%s · '+settings.title}, description:settings.seo?.description || '作品、技术写作与个人近况。', icons:icon?.url || undefined }
+    twitter:{card:'summary_large_image'}, title: {default:settings.seo?.title || settings.title, template:'%s · '+settings.title}, description:settings.seo?.description || '作品、技术写作与个人近况。', icons:icon?.url || '/favicon.ico' }
 }
 export default async function SiteLayout({children}: {children:ReactNode}) {
   const [settings, profile] = await Promise.all([getSettings(),getProfile()])

@@ -95,6 +95,21 @@ test(
       expect(response.ok()).toBeTruthy()
       const image = await sharp(await response.body()).metadata()
       expect([image.width, image.height]).toEqual([96, 64])
+      const settings = await cms.findGlobal({ slug: 'site-settings', depth: 0 })
+      try {
+        await cms.updateGlobal({ slug: 'site-settings', data: { favicon: media.id } })
+        await visitor.goto('/')
+        const icon = visitor.locator('link[rel="icon"]')
+        await expect(icon).toHaveAttribute('href', new URL(media.url!, origin).pathname)
+        await cms.updateGlobal({ slug: 'site-settings', data: { favicon: null } })
+        await visitor.reload()
+        await expect(icon).toHaveAttribute('href', '/favicon.ico')
+        const fallback = await visitor.request.get('/favicon.ico')
+        expect(fallback.status()).toBe(200)
+        expect(fallback.headers()['content-type']).toMatch(/^image\/(?:vnd\.microsoft\.icon|x-icon)/)
+      } finally {
+        await cms.updateGlobal({ slug: 'site-settings', data: { favicon: settings.favicon } })
+      }
     })
 
     await t.test('autosave a new article, preview it privately and publish it', async () => {
