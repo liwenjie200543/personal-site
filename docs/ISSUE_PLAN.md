@@ -9,6 +9,7 @@
 | M1 | [#2 内容模型和媒体](https://github.com/liwenjie200543/personal-site/issues/2) | #1 |
 | M2 | [#40 中英文后台](https://github.com/liwenjie200543/personal-site/issues/40) | #2、#8 |
 | M2 | [#3 视觉系统、首页、关于、友链](https://github.com/liwenjie200543/personal-site/issues/3) | #2 |
+| M2 | [#34 公开个人资料与联系入口](https://github.com/liwenjie200543/personal-site/issues/34) | #3、#13 |
 | M2 | [#4 作品浏览](https://github.com/liwenjie200543/personal-site/issues/4) | #2、#3 |
 | M2 | [#5 博客阅读](https://github.com/liwenjie200543/personal-site/issues/5) | #2、#3 |
 | M2 | [#24 手机长文目录](https://github.com/liwenjie200543/personal-site/issues/24) | #5 |
@@ -27,6 +28,8 @@ flowchart LR
   I1 --> I31["31 CI 的 pnpm 安装步骤"]
   I1["1 基础应用"] --> I2["2 内容模型"]
   I2 --> I3["3 视觉与首页"]
+  I3 --> I34["34 公开个人资料"]
+  I13 --> I34
   I2 --> I4["4 作品"]
   I3 --> I4
   I2 --> I5["5 博客"]
