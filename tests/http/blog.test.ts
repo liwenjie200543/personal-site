@@ -5,6 +5,7 @@ import {getPayload} from 'payload'
 import {paragraphs} from '../../src/lib/paragraphs'
 
 test('published archive, taxonomies, article navigation and authenticated preview', async () => {
+  process.env.DISABLE_PAYLOAD_HMR = 'true'
   const database = new URL(process.env.DATABASE_URL || '')
   const origin = new URL(process.env.SITE_URL || '')
   const local = ['127.0.0.1','localhost']

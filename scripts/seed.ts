@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
-import { paragraphs } from '../src/lib/paragraphs'
+import { demoArticle } from './demo-article'
 
 // A one-shot command must not attach to a running Next.js hot-reload socket.
 process.env.DISABLE_PAYLOAD_HMR = 'true'
@@ -28,7 +28,7 @@ try {
     title:'从草稿到发布，内容经历了什么？', slug:'draft-to-publication', featured:true,
     summary:'示例文章 · 用一条发布流程理解草稿、预览和访客看到的版本。',
     category:category.docs[0].id, relatedProjects:[project.id], _status:'published',
-    body:paragraphs('这是一篇可替换的示例文章。','保存草稿后，编辑者可以在后台预览内容。公开列表只读取已发布的版本。','发布之后再修改文章，可以先保存新的草稿；访客仍然阅读已经发布的版本。'),
+    body:demoArticle(),
   }})
   console.log('示例内容已就绪。')
 } finally { await cms.destroy() }
