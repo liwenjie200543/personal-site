@@ -47,10 +47,10 @@ pnpm typecheck
 pnpm test
 pnpm test:integration
 pnpm build
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium webkit
 pnpm start
 ```
 
-保留服务，在第二个终端使用同一组测试环境变量运行 `pnpm test:browser`。Linux runner 使用 `pnpm exec playwright install --with-deps chromium` 同时安装浏览器系统库。测试创建独立账号和随机内容，读取渲染结果后清理测试记录。若本机已安装 Google Chrome，可将 `PLAYWRIGHT_CHANNEL` 设置为 `chrome` 复验。完整生产编排和还原过程见[部署手册](DEPLOYMENT.md)。
+保留服务，在第二个终端使用同一组测试环境变量运行 `pnpm test:browser`。Linux runner 使用 `pnpm exec playwright install --with-deps chromium webkit` 同时安装浏览器系统库。测试创建独立账号和随机内容，读取渲染结果后清理测试记录。若本机已安装 Google Chrome，可将 `PLAYWRIGHT_CHANNEL` 设置为 `chrome` 复验。完整生产编排和还原过程见[部署手册](DEPLOYMENT.md)。
 
 生产主机上的证书、容量、域名解析及网络规则需要上线负责人检查。真实个人资料和外部网站的可用性由站主管理。

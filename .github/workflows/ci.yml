@@ -48,9 +48,9 @@ jobs:
           pnpm seed:demo
           pnpm seed:demo
       - run: pnpm build
-      - name: Install the pinned Chromium runtime
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Verify the production server over HTTP and in Chromium
+      - name: Install the pinned Chromium and WebKit runtimes
+        run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Verify the production server over HTTP and in browsers
         run: |
           pnpm start > "$RUNNER_TEMP/personal-site.log" 2>&1 &
           server=$!
