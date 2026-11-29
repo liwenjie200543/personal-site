@@ -23,7 +23,9 @@
 | --- | --- |
 | 无障碍与布局 | Chromium 使用 320、390、768、1440 像素视口检查 10 个公开页面，共 40 组。稳定显示后，所运行的 axe WCAG A/AA 规则均未报告违规，页面均无横向溢出。长文里的表格和代码块另用键盘验证。[阅读修复](https://github.com/liwenjie200543/personal-site/pull/35) |
 | 浏览器兼容性 | 在 Windows 的 Playwright Firefox 155.0 和 WebKit 26.6 中，分别以 390 和 1280 像素视口打开同一组 10 个页面。检查了图片解码、键盘进入作品目录、中文后台首次注册页，以及关闭脚本后从未知文章返回首页。共 40 组公开页面检查。WebKit 测试使用桌面端引擎。[缺页验收](https://github.com/liwenjie200543/personal-site/pull/36) |
-| 较大目录 | 独立 PostgreSQL 测试库内有 205 篇已发布文章和 4 篇草稿。18 页归档返回 205 个唯一 slug，站点地图跨越单次 200 条查询边界收录全部公开文章。RSS 包含最近 30 篇，三处均无草稿。 |
+| 无脚本与手动复制 | 关闭 JavaScript 后验证了原生链接、系统深色和正文可读。在 320 像素触摸视口拒绝剪贴板写入，用键盘实际复制完整的分享链接、多行代码、邮箱，并核对剪贴板与原文一致。关闭弹窗后焦点返回原按钮。[浏览器用例与 CI](https://github.com/liwenjie200543/personal-site/pull/54) |
+| 首页与归档标题 | Chromium 中验证介绍置顶、后移、隐藏和全部模块关闭四种首页配置，均有唯一且位于首位的主标题。作品、博客、分类及标签归档使用连续的一级、二级标题。[浏览器用例与 CI](https://github.com/liwenjie200543/personal-site/pull/56) |
+| 较大目录 | 独立 PostgreSQL 测试库内有 205 篇已发布文章和 4 篇草稿。18 页归档返回 205 个唯一 slug，站点地图跨越单次 200 条查询边界收录全部公开文章。RSS 包含最近 30 篇，三处均无草稿。已发布文章另存新草稿时，匿名详情与 RSS 均保留已发布版本的信息，明确发布后才切换到新版。 |
 | 图片与关联内容 | 390 像素视口、DPR 1 下，原测试的两张封面由合计 54,404 降至 9,380 字节。另一项带长文的数据库测试中，主文章查询对象由 947,723 降至 8,839 字节。前一个数字是原封面的浏览器响应体，后一个是 CMS 服务端对象的 UTF-8 序列化大小。[图片测量](https://github.com/liwenjie200543/personal-site/pull/29) · [查询测量](https://github.com/liwenjie200543/personal-site/pull/50) |
 | 开发与生产容器 | Linux CI 从开发 Compose 配置启动 PostgreSQL 和 Next.js，执行迁移及可选内容初始化，从宿主读取真实作品和上传图片，并检查回环端口。另一套生产项目演练 HTTPS、后台登录、容器重建、备份及在独立卷中恢复。[容器运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46302720616) |
 | 构建依赖 | 更新 PostCSS 后，在冻结的 lockfile 上分别运行完整审计与仅生产依赖审计，两次均报告未发现已知漏洞。[依赖更新](https://github.com/liwenjie200543/personal-site/pull/44) |
