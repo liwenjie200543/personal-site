@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { getPayload, type Payload } from 'payload'
 import config from '../src/payload.config'
 import { demoArticle } from './demo-article'
+import { seedResponsiveImageNote } from './responsive-image-note'
 import { starterProjects, contributions, type StarterProject } from './portfolio-content'
 
 const completedKey = 'personal-site:starter-content:v1'
@@ -44,6 +45,7 @@ async function seed(cms: Payload) {
       category:categoryID('practice'),relatedProjects:[site.id],_status:'published',body:demoArticle(),
     }})
   }
+  await seedResponsiveImageNote(cms, categoryID('practice'), site.id)
   const home = await cms.findGlobal({slug:'home-page',depth:0})
   if (!home.updatedAt) {
     await cms.updateGlobal({slug:'home-page',data:{
