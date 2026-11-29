@@ -48,7 +48,9 @@ jobs:
           pnpm seed:demo
           pnpm seed:demo
       - run: pnpm build
-      - name: Smoke test the production server
+      - name: Install the pinned Chromium runtime
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Verify the production server over HTTP and in Chromium
         run: |
           pnpm start > "$RUNNER_TEMP/personal-site.log" 2>&1 &
           server=$!
@@ -60,3 +62,4 @@ jobs:
           node --test tests/http/projects.test.mjs
           pnpm exec tsx --test tests/http/project-content.test.ts
           node --import tsx --test tests/http/blog.test.ts
+          pnpm test:browser

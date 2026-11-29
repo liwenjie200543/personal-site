@@ -1,0 +1,46 @@
+# 整站验收
+
+验收使用本地隔离的 PostgreSQL 17 和 GitHub Actions 的一次性服务容器。生产构建在 GitHub 托管的 Linux runner 上运行。Oracle 主机规格与正式上线状态留待站主授权后核实。
+
+## 验证路径
+
+| 对象 | 验证方式 |
+| --- | --- |
+| 站主登录与媒体上传 | Playwright 在 Chromium 中提交登录表单，通过媒体库上传现场生成的 PNG，匿名读取上传结果，并解码验证尺寸 |
+| 文章发布 | 在真实 Lexical 编辑器输入正文，等待数据库出现自动保存版本；匿名打开草稿及预览地址得到 404，登录会话可阅读预览；在后台发布后匿名访问正文与分类归档 |
+| 作品与友链 | 在管理员界面创建资料，再从访客列表点击进入；按具体链接、标题和正文核对持久化内容 |
+| 个人资料与首页 | 在个人资料页保存一句话介绍并在首页读取；在首页设置关闭精选作品，确认公开首页移除该模块 |
+| 手机视口与阅读 | Chromium 390px 视口验证导航和深色模式；博客专项检查目录、代码高亮复制、分享、表格横向滚动和未发布内容隔离 |
+| 工程与容器 | ESLint、TypeScript、单元及 PostgreSQL 集成测试、生产构建、真实 HTTP 和浏览器测试；独立生产栈工作流演练 TLS、迁移、容器重建及数据库与媒体恢复 |
+
+## 可核实记录
+
+| 交付 | 结果证据 |
+| --- | --- |
+| 基础应用和 CI | [PR #9](https://github.com/liwenjie200543/personal-site/pull/9) · [运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46294959077) |
+| CMS、草稿、权限与媒体 | [PR #10](https://github.com/liwenjie200543/personal-site/pull/10) · [运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46295600630) |
+| 首页、个人资料、友链 | [PR #11](https://github.com/liwenjie200543/personal-site/pull/11) · [运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46296622724) · [桌面](qa/home-desktop.webp) · [手机](qa/home-mobile.webp) |
+| 项目归档与案例 | [PR #14](https://github.com/liwenjie200543/personal-site/pull/14) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46297616313) · [桌面](qa/projects-desktop.webp) · [手机](qa/project-mobile.webp) |
+| 博客归档与阅读 | [PR #15](https://github.com/liwenjie200543/personal-site/pull/15) · [运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46297189495) · [桌面](qa/blog-desktop.webp) · [手机](qa/blog-mobile.webp) |
+| 生产容器、数据库与媒体备份恢复 | [PR #12](https://github.com/liwenjie200543/personal-site/pull/12) · [容器运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46297027631) |
+
+## 在独立环境复验
+
+在本机创建名为 `personal_site_test` 的专用 PostgreSQL 库。当前 shell 的 `DATABASE_URL` 必须指向这个库，`SITE_URL` 必须与实际启动的本机 HTTP 服务一致。设置独立的 `PAYLOAD_SECRET` 及仅供测试的 `MEDIA_DIR`。应用进程与测试进程需要相同的环境变量。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm payload migrate
+pnpm seed:demo
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:integration
+pnpm build
+pnpm exec playwright install chromium
+pnpm start
+```
+
+保留服务，在第二个终端使用同一组测试环境变量运行 `pnpm test:browser`。Linux runner 使用 `pnpm exec playwright install --with-deps chromium` 同时安装浏览器系统库。测试创建独立账号和随机内容，读取渲染结果后清理测试记录。若本机已安装 Google Chrome，可将 `PLAYWRIGHT_CHANNEL` 设置为 `chrome` 复验。完整生产编排和还原过程见[部署手册](DEPLOYMENT.md)。
+
+生产主机上的证书、容量、域名解析及网络规则需要上线负责人检查。真实个人资料和外部网站的可用性由站主管理。
