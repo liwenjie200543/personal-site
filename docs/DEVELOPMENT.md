@@ -32,7 +32,7 @@ PR 触发 `Application checks` 和 `Production container checks`。前者运行�
 
 ## 全容器开发
 
-填写 .env 后也可执行以下命令。开发服务监听本机，src 目录实时挂载，上传存入 dev_media 命名卷，数据库使用 pgdata 卷。修改依赖或根配置后重新构建镜像。
+填写 .env 后也可执行以下命令。开发服务监听本机，src 目录实时挂载，上传存入 dev_media 命名卷，数据库使用 pgdata 卷。GitHub 的容器检查也会启动这个开发配置，执行迁移和示例初始化，并通过 HTTP 读取作品和上传图片。修改依赖或根配置后重新构建镜像。
 
 ```sh
 docker compose --profile web build app

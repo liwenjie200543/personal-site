@@ -20,6 +20,7 @@
 | M2 | [#23 Homepage card projections](https://github.com/liwenjie200543/personal-site/issues/23) | #3、#13 |
 | M2 | [#30 Keyboard scrolling in articles](https://github.com/liwenjie200543/personal-site/issues/30) | #5 |
 | M3 | [#7 生产容器与 Oracle 部署准备](https://github.com/liwenjie200543/personal-site/issues/7) | #1、#2 |
+| M1 | [#45 开发容器实机验证](https://github.com/liwenjie200543/personal-site/issues/45) | #1、#7 |
 | M3 | [#8 整站验收与维护说明](https://github.com/liwenjie200543/personal-site/issues/8) | #6、#7 |
 
 ```mermaid
@@ -41,6 +42,8 @@ flowchart LR
   I4 --> I6
   I5 --> I6
   I1 --> I7["7 部署准备"]
+  I1 --> I45["45 开发容器实机验证"]
+  I7 --> I45
   I2 --> I7
   I5 --> I16["16 上下篇查询"]
   I3 --> I17["17 首屏主题和导航"]
