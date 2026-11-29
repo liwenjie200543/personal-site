@@ -49,3 +49,13 @@
 .article-neighbors { align-items:flex-start; justify-content:space-between }
 .article-neighbors small { color:var(--muted); margin-bottom:.25rem }
 @media(max-width:800px) { .article-spread { display:block } .article-toc { position:static; max-height:none; margin-bottom:1.75rem } }
+
+.outline-mobile { display: none }
+@media (max-width: 800px) {
+  .outline-desktop { display: none }
+  .outline-mobile { display: block; border-bottom: 1px solid var(--rule) }
+  .outline-mobile summary { cursor: pointer; padding: .55rem 0 .8rem; font-weight: 600 }
+  .outline-mobile summary::marker { color: var(--accent) }
+  .outline-mobile summary span { margin-left: .45rem; font-size: .85rem; font-weight: 400; color: var(--muted) }
+  .outline-mobile ul { margin: 0 0 1rem .4rem }
+}

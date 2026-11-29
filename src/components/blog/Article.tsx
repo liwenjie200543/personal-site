@@ -6,6 +6,7 @@ import { formatDate, mediaFile } from '../../lib/public-content'
 import type { Post } from '../../payload-types'
 import { Picture } from '../SiteContent'
 import { CopyButton } from '../SiteControls'
+import { ArticleOutline } from './ArticleOutline'
 import './blog.css'
 
 type NearbyPost = Pick<Post,'id'|'slug'|'title'>
@@ -66,9 +67,7 @@ export function Article({post,preview,older,newer}: Props) {
       </header>
       {cover && <Picture className="article-cover" media={cover}/>}
       <div className="article-spread">
-        {headings.length > 0 && <nav className="article-toc" aria-label="文章目录">
-          <h2>本文目录</h2><ul>{headings.map(h=><li key={h.id} data-level={h.level}><a href={'#'+h.id}>{h.label}</a></li>)}</ul>
-        </nav>}
+        <ArticleOutline headings={headings}/>
         <div className="article-column">
           {post.body && <RichText className="blog-prose" data={post.body} converters={converters}/>}
           {related.length > 0 && <section className="article-links"><h2>相关文章</h2>{related.map(p=><Link href={'/blog/'+encodeURIComponent(p.slug)} key={p.id}>{p.title}</Link>)}</section>}
