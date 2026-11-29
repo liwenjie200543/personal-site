@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getProfile, getSettings, mediaFile } from '../../lib/public-content'
 import { Contacts, Picture } from '../../components/SiteContent'
+import { SiteNavigation } from '../../components/SiteNavigation'
+import { initialThemeScript } from '../../lib/theme'
 import { ThemeSwitch } from '../../components/SiteControls'
 import './site.css'
 
@@ -16,11 +18,11 @@ export default async function SiteLayout({children}: {children:ReactNode}) {
   const [settings, profile] = await Promise.all([getSettings(),getProfile()])
   const logo = mediaFile(settings.logo)
   const nav = settings.navigation ?? []
-  return <html lang="zh-CN" suppressHydrationWarning><body>
+  return <html lang="zh-CN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:initialThemeScript}}/></head><body>
     <a href="#main-content" className="skip">跳到正文</a>
     <header className="mast"><div className="wrap mast-inner">
       <Link href="/" className="wordmark">{logo ? <Picture media={logo}/> : <span className="monogram" aria-hidden="true">LW</span>}{settings.title}</Link>
-      <nav aria-label="主导航">{nav.map(item=><Link key={item.id || item.url} href={item.url}>{item.label}</Link>)}</nav><ThemeSwitch/>
+      <SiteNavigation links={nav} origin={new URL(process.env.SITE_URL!).origin}/><ThemeSwitch/>
     </div></header>
     <div id="main-content" tabIndex={-1}>{children}</div>
     <footer className="wrap footer"><div><strong>{settings.title}</strong><p>{settings.footer || '作品、手记与开源记录'}</p><small>© {new Date().getFullYear()} {profile.name}</small></div><div><nav aria-label="页脚导航">{nav.map(item=><Link key={item.id || item.url} href={item.url}>{item.label}</Link>)}</nav><Contacts profile={profile}/></div></footer>
