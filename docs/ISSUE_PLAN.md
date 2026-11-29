@@ -26,6 +26,7 @@
 | M2 | [#33 KuseCode terminal cover](https://github.com/liwenjie200543/personal-site/issues/33) | #13 |
 | M2 | [#23 Homepage card projections](https://github.com/liwenjie200543/personal-site/issues/23) | #3、#13 |
 | M2 | [#39 Responsive image engineering note](https://github.com/liwenjie200543/personal-site/issues/39) | #5、#28 |
+| M2 | [#59 Responsive article tables](https://github.com/liwenjie200543/personal-site/issues/59) | #30、#39 |
 | M2 | [#30 Keyboard scrolling in articles](https://github.com/liwenjie200543/personal-site/issues/30) | #5 |
 | M2 | [#48 Public detail relationship projections](https://github.com/liwenjie200543/personal-site/issues/48) | #4、#5、#23 |
 | M2 | [#60 Technical card title wrapping](https://github.com/liwenjie200543/personal-site/issues/60) | #4、#5 |
@@ -48,6 +49,8 @@ flowchart LR
   I3 --> I5
   I5 --> I39["39 Responsive image engineering note"]
   I28 --> I39
+  I30 --> I59["59 Responsive article tables"]
+  I39 --> I59
   I5 --> I30["30 Keyboard scrolling in articles"]
   I5 --> I24["24 手机长文目录"]
   I4 --> I28["28 响应式媒体尺寸"]
