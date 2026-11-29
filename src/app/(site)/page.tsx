@@ -20,7 +20,7 @@ export default async function Home() {
   const avatar = mediaFile(profile?.avatar)
   const modules: Record<string,ReactNode> = {
     intro: profile && <section className="hero"><div className="hero-copy">
-      <div className="hero-kicker">{avatar ? <Picture media={avatar}/> : <span className="small-rule"/>}{profile.role || '个人作品集'}</div>
+      <div className="hero-kicker">{avatar ? <Picture media={avatar} sizes="38px"/> : <span className="small-rule"/>}{profile.role || '个人作品集'}</div>
       <h1>{profile.name}<i aria-hidden="true">.</i></h1>
       <p>{profile.tagline || '这里收录我的技术作品、开发手记与开源记录。'}</p>
       <div className="hero-actions"><Link className="primary" href="/projects">浏览作品</Link><Link className="secondary" href="/blog">阅读博客</Link></div>

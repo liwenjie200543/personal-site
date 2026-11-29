@@ -65,7 +65,7 @@ export function Article({post,preview,older,newer}: Props) {
         </div>
         {post.tags?.length ? <nav className="tags" aria-label="文章标签">{post.tags.map(t=>typeof t==='object' && <Link key={t.id} href={'/blog/tag/'+encodeURIComponent(t.slug)}>#{t.name}</Link>)}</nav> : null}
       </header>
-      {cover && <Picture className="article-cover" media={cover}/>}
+      {cover && <Picture className="article-cover" media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(91vw, 960px)"/>}
       <div className="article-spread">
         <ArticleOutline headings={headings}/>
         <div className="article-column">
