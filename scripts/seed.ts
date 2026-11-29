@@ -1,22 +1,25 @@
 import { fileURLToPath } from 'node:url'
-import { getPayload, type Payload, type RequiredDataFromCollectionSlug } from 'payload'
+import { getPayload, type Payload } from 'payload'
 import config from '../src/payload.config'
 import { demoArticle } from './demo-article'
-import { starterProjects, contributions } from './portfolio-content'
+import { starterProjects, contributions, type StarterProject } from './portfolio-content'
 
 const completedKey = 'personal-site:starter-content:v1'
 
-async function createProject(
-  cms: Payload, data: RequiredDataFromCollectionSlug<'projects'>, filename: string, alt: string,
-) {
+async function createProject(cms: Payload, project: StarterProject, category: number) {
+  const {data, images} = project
   const match = await cms.find({collection:'projects',where:{slug:{equals:data.slug}},limit:1,depth:0})
   if (match.docs[0]) return match.docs[0]
-  const media = await cms.find({collection:'media',where:{filename:{equals:filename}},limit:1})
-  const cover = media.docs[0] ?? await cms.create({
-    collection:'media', data:{alt},
-    filePath:fileURLToPath(new URL('../docs/qa/'+filename, import.meta.url)),
-  })
-  return cms.create({collection:'projects',data:{...data,cover:cover.id,gallery:[cover.id]}})
+  const gallery = []
+  for (const {filename, alt} of images) {
+    const media = await cms.find({collection:'media',where:{filename:{equals:filename}},limit:1})
+    const image = media.docs[0] ?? await cms.create({
+      collection:'media', data:{alt},
+      filePath:fileURLToPath(new URL('../docs/qa/'+filename, import.meta.url)),
+    })
+    gallery.push(image.id)
+  }
+  return cms.create({collection:'projects',data:{...data,category,cover:gallery[0],gallery}})
 }
 
 async function seed(cms: Payload) {
@@ -29,10 +32,11 @@ async function seed(cms: Payload) {
     return category.id
   }
   const projects = []
-  for (const {category, data, filename, alt} of starterProjects) {
-    projects.push(await createProject(cms,{...data,category:categoryID(category)},filename,alt))
+  for (const project of starterProjects) {
+    projects.push(await createProject(cms,project,categoryID(project.category)))
   }
-  const site = projects[0]
+  const site = projects.find(project=>project.slug==='personal-site')
+  if (!site) throw new Error('Missing starter project: personal-site')
   if (!(await cms.count({collection:'posts',where:{slug:{equals:'draft-to-publication'}}})).totalDocs) {
     await cms.create({collection:'posts',data:{
       title:'从草稿到发布，内容经历了什么？',slug:'draft-to-publication',featured:true,

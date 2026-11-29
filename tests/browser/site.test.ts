@@ -47,11 +47,27 @@ test(
         await cms.destroy()
       }
     })
-    const editorContext = await browser.newContext({ baseURL: origin.origin })
+    const editorContext = await browser.newContext({ baseURL: origin.origin, locale: 'en-US' })
     const editor = await editorContext.newPage()
     const visitor = await browser.newPage({ baseURL: origin.origin, viewport: { width: 390, height: 844 } })
     editor.setDefaultTimeout(timeout)
     visitor.setDefaultTimeout(timeout)
+
+    await t.test('the admin login follows the browser language and respects an explicit preference', async () => {
+      const chinese = await browser.newContext({ baseURL: origin.origin, locale: 'zh-CN' })
+      try {
+        const login = await chinese.newPage()
+        await login.goto('/admin/login')
+        await expect(login.locator('html')).toHaveAttribute('lang', 'zh')
+        await expect(login.getByRole('button', { name: '登录', exact: true })).toBeVisible()
+        await chinese.addCookies([{ name: 'payload-lng', value: 'en', url: origin.origin }])
+        await login.reload()
+        await expect(login.locator('html')).toHaveAttribute('lang', 'en')
+        await expect(login.getByRole('button', { name: 'Login', exact: true })).toBeVisible()
+      } finally {
+        await chinese.close()
+      }
+    })
 
     await t.test('login and upload an actual PNG through the CMS', async () => {
       await editor.goto('/admin/login')
