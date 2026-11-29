@@ -9,6 +9,8 @@ test('a complete case renders its editorial fields and never links unpublished a
   const origin = new URL(process.env.SITE_URL ?? '')
   assert.ok(['localhost', '127.0.0.1'].includes(database.hostname) && database.pathname === '/personal_site_test')
   assert.ok(['localhost', '127.0.0.1'].includes(origin.hostname))
+  // This one-shot fixture runs alongside Next.js and must not attach to its HMR socket.
+  process.env.DISABLE_PAYLOAD_HMR = 'true'
   const { default: config } = await import('../../src/payload.config')
   const cms = await getPayload({ config })
   const slug = 'case-' + randomUUID()
