@@ -1,0 +1,196 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { test } from 'node:test'
+import { chromium, expect as browserExpect, type Page } from '@playwright/test'
+import { getPayload } from 'payload'
+import sharp from 'sharp'
+
+const timeout = 45_000
+const expect = browserExpect.configure({ timeout: 20_000 })
+const poll = (read: () => Promise<unknown>) => expect.poll(read, { timeout })
+
+async function save(page: Page) {
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+}
+
+test(
+  'an administrator publishes from Lexical, updates content and verifies the visitor experience',
+  { timeout: 240_000 },
+  async (t) => {
+    const database = new URL(process.env.DATABASE_URL ?? '')
+    const origin = new URL(process.env.SITE_URL ?? '')
+    const loopback = ['127.0.0.1', 'localhost']
+    assert.ok(loopback.includes(database.hostname) && database.pathname === '/personal_site_test')
+    assert.ok(loopback.includes(origin.hostname))
+    process.env.DISABLE_PAYLOAD_HMR = 'true'
+    const { default: config } = await import('../../src/payload.config')
+    const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+    t.after(() => browser.close())
+    const cms = await getPayload({ config })
+    const token = randomUUID()
+    const slug = 'browser-' + token
+    const email = slug + '@example.test'
+    const password = randomUUID()
+    const admin = await cms.create({ collection: 'users', data: { email, password } })
+    const profile = await cms.findGlobal({ slug: 'profile', depth: 0 })
+    const home = await cms.findGlobal({ slug: 'home-page', depth: 0 })
+    t.after(async () => {
+      try {
+        await cms.updateGlobal({ slug: 'profile', data: { tagline: profile.tagline } })
+        await cms.updateGlobal({ slug: 'home-page', data: { sections: home.sections } })
+        await cms.delete({ collection: 'posts', where: { slug: { equals: slug } } })
+        await cms.delete({ collection: 'projects', where: { slug: { equals: slug } } })
+        await cms.delete({ collection: 'friends', where: { name: { equals: slug } } })
+        await cms.delete({ collection: 'media', where: { alt: { equals: slug } } })
+        await cms.delete({ collection: 'users', id: admin.id })
+      } finally {
+        await cms.destroy()
+      }
+    })
+    const editorContext = await browser.newContext({ baseURL: origin.origin })
+    const editor = await editorContext.newPage()
+    const visitor = await browser.newPage({ baseURL: origin.origin, viewport: { width: 390, height: 844 } })
+    editor.setDefaultTimeout(timeout)
+    visitor.setDefaultTimeout(timeout)
+
+    await t.test('login and upload an actual PNG through the CMS', async () => {
+      await editor.goto('/admin/login')
+      await editor.locator('input[name=email]').fill(email)
+      await editor.locator('input[name=password]').fill(password)
+      await editor.locator('form button[type=submit]').click()
+      await editor.waitForURL((url) => url.pathname === '/admin' || url.pathname === '/admin/')
+      await editor.goto('/admin/collections/media/create')
+      const data = await sharp({ create: { width: 96, height: 64, channels: 3, background: '#315e43' } })
+        .png()
+        .toBuffer()
+      await editor
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles({ name: slug + '.png', mimeType: 'image/png', buffer: data })
+      await editor.locator('input[name=alt]').fill(slug)
+      await save(editor)
+      await poll(
+        async () =>
+          (await cms.find({ collection: 'media', where: { alt: { equals: slug } }, limit: 1 })).totalDocs,
+      ).toBe(1)
+      const media = (await cms.find({ collection: 'media', where: { alt: { equals: slug } }, limit: 1 }))
+        .docs[0]
+      const response = await visitor.request.get(new URL(media.url!, origin).pathname)
+      expect(response.ok()).toBeTruthy()
+      const image = await sharp(await response.body()).metadata()
+      expect([image.width, image.height]).toEqual([96, 64])
+    })
+
+    await t.test('autosave a new article, preview it privately and publish it', async () => {
+      await editor.goto('/admin/collections/posts/create')
+      await editor.locator('input[name=title]').fill('阅读验收 ' + token)
+      await editor.locator('input[name=slug]').fill(slug)
+      await editor.locator('textarea[name=summary]').fill('浏览器验收摘要')
+      await editor.locator('[contenteditable=true][role=textbox]').fill('这段文字来自 Lexical 编辑器。')
+      await editor.locator('#field-category input[role=combobox]').click()
+      await editor.getByRole('option', { name: '技术实践', exact: true }).click()
+      const draftQuery = () =>
+        cms.find({ collection: 'posts', draft: true, where: { slug: { equals: slug } }, limit: 1 })
+      // Observe the persisted version before issuing any save or publish action.
+      await poll(async () => JSON.stringify((await draftQuery()).docs[0]?.body)).toContain(
+        '这段文字来自 Lexical 编辑器。',
+      )
+      const draft = (await draftQuery()).docs[0]
+      expect(draft._status).toBe('draft')
+      const previewPath = '/preview/posts/' + draft.id
+      expect((await visitor.request.get(previewPath)).status()).toBe(404)
+      expect((await visitor.request.get('/blog/' + slug)).status()).toBe(404)
+      const previewLink = editor.getByRole('link', { name: 'Preview', exact: true })
+      await expect(previewLink).toHaveAttribute('href', previewPath)
+      const [preview] = await Promise.all([
+        editor.waitForEvent('popup'),
+        previewLink.click(),
+      ])
+      await expect(preview.locator('.blog-prose')).toContainText('这段文字来自 Lexical 编辑器。')
+      await preview.close()
+      await editor.getByRole('button', { name: 'Publish changes', exact: true }).click()
+      await poll(
+        async () =>
+          (
+            await cms.find({
+              collection: 'posts',
+              overrideAccess: false,
+              where: { slug: { equals: slug } },
+              limit: 1,
+            })
+          ).totalDocs,
+      ).toBe(1)
+      await visitor.goto('/blog/' + slug)
+      await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('阅读验收 ' + token)
+      await expect(visitor.locator('.blog-prose')).toContainText('这段文字来自 Lexical 编辑器。')
+      await visitor.getByRole('link', { name: '技术实践', exact: true }).click()
+      await visitor.waitForURL((url) => url.pathname === '/blog/category/practice')
+      await expect(visitor.getByRole('link', { name: '阅读验收 ' + token, exact: true })).toBeVisible()
+    })
+
+    await t.test('update the profile, create a friend, and verify mobile navigation', async () => {
+      await editor.goto('/admin/globals/profile')
+      await editor.locator('input[name=tagline]').fill('站点配置验收 ' + token)
+      await save(editor)
+      await poll(async () => (await cms.findGlobal({ slug: 'profile' })).tagline).toBe(
+        '站点配置验收 ' + token,
+      )
+      await visitor.goto('/')
+      await expect(visitor.locator('.hero-copy')).toContainText('站点配置验收 ' + token)
+      await visitor.getByRole('button', { name: '深色模式' }).click()
+      await expect(visitor.locator('html')).toHaveAttribute('data-theme', 'dark')
+      expect(await visitor.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+      await editor.goto('/admin/collections/friends/create')
+      await editor.locator('input[name=name]').fill(slug)
+      await editor.locator('input[name=url]').fill('https://example.org/')
+      await editor.locator('textarea[name=summary]').fill('站主友链验收')
+      await save(editor)
+      await poll(
+        async () => (await cms.count({ collection: 'friends', where: { name: { equals: slug } } })).totalDocs,
+      ).toBe(1)
+      await visitor.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '友链' }).click()
+      await expect(visitor.getByRole('link', { name: slug, exact: true })).toHaveAttribute(
+        'href',
+        'https://example.org/',
+      )
+      await visitor.goto('/about')
+      await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(profile.name)
+    })
+
+    await t.test('hide a homepage module through its CMS visibility control', async () => {
+      const index = home.sections?.findIndex((section) => section.kind === 'projects') ?? -1
+      assert.ok(index >= 0, 'the test site must contain the default projects module')
+      await visitor.goto('/')
+      await expect(visitor.getByRole('heading', { name: '精选作品', exact: true })).toBeVisible()
+      await editor.goto('/admin/globals/home-page')
+      const checkbox = editor.locator('#field-sections__' + index + '__visible')
+      await checkbox.uncheck()
+      await save(editor)
+      await poll(async () => (await cms.findGlobal({ slug: 'home-page' })).sections?.[index].visible).toBe(
+        false,
+      )
+      await visitor.reload()
+      await expect(visitor.getByRole('heading', { name: '精选作品', exact: true })).toHaveCount(0)
+    })
+
+    await t.test('create a project and follow its public case study link', async () => {
+      await editor.goto('/admin/collections/projects/create')
+      await editor.locator('input[name=title]').fill('作品验收 ' + token)
+      await editor.locator('input[name=slug]').fill(slug)
+      await editor.locator('textarea[name=summary]').fill('这是公开案例简介。')
+      await save(editor)
+      await poll(
+        async () =>
+          (await cms.count({ collection: 'projects', where: { slug: { equals: slug } } })).totalDocs,
+      ).toBe(1)
+      await visitor.goto('/projects')
+      await visitor
+        .getByRole('link', { name: '作品验收 ' + token, exact: true })
+        .last()
+        .click()
+      await visitor.waitForURL((url) => url.pathname === '/projects/' + slug)
+      await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('作品验收 ' + token)
+      await expect(visitor.locator('main')).toContainText('这是公开案例简介。')
+    })
+  },
+)

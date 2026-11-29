@@ -14,11 +14,12 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/unit/*.test.ts",
-    "test:integration": "tsx --test --test-concurrency=1 tests/integration/*.test.ts",
+    "test:integration": "tsx --import ./tests/integration/setup.mjs --test --test-concurrency=1 tests/integration/*.test.ts",
     "payload": "payload",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
-    "seed:demo": "tsx --env-file-if-exists=.env scripts/seed.ts"
+    "seed:demo": "tsx --env-file-if-exists=.env scripts/seed.ts",
+    "test:browser": "tsx --test tests/browser/*.test.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
@@ -33,6 +34,7 @@
     "sharp": "0.35.6"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.12.3",
     "@types/react": "19.3.0",
