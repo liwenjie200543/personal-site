@@ -1,4 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { en } from '@payloadcms/translations/languages/en'
+import { zh } from '@payloadcms/translations/languages/zh'
 import { BlocksFeature, CodeBlock, EXPERIMENTAL_TableFeature, FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'node:url'
@@ -12,6 +14,7 @@ import { getEnvironment } from './lib/environment'
 const configDir = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnvironment(process.env)
 export default buildConfig({
+  i18n: { supportedLanguages: { zh, en }, fallbackLanguage: 'zh' },
   admin: { user: 'users', importMap: { baseDir: configDir } },
   collections: [Users, Posts, Projects, Categories, Tags, Friends, Media],
   globals: [Profile, SiteSettings, HomePage],
