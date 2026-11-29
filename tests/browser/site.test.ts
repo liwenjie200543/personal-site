@@ -37,7 +37,7 @@ test(
     t.after(async () => {
       try {
         await cms.updateGlobal({ slug: 'profile', data: { tagline: profile.tagline } })
-        await cms.updateGlobal({ slug: 'home-page', data: { sections: home.sections } })
+        await cms.updateGlobal({ slug: 'home-page', data: { sections: home.sections, projects: home.projects, posts: home.posts } })
         await cms.delete({ collection: 'posts', where: { slug: { equals: slug } } })
         await cms.delete({ collection: 'tags', where: { slug: { equals: slug } } })
         await cms.delete({ collection: 'projects', where: { slug: { equals: slug } } })
@@ -265,6 +265,65 @@ test(
       await visitor.waitForURL((url) => url.pathname === '/projects/' + slug)
       await expect(visitor.getByRole('heading', { level: 1 })).toHaveText('作品验收 ' + token)
       await expect(visitor.locator('main')).toContainText('这是公开案例简介。')
+    })
+
+    await t.test('technical titles wrap without losing card text, links or covers', async () => {
+      const projectTitle = 'OpenTelemetry.Instrumentation.AspNetCore'
+      const postTitle = '@opentelemetry/instrumentation-undici'
+      const cover = (await cms.find({ collection: 'media', where: { alt: { equals: slug } }, limit: 1 })).docs[0]
+      const where = { slug: { equals: slug } }
+      const project = (await cms.update({ collection: 'projects', where, data: { title: projectTitle, cover: cover.id } })).docs[0]
+      const post = (await cms.update({ collection: 'posts', where, data: { title: postTitle, cover: cover.id } })).docs[0]
+      await cms.updateGlobal({ slug: 'home-page', data: {
+        sections: [{ kind: 'projects', visible: true }, { kind: 'posts', visible: true }],
+        projects: [project.id], posts: [post.id],
+      } })
+
+      for (const width of [320, 390]) {
+        await visitor.setViewportSize({ width, height: 844 })
+        for (const [archive, title] of [['/projects', projectTitle], ['/blog', postTitle]]) {
+          for (const path of ['/', archive]) {
+            await visitor.goto(path)
+            const heading = visitor.getByRole('heading', { name: title, exact: true })
+            const link = heading.getByRole('link')
+            const card = visitor.getByRole('article').filter({ has: heading })
+            const image = card.getByRole('img', { name: slug })
+            await image.scrollIntoViewIfNeeded()
+            await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+            const geometry = await link.evaluate(el => {
+              const card = el.closest('article')!.getBoundingClientRect()
+              const cover = el.closest('article')!.querySelector('img')!.getBoundingClientRect()
+              const range = document.createRange()
+              range.selectNodeContents(el)
+              const lines = [...range.getClientRects()]
+              return {
+                overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                lines: lines.length, inside: lines.every(r => r.left >= card.left - 1 && r.right <= card.right + 1),
+                coverInside: cover.left >= card.left - 1 && cover.right <= card.right + 1,
+                coverRatio: cover.width / card.width,
+              }
+            })
+            assert.equal(geometry.overflow, 0, path)
+            assert.ok(geometry.lines > 1 && geometry.inside && geometry.coverInside, path)
+            assert.ok(Math.abs(geometry.coverRatio - (archive === '/projects' ? 1 : 0.26)) < 0.01, path)
+            await expect(link).toHaveAttribute('href', archive + '/' + slug)
+            await link.click()
+            await expect(visitor.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible()
+          }
+        }
+      }
+
+      await cms.update({ collection: 'projects', id: project.id, data: { cover: null } })
+      await visitor.setViewportSize({ width: 320, height: 844 })
+      await visitor.goto('/projects')
+      const placeholder = visitor.getByRole('article').filter({ has: visitor.getByRole('heading', { name: projectTitle }) }).locator('.type-cover')
+      await expect(placeholder).toHaveText(projectTitle)
+      assert.ok(await placeholder.evaluate(el => {
+        const range = document.createRange()
+        range.selectNodeContents(el.querySelector('span')!)
+        const bounds = el.getBoundingClientRect()
+        return [...range.getClientRects()].every(line => line.left >= bounds.left && line.right <= bounds.right)
+      }))
     })
   },
 )

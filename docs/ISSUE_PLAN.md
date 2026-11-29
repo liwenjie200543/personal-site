@@ -30,6 +30,8 @@
 | M2 | [#53 无脚本浏览与手动复制](https://github.com/liwenjie200543/personal-site/issues/53) | #5、#17 | [#54](https://github.com/liwenjie200543/personal-site/pull/54) |
 | M2 | [#55 首页与归档的标题层级](https://github.com/liwenjie200543/personal-site/issues/55) | #3、#4、#5 | [#56](https://github.com/liwenjie200543/personal-site/pull/56) |
 | M2 | [#57 弱网下按钮的首次交互](https://github.com/liwenjie200543/personal-site/issues/57) | #53 | [#58](https://github.com/liwenjie200543/personal-site/pull/58) |
+| M2 | [#59 移动端文章表格](https://github.com/liwenjie200543/personal-site/issues/59) | #30、#39 | [#62](https://github.com/liwenjie200543/personal-site/pull/62) |
+| M2 | [#60 卡片中的技术标题](https://github.com/liwenjie200543/personal-site/issues/60) | #4、#5 | [#61](https://github.com/liwenjie200543/personal-site/pull/61) |
 | M3 | [#7 生产容器与部署准备](https://github.com/liwenjie200543/personal-site/issues/7) | #1、#2 | [#12](https://github.com/liwenjie200543/personal-site/pull/12) |
 | M3 | [#8 整站验收与维护说明](https://github.com/liwenjie200543/personal-site/issues/8) | #6、#7 | [#22](https://github.com/liwenjie200543/personal-site/pull/22) |
 | M3 | [#51 整合验收与使用交接](https://github.com/liwenjie200543/personal-site/issues/51) | #8、#39、#45、#48 | [#52](https://github.com/liwenjie200543/personal-site/pull/52) |
@@ -69,6 +71,8 @@ flowchart LR
   I53["#53 无脚本浏览与手动复制"]
   I55["#55 首页与归档的标题层级"]
   I57["#57 弱网下按钮的首次交互"]
+  I59["#59 移动端文章表格"]
+  I60["#60 卡片中的技术标题"]
   I1 --> I2
   I2 --> I3
   I2 & I3 --> I4
@@ -96,6 +100,8 @@ flowchart LR
   I3 & I4 & I5 --> I55
   I5 & I17 --> I53
   I53 --> I57
+  I30 & I39 --> I59
+  I4 & I5 --> I60
   I8 & I39 & I45 & I48 --> I51
 ```
 
