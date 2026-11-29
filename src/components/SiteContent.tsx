@@ -23,7 +23,7 @@ export const projectStatusLabels: Record<Project['status'], string> = {
 }
 
 type ProjectSummary = Pick<Project, 'title' | 'slug' | 'cover' | 'summary' | 'category' | 'featured' | 'stack' | 'status' | 'githubURL' | 'demoURL'>
-export function ProjectEntry({project}: {project:ProjectSummary}) {
+export function ProjectEntry({project, heading: Heading = 'h3'}: {project:ProjectSummary; heading?:'h2'|'h3'}) {
   const cover = mediaFile(project.cover)
   return <article className="project-entry">
     <Link className="project-visual" href={'/projects/'+encodeURIComponent(project.slug)} aria-label={project.title}>
@@ -31,7 +31,7 @@ export function ProjectEntry({project}: {project:ProjectSummary}) {
     </Link>
     <div className="project-copy">
       <div className="eyeline">{typeof project.category === 'object' && project.category?.name} {project.featured && <span>精选作品</span>} <span>{projectStatusLabels[project.status]}</span></div>
-      <h3><Link href={'/projects/'+encodeURIComponent(project.slug)}>{project.title}</Link></h3>
+      <Heading className="entry-heading"><Link href={'/projects/'+encodeURIComponent(project.slug)}>{project.title}</Link></Heading>
       <p>{project.summary}</p>
       <div className="tags">{project.stack?.map(s=><span key={s}>{s}</span>)}</div>
       <div className="contacts"><Link aria-label={'查看 '+project.title+' 的作品详情'} href={'/projects/'+encodeURIComponent(project.slug)}>作品详情</Link>{project.demoURL && <a href={project.demoURL}>在线体验</a>}{project.githubURL && <a aria-label={project.title+' 的 GitHub 源码'} href={project.githubURL}>GitHub 源码</a>}</div>
@@ -39,12 +39,12 @@ export function ProjectEntry({project}: {project:ProjectSummary}) {
   </article>
 }
 type PostSummary = Pick<Post,'slug'|'title'|'summary'|'cover'|'category'|'tags'|'publishedAt'|'createdAt'|'featured'>
-export function PostEntry({post}: {post:PostSummary}) {
+export function PostEntry({post, heading: Heading = 'h3'}: {post:PostSummary; heading?:'h2'|'h3'}) {
   const cover = mediaFile(post.cover)
   return <article className="post-entry">
     <div><div className="eyeline"><time dateTime={post.publishedAt || post.createdAt}>{formatDate(post.publishedAt || post.createdAt)}</time>
       {typeof post.category === 'object' && <span>{post.category.name}</span>}{post.featured && <span>精选</span>}</div>
-      <h3><Link href={'/blog/'+encodeURIComponent(post.slug)}>{post.title}</Link></h3>
+      <Heading className="entry-heading"><Link href={'/blog/'+encodeURIComponent(post.slug)}>{post.title}</Link></Heading>
       <p>{post.summary}</p>
       <div className="tags">{post.tags?.map(tag=> typeof tag==='object' && <Link key={tag.id} href={'/blog/tag/'+encodeURIComponent(tag.slug)}>#{tag.name}</Link>)}</div>
     </div>{cover && <Picture className="post-cover" media={cover} sizes="min(26vw, 180px)"/>}
