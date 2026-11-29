@@ -100,8 +100,12 @@ test(
       const previewPath = '/preview/posts/' + draft.id
       expect((await visitor.request.get(previewPath)).status()).toBe(404)
       expect((await visitor.request.get('/blog/' + slug)).status()).toBe(404)
-      const preview = await editor.context().newPage()
-      await preview.goto(previewPath)
+      const previewLink = editor.getByRole('link', { name: 'Preview', exact: true })
+      await expect(previewLink).toHaveAttribute('href', previewPath)
+      const [preview] = await Promise.all([
+        editor.waitForEvent('popup'),
+        previewLink.click(),
+      ])
       await expect(preview.locator('.blog-prose')).toContainText('这段文字来自 Lexical 编辑器。')
       await preview.close()
       await editor.getByRole('button', { name: 'Publish changes', exact: true }).click()

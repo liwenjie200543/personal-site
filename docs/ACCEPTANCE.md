@@ -24,6 +24,10 @@
 | 博客归档与阅读 | [PR #15](https://github.com/liwenjie200543/personal-site/pull/15) · [运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46297189495) · [桌面](qa/blog-desktop.webp) · [手机](qa/blog-mobile.webp) |
 | SEO、RSS、sitemap 与发布刷新 | [PR #18](https://github.com/liwenjie200543/personal-site/pull/18) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298076327) |
 | 生产容器、数据库与媒体备份恢复 | [PR #12](https://github.com/liwenjie200543/personal-site/pull/12) · [容器运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46297027631) |
+| 已发布文章的相邻文章查询 | [PR #19](https://github.com/liwenjie200543/personal-site/pull/19) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298183443) |
+| 整站浏览器验收与生产容器演练 | [PR #22](https://github.com/liwenjie200543/personal-site/pull/22) · [当前提交的完整检查](https://github.com/liwenjie200543/personal-site/pull/22/checks) |
+
+在 Windows 上使用 Node.js 24.22.3、pnpm 10.34.9、本机 Google Chrome、独立 PostgreSQL 和 Next.js 开发服务，五条浏览器用例全部通过。实测了从后台 Preview 链接打开草稿并在新窗口阅读正文。保持开发服务运行时，另一个终端执行 `pnpm test:integration` 后正常退出。GitHub 的应用检查在 Linux 上对生产构建重复运行浏览器用例。
 
 ## 在独立环境复验
 
