@@ -30,9 +30,10 @@
 .blog-prose img { display:block; max-width:100%; height:auto; margin:1.4em auto }
 .blog-prose a,.article-links a,.article-neighbors a,.article-heading .eyeline a { text-decoration:underline }
 .blog-prose .lexical-table-container { max-width:100%; overflow-x:auto }
-.blog-prose table { border-collapse:collapse; min-width:100%; width:max-content; max-width:none; font-size:.94rem }
+.blog-prose table { border-collapse:collapse; width:100%; overflow-wrap:normal; font-size:.94rem }
 .blog-prose th { background:var(--wash); text-align:start }
-.blog-prose td,.blog-prose th { max-width:28em; white-space:normal }
+.blog-prose :is(th,td) > :first-child { margin-block-start:0 }
+.blog-prose :is(th,td) > :last-child { margin-block-end:0 }
 .blog-prose :not(pre)>code { font-size:.92em; background:var(--wash); border-radius:3px; padding:.08em .3em }
 .blog-code { background:#202a24; color:#e6eede; overflow:hidden; border-radius:4px; font-size:.92rem }
 .blog-code figcaption { display:flex; justify-content:space-between; align-items:center; padding:.55rem 1rem; color:#d5dfd1; border-bottom:1px solid #475749; font-size:.85rem }
