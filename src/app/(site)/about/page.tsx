@@ -1,7 +1,8 @@
+import { pageMetadata } from '../../../lib/page-metadata'
 import { getProfile, mediaFile } from '../../../lib/public-content'
 import { Contacts, Picture } from '../../../components/SiteContent'
 
-export const metadata = {title:'关于'}
+export const generateMetadata = () => pageMetadata({path:'/about',title:'关于'})
 export default async function About() {
   const profile = await getProfile()
   const avatar = mediaFile(profile.avatar)

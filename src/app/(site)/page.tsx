@@ -1,9 +1,12 @@
 import Image from 'next/image'
 import { ContributionList } from '../../components/ContributionList'
+import { pageMetadata } from '../../lib/page-metadata'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { getCMS, getProfile, mediaFile, formatDate } from '../../lib/public-content'
 import { Contacts, Picture, PostEntry, ProjectEntry } from '../../components/SiteContent'
+
+export const generateMetadata = () => pageMetadata({path:'/'})
 
 function Section({title,href,link,children}: {title:string;href?:string;link?:string;children:ReactNode}) {
   return <section className="home-section"><div className="section-heading"><h2>{title}</h2>{href && <Link href={href}>{link}</Link>}</div>{children}</section>

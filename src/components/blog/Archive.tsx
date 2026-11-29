@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import {notFound} from 'next/navigation'
+import { pageMetadata } from '../../lib/page-metadata'
 import { getCMS } from '../../lib/public-content'
 import { archivePage, readArchive, type ArchiveFilter } from '../../lib/blog-queries'
 import { PostEntry } from '../SiteContent'
@@ -54,5 +55,5 @@ export async function taxonomyMetadata(collection:'tags'|'categories', slug:stri
   const {docs} = await cms.find({collection, where:{slug:{equals:slug}}, overrideAccess:false, limit:1, depth:0})
   if (!docs[0]) notFound()
   const base = '/blog/'+(collection==='categories' ? 'category' : 'tag')+'/'+encodeURIComponent(slug)
-  return {title:docs[0].name+' · 博客', alternates:{canonical:page===1 ? base : base+'?page='+page}}
+  return pageMetadata({title:docs[0].name+' · 博客', path:page===1 ? base : base+'?page='+page})
 }
