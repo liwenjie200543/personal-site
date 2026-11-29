@@ -7,7 +7,7 @@
                                      └── 媒体持久卷
 ```
 
-开发环境由 Compose 启动 PostgreSQL，宿主运行 Next.js。生产代理与持久卷的验收归入 #7。公共内容查询需指定访问控制；Payload Local API 默认允许绕过访问控制，调用方需要显式使用 `overrideAccess: false`。
+开发环境由 Compose 启动 PostgreSQL，宿主运行 Next.js。生产编排使用 Nginx、应用、数据库和按需执行的迁移容器。独立 CI 检查创建并还原数据库与媒体备份。公共内容查询需指定访问控制；Payload Local API 默认允许绕过访问控制，调用方需要显式使用 `overrideAccess: false`。
 
 ## 版本选择
 
@@ -29,7 +29,11 @@ src/app/(payload)/    后台与 REST
 src/collections/      内容集合配置
 src/lib/              配置验证和共享逻辑
 src/migrations/       版本控制中的数据库迁移
-tests/                单元与隔离数据库测试
+src/globals/          个人资料、网站与首页设置
+src/components/       前台内容、阅读和交互组件
+deploy/               Nginx 生产配置
+scripts/              示例内容、迁移运维辅助及备份恢复
+tests/                单元、数据库集成、HTTP 和浏览器验收
 .github/              PR 模板、Issue 模板、CI
 docs/                 产品、模型、开发与部署说明
 ```

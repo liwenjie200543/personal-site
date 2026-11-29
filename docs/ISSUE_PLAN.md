@@ -12,6 +12,8 @@
 | M2 | [#24 手机长文目录](https://github.com/liwenjie200543/personal-site/issues/24) | #5 |
 | M2 | [#6 SEO、订阅、更新](https://github.com/liwenjie200543/personal-site/issues/6) | #3、#4、#5 |
 | M2 | [#13 已核实的作品与开源贡献](https://github.com/liwenjie200543/personal-site/issues/13) | #3、#4 |
+| M2 | [#16 文章上下篇查询](https://github.com/liwenjie200543/personal-site/issues/16) | #5 |
+| M2 | [#17 首屏主题和导航状态](https://github.com/liwenjie200543/personal-site/issues/17) | #3 |
 | M2 | [#23 Homepage card projections](https://github.com/liwenjie200543/personal-site/issues/23) | #3、#13 |
 | M3 | [#7 生产容器与 Oracle 部署准备](https://github.com/liwenjie200543/personal-site/issues/7) | #1、#2 |
 | M3 | [#8 整站验收与维护说明](https://github.com/liwenjie200543/personal-site/issues/8) | #6、#7 |
@@ -30,6 +32,8 @@ flowchart LR
   I5 --> I6
   I1 --> I7["7 部署准备"]
   I2 --> I7
+  I5 --> I16["16 上下篇查询"]
+  I3 --> I17["17 首屏主题和导航"]
   I6 --> I8["8 验收"]
   I7 --> I8
   I3 --> I13["13 核实作品与贡献"]
