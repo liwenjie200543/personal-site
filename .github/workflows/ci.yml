@@ -59,3 +59,4 @@ jobs:
           grep -iq 'payload' /tmp/admin.html
           node --test tests/http/projects.test.mjs
           pnpm exec tsx --test tests/http/project-content.test.ts
+          node --import tsx --test tests/http/blog.test.ts

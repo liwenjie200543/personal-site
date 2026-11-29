@@ -1,0 +1,48 @@
+name: Production stack
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: production-stack-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    name: Production container checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_FILE: compose.production.yml
+      COMPOSE_PROJECT_NAME: site-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      SITE_IMAGE_TAG: ci-${{ github.sha }}
+      PROXY_BIND_ADDRESS: 127.0.0.1
+      HTTP_PORT: 18080
+      HTTPS_PORT: 18443
+      SITE_URL: https://localhost:18443
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Prepare test credentials and certificate
+        run: |
+          tls="$RUNNER_TEMP/site-tls"
+          mkdir -m 700 "$tls"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
+            -addext 'subjectAltName=DNS:localhost' -keyout "$tls/privkey.pem" -out "$tls/fullchain.pem"
+          echo "TLS_DIR=$tls" >> "$GITHUB_ENV"
+          for name in POSTGRES_PASSWORD PAYLOAD_SECRET; do
+            secret=$(openssl rand -hex 32)
+            echo "::add-mask::$secret"
+            echo "$name=$secret" >> "$GITHUB_ENV"
+          done
+      - name: Validate and build release images
+        run: |
+          docker compose config --quiet
+          docker compose -f docker-compose.yml --profile web config --quiet
+          docker compose --profile operations build app migrate
+      - name: Exercise HTTPS, persistence, backup and restore
+        run: bash scripts/test-production.sh
+      - name: Inspect failed stack
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail=80 app nginx
