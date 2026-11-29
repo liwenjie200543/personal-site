@@ -6,7 +6,7 @@ import './projects.css'
 
 import { pageMetadata } from '@/lib/page-metadata'
 
-import { parseProjectQuery, projectsPerPage, type ProjectQuery } from '@/lib/project-query'
+type Query = { category?: string | string[]; page?: string | string[] }
 
 function archiveURL(category?: string, page = 1) {
   const query = new URLSearchParams()
@@ -15,13 +15,21 @@ function archiveURL(category?: string, page = 1) {
   return query.size ? '/projects?' + query : '/projects'
 }
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<ProjectQuery> }) {
-  const { category, page } = parseProjectQuery(await searchParams) ?? notFound()
+function parseQuery({ category, page: pageParam }: Query) {
+  if (Array.isArray(category) || Array.isArray(pageParam)) notFound()
+  const page = Number(pageParam ?? 1)
+  if (!Number.isSafeInteger(page) || page < 1) notFound()
+
+  return { category, page }
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Query> }) {
+  const { category, page } = parseQuery(await searchParams)
   return pageMetadata({ title: '作品', path: archiveURL(category, page) })
 }
 
-export default async function Projects({ searchParams }: { searchParams: Promise<ProjectQuery> }) {
-  const { category, page } = parseProjectQuery(await searchParams) ?? notFound()
+export default async function Projects({ searchParams }: { searchParams: Promise<Query> }) {
+  const { category, page } = parseQuery(await searchParams)
   const cms = await getCMS()
   const categories = await cms.find({
     collection: 'categories', pagination: false, sort: 'name', depth: 0, overrideAccess: false,
@@ -30,7 +38,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
   const selected = category ? categories.docs.find(item => item.slug === category) : undefined
   if (category && !selected) notFound()
   const projects = await cms.find({
-    collection: 'projects', sort: ['sortOrder', 'title', 'id'], limit: projectsPerPage, page,
+    collection: 'projects', sort: ['sortOrder', 'title', 'id'], limit: 12, page,
     where: selected ? { category: { equals: selected.id } } : undefined,
     depth: 1, overrideAccess: false,
     select: {
