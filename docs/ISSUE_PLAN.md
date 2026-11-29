@@ -7,6 +7,7 @@
 | M1 | [#1 基础应用、数据库与 CI](https://github.com/liwenjie200543/personal-site/issues/1) | 无 |
 | M1 | [#31 CI 的 pnpm 安装步骤](https://github.com/liwenjie200543/personal-site/issues/31) | #1 |
 | M1 | [#2 内容模型和媒体](https://github.com/liwenjie200543/personal-site/issues/2) | #1 |
+| M2 | [#40 中英文后台](https://github.com/liwenjie200543/personal-site/issues/40) | #2、#8 |
 | M2 | [#3 视觉系统、首页、关于、友链](https://github.com/liwenjie200543/personal-site/issues/3) | #2 |
 | M2 | [#4 作品浏览](https://github.com/liwenjie200543/personal-site/issues/4) | #2、#3 |
 | M2 | [#5 博客阅读](https://github.com/liwenjie200543/personal-site/issues/5) | #2、#3 |
@@ -43,6 +44,8 @@ flowchart LR
   I3 --> I17["17 首屏主题和导航"]
   I6 --> I8["8 验收"]
   I7 --> I8
+  I2 --> I40["40 中英文后台"]
+  I8 --> I40
   I3 --> I13["13 核实作品与贡献"]
   I4 --> I13
   I3 --> I23["23 Homepage card projections"]

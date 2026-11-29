@@ -21,6 +21,8 @@ pnpm dev
 
 打开[本地首页](http://localhost:3000)和[管理后台](http://localhost:3000/admin)。首次在后台创建站主账号。可以在另一个终端运行 `pnpm seed:demo` 加载可替换的示例文章及本仓库的项目资料。
 
+后台会根据浏览器语言显示简体中文或英文。登录后可在个人账号设置里切换界面语言。
+
 ![桌面首页](docs/qa/home-desktop.webp)
 
 ## 页面入口
