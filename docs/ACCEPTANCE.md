@@ -27,6 +27,7 @@
 | 已发布文章的相邻文章查询 | [PR #19](https://github.com/liwenjie200543/personal-site/pull/19) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298183443) |
 | 首屏主题与导航状态 | [PR #20](https://github.com/liwenjie200543/personal-site/pull/20) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298442434) |
 | 作品、开源贡献与可重复初始化 | [PR #21](https://github.com/liwenjie200543/personal-site/pull/21) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298786698) · [生产容器检查](https://github.com/liwenjie200543/personal-site/actions/runs/46298786671) · [实机截图](qa/contributions-desktop.webp) |
+| 新安装的 KuseCode 离线终端封面 | [Issue #33](https://github.com/liwenjie200543/personal-site/issues/33) · [桌面 1440 × 900](qa/terminal-cover-desktop.webp) · [手机视口 390 × 844](qa/terminal-cover-mobile.webp) |
 | 首页展示模块及公开卡片查询 | [PR #25](https://github.com/liwenjie200543/personal-site/pull/25) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46299220338) |
 | 移动端长文章与目录 | [PR #26](https://github.com/liwenjie200543/personal-site/pull/26) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46299318953) |
 | 整站浏览器验收与生产容器演练 | [PR #22](https://github.com/liwenjie200543/personal-site/pull/22) · [生产应用与 Chromium](https://github.com/liwenjie200543/personal-site/actions/runs/46298587143) · [容器与恢复](https://github.com/liwenjie200543/personal-site/actions/runs/46298587155) · [最新提交检查](https://github.com/liwenjie200543/personal-site/pull/22/checks) |
