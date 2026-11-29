@@ -6,10 +6,9 @@ import { CopyButton } from './SiteControls'
 
 export function Picture({ media, className }: {media: Media; className?: string}) {
   if (!media.url) return null
-  const origin = new URL(process.env.SITE_URL!).origin
-  const source = new URL(media.url, origin)
-  if (source.origin !== origin || !source.pathname.startsWith('/api/media/file/')) return null
-  return <Image className={className} src={source.pathname} width={media.width || 800} height={media.height || 600} alt={media.alt || ''} />
+  const local = mediaFile(media)
+  if (!local) return null
+  return <Image className={className} src={local.url} width={media.width || 800} height={media.height || 600} alt={media.alt || ''} />
 }
 export function Contacts({profile}: {profile:Profile}) {
   const github = profile.githubURL ?? (!profile.updatedAt ? 'https://github.com/liwenjie200543' : undefined)
