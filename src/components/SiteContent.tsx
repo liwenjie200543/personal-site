@@ -4,11 +4,11 @@ import type { Media, Post, Profile, Project } from '../payload-types'
 import { formatDate, mediaFile } from '../lib/public-content'
 import { CopyButton } from './SiteControls'
 
-export function Picture({ media, className }: {media: Media; className?: string}) {
+export function Picture({ media, className, sizes }: {media: Media; className?: string; sizes: string}) {
   if (!media.url) return null
   const local = mediaFile(media)
   if (!local) return null
-  return <Image className={className} src={local.url} width={media.width || 800} height={media.height || 600} alt={media.alt || ''} />
+  return <Image sizes={'auto, ' + sizes} className={className} src={local.url} width={media.width || 800} height={media.height || 600} alt={media.alt || ''} />
 }
 export function Contacts({profile}: {profile:Profile}) {
   const github = profile.githubURL ?? (!profile.updatedAt ? 'https://github.com/liwenjie200543' : undefined)
@@ -27,7 +27,7 @@ export function ProjectEntry({project}: {project:ProjectSummary}) {
   const cover = mediaFile(project.cover)
   return <article className="project-entry">
     <Link className="project-visual" href={'/projects/'+encodeURIComponent(project.slug)} aria-label={project.title}>
-      {cover ? <Picture media={cover}/> : <div className="type-cover" aria-hidden="true"><span>{project.title}</span></div>}
+      {cover ? <Picture media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(45vw, 570px)"/> : <div className="type-cover" aria-hidden="true"><span>{project.title}</span></div>}
     </Link>
     <div className="project-copy">
       <div className="eyeline">{typeof project.category === 'object' && project.category?.name} {project.featured && <span>精选作品</span>} <span>{projectStatusLabels[project.status]}</span></div>
@@ -47,6 +47,6 @@ export function PostEntry({post}: {post:PostSummary}) {
       <h3><Link href={'/blog/'+encodeURIComponent(post.slug)}>{post.title}</Link></h3>
       <p>{post.summary}</p>
       <div className="tags">{post.tags?.map(tag=> typeof tag==='object' && <Link key={tag.id} href={'/blog/tag/'+encodeURIComponent(tag.slug)}>#{tag.name}</Link>)}</div>
-    </div>{cover && <Picture className="post-cover" media={cover}/>}
+    </div>{cover && <Picture className="post-cover" media={cover} sizes="min(26vw, 180px)"/>}
   </article>
 }

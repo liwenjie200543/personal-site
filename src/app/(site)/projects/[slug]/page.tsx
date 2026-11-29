@@ -63,13 +63,13 @@ export default async function ProjectDetail({ params }: PageProps) {
         {project.stack?.map(tech => <span key={tech}>{tech}</span>)}
       </div>
     </header>
-    {cover && <div className="case-cover"><Picture media={cover} /></div>}
+    {cover && <div className="case-cover"><Picture media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(91vw, 1160px)" /></div>}
     {project.background && <CaseSection title="项目背景"><p>{project.background}</p></CaseSection>}
     {project.overview && <CaseSection title="项目介绍"><RichText data={project.overview} /></CaseSection>}
     {sections.map(([title, text]) => text && <CaseSection key={title} title={title}><p>{text}</p></CaseSection>)}
     {!!screenshots.length && <CaseSection title="项目截图">
       <div className="case-gallery">{screenshots.map(media => <figure key={media.id}>
-        <a href={media.url!}><Picture media={media} /></a>{media.alt && <figcaption>{media.alt}</figcaption>}
+        <a href={media.url!}><Picture media={media} sizes="(max-width: 740px) calc(100vw - 36px), min(68vw, 850px)" /></a>{media.alt && <figcaption>{media.alt}</figcaption>}
       </figure>)}</div>
     </CaseSection>}
     {(project.demoURL || project.githubURL) && <CaseSection title="相关链接"><div className="contacts">
