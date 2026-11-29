@@ -29,3 +29,16 @@ PR 检查名称为 `Application checks`。该名称可供仓库维护者今后�
 ## 发布、撤回和订阅
 
 公开页面按请求读取已发布版本，React cache 只复用单次渲染内的查询。公开页面、RSS 和 sitemap 的数据查询都执行匿名访问控制；撤回文章后下一个请求即可看到更新。RSS 返回基于实际 XML 内容生成的 ETag，客户端携带 If-None-Match 可在内容未变时获得 304。RSS 展示最近 30 篇，sitemap 按页读取全部公开条目。正式运行时把 SITE_URL 设置为真实 HTTPS 源，canonical、分享链接和 XML 索引会以它为基准。
+
+## 全容器开发
+
+填写 .env 后也可执行以下命令。开发服务监听本机，src 目录实时挂载，上传存入 dev_media 命名卷，数据库使用 pgdata 卷。修改依赖或根配置后重新构建镜像。
+
+```sh
+docker compose --profile web build app
+docker compose up --wait -d db
+docker compose run --rm -T app pnpm payload migrate
+docker compose --profile web up -d app
+```
+
+打开 http://localhost:3000/admin 创建本地管理员。使用 DEV_PORT 更换本机端口时需同步更新 SITE_URL。纯宿主开发与容器开发的数据库可以共用，媒体目录需使用同一套模式保存或单独复制。
