@@ -10,6 +10,7 @@
 | M2 | [#4 作品浏览](https://github.com/liwenjie200543/personal-site/issues/4) | #2、#3 |
 | M2 | [#5 博客阅读](https://github.com/liwenjie200543/personal-site/issues/5) | #2、#3 |
 | M2 | [#6 SEO、订阅、更新](https://github.com/liwenjie200543/personal-site/issues/6) | #3、#4、#5 |
+| M2 | [#13 已核实的作品与开源贡献](https://github.com/liwenjie200543/personal-site/issues/13) | #3、#4 |
 | M2 | [#16 文章上下篇查询](https://github.com/liwenjie200543/personal-site/issues/16) | #5 |
 | M2 | [#17 首屏主题和导航状态](https://github.com/liwenjie200543/personal-site/issues/17) | #3 |
 | M3 | [#7 生产容器与 Oracle 部署准备](https://github.com/liwenjie200543/personal-site/issues/7) | #1、#2 |
@@ -32,6 +33,8 @@ flowchart LR
   I3 --> I17["17 首屏主题和导航"]
   I6 --> I8["8 验收"]
   I7 --> I8
+  I3 --> I13["13 核实作品与贡献"]
+  I4 --> I13
 ```
 
 每个 Issue 使用 `feature/issue-编号-描述`。PR 指向 main，正文用 Closes 关联 Issue。CI 成功并取得站主授权后合并，再删除临时分支。main 现有签名规则由仓库维护者管理。

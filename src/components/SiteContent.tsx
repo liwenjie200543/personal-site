@@ -34,7 +34,7 @@ export function ProjectEntry({project}: {project:ProjectSummary}) {
       <h3><Link href={'/projects/'+encodeURIComponent(project.slug)}>{project.title}</Link></h3>
       <p>{project.summary}</p>
       <div className="tags">{project.stack?.map(s=><span key={s}>{s}</span>)}</div>
-      <div className="contacts"><Link href={'/projects/'+encodeURIComponent(project.slug)}>作品详情</Link>{project.demoURL && <a href={project.demoURL}>在线体验</a>}{project.githubURL && <a href={project.githubURL}>GitHub 源码</a>}</div>
+      <div className="contacts"><Link aria-label={'查看 '+project.title+' 的作品详情'} href={'/projects/'+encodeURIComponent(project.slug)}>作品详情</Link>{project.demoURL && <a href={project.demoURL}>在线体验</a>}{project.githubURL && <a aria-label={project.title+' 的 GitHub 源码'} href={project.githubURL}>GitHub 源码</a>}</div>
     </div>
   </article>
 }
