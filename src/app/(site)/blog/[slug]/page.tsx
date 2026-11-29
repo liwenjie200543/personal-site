@@ -22,6 +22,6 @@ export default async function PostPage({params}:Props) {
   const {slug} = await params
   const post = await findPost(slug)
   if (!post) notFound()
-  const neighbors = await adjacentPosts(await getCMS(),post.id)
+  const neighbors = await adjacentPosts(await getCMS(),post)
   return <Article post={post} {...neighbors}/>
 }

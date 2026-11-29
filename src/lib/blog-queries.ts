@@ -1,5 +1,5 @@
 import type { Payload, Where } from 'payload'
-import type { Category, Tag } from '../payload-types'
+import type { Category, Post, Tag } from '../payload-types'
 
 export type ArchiveFilter = { field: 'category'; term: Category } | { field: 'tags'; term: Tag }
 export const postsPerPage = 12
@@ -27,12 +27,33 @@ export async function readPost(cms: Payload, slug: string) {
   return posts.docs[0] ?? null
 }
 
-export async function adjacentPosts(cms: Payload, id: number) {
-  // A compact ordered index handles legacy null dates and equal publication timestamps consistently.
-  const {docs} = await cms.find({collection:'posts', where:{_status:{equals:'published'}},
-    draft:false, overrideAccess:false, pagination:false, depth:0, sort:['-publishedAt','-id'],
-    select:{slug:true,title:true},
-  })
-  const i = docs.findIndex(post => post.id === id)
-  return { older: i < 0 ? undefined : docs[i+1], newer: i < 1 ? undefined : docs[i-1] }
+export async function adjacentPosts(cms: Payload, post: Pick<Post, 'id' | 'publishedAt' | '_status'>) {
+  if (post._status !== 'published') return { older: undefined, newer: undefined }
+  const { id, publishedAt } = post
+  // PostgreSQL puts NULL dates first in the archive's descending order. The ID
+  // provides a stable cursor inside each equal-date group, including NULL.
+  const noDate: Where = { publishedAt: { exists: false } }
+  const sameDate: Where = publishedAt ? { publishedAt: { equals: publishedAt } } : noDate
+  const olderThan: Where = { or: [
+    { and: [sameDate, { id: { less_than: id } }] },
+    { publishedAt: publishedAt ? { less_than: publishedAt } : { exists: true } },
+  ] }
+  const newerThan: Where = { or: [
+    { and: [sameDate, { id: { greater_than: id } }] },
+    ...(publishedAt ? [noDate, { publishedAt: { greater_than: publishedAt } }] : []),
+  ] }
+
+  async function nearest(where: Where, sort: string[]) {
+    const { docs } = await cms.find({
+      collection: 'posts', where: { and: [{ _status: { equals: 'published' } }, where] },
+      draft: false, overrideAccess: false, pagination: false, limit: 1, depth: 0,
+      sort, select: { slug: true, title: true },
+    })
+    return docs[0]
+  }
+  const [older, newer] = await Promise.all([
+    nearest(olderThan, ['-publishedAt', '-id']),
+    nearest(newerThan, ['publishedAt', 'id']),
+  ])
+  return { older, newer }
 }
