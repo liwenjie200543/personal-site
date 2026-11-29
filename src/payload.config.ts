@@ -1,9 +1,11 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, CodeBlock, EXPERIMENTAL_TableFeature, FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import sharp from 'sharp'
+import { Categories, Friends, Media, Posts, Projects, Tags } from './collections/Content'
+import { HomePage, Profile, SiteSettings } from './globals/Site'
 import { Users } from './collections/Users'
 import { getEnvironment } from './lib/environment'
 
@@ -11,13 +13,15 @@ const configDir = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnvironment(process.env)
 export default buildConfig({
   admin: { user: 'users', importMap: { baseDir: configDir } },
-  collections: [Users],
+  collections: [Users, Posts, Projects, Categories, Tags, Friends, Media],
+  globals: [Profile, SiteSettings, HomePage],
+  upload: { limits: { fileSize: 12 * 1024 * 1024 } },
   db: postgresAdapter({
     pool: { connectionString: env.databaseURL },
     push: false,
     migrationDir: path.join(configDir, 'migrations'),
   }),
-  editor: lexicalEditor(),
+  editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures, FixedToolbarFeature(), EXPERIMENTAL_TableFeature(), BlocksFeature({ blocks: [CodeBlock()] })] }),
   secret: env.secret,
   serverURL: env.siteURL,
   sharp,

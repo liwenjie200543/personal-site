@@ -1,24 +1,24 @@
 ---
-name: 开发任务
-about: 记录可验收的工程或内容需求
+name: Project task
+about: Define a verifiable change to the personal site
 title: ''
 labels: ''
 assignees: ''
 ---
-## 背景
+## Background
 
-## 目标
+## Goal
 
-## 需求
+## Requirements
 
-## 实施范围
+## Scope
 
-## 前置依赖
+## Dependencies
 
-## 验收标准
+## Acceptance criteria
 
-## 测试要求
+## Test plan
 
-## Definition of Done
+## Definition of done
 
-## 不包含的内容
+## Out of scope

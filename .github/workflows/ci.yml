@@ -43,6 +43,10 @@ jobs:
       - run: pnpm test
       - run: pnpm payload migrate
       - run: pnpm test:integration
+      - name: Load demo content and verify repeatability
+        run: |
+          pnpm seed:demo
+          pnpm seed:demo
       - run: pnpm build
       - name: Smoke test the production server
         run: |
