@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { themePreference, themeStorageKey } from '../lib/theme'
 
 export function ThemeSwitch() {
-  const [dark, setDark] = useState(false)
+  const [dark, setDark] = useState<boolean | null>(null)
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: dark)')
     const sync = () => {
@@ -22,7 +22,7 @@ export function ThemeSwitch() {
       window.removeEventListener('storage', sync)
     }
   }, [])
-  return <button className="theme-button" aria-label="深色模式" aria-pressed={dark} onClick={() => {
+  return <button className="theme-button" aria-label="深色模式" aria-pressed={dark ?? false} disabled={dark === null} onClick={() => {
     const next = dark ? 'light' : 'dark'
     document.documentElement.dataset.theme = next
     try { localStorage.setItem(themeStorageKey, next) } catch {}
@@ -41,7 +41,8 @@ function openManualCopy(dialog: HTMLDialogElement | null) {
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [copies, setCopies] = useState(0)
   const [manual, setManual] = useState(false)
-  const trigger = useRef<HTMLButtonElement>(null)
+  // The ref is assigned when React commits this button and its handler.
+  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
   const titleId = useId()
   const helpId = useId()
 
@@ -63,12 +64,12 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
 
   return <>
     <span className="copy-control">
-      <button type="button" ref={trigger} className="text-button" onClick={copy}>{label}</button>
+      <button type="button" ref={setTrigger} disabled={!trigger} className="text-button" onClick={copy}>{label}</button>
       <span role="status">{copies > 0 && <span key={copies}>已复制</span>}</span>
     </span>
     {manual && <dialog className="copy-dialog" ref={openManualCopy}
       aria-labelledby={titleId} aria-describedby={helpId}
-      onClose={() => { setManual(false); trigger.current?.focus() }}>
+      onClose={() => { setManual(false); trigger?.focus() }}>
       <h2 id={titleId}>手动{label}</h2>
       <p id={helpId}>原文已选中。按 Ctrl+C（Mac 用 ⌘C）复制，手机上可长按选中文字并选择“复制”。</p>
       <textarea aria-label="待复制的原文" aria-describedby={helpId} readOnly
