@@ -29,7 +29,7 @@
 | M2 | [#48 详情页关联内容读取](https://github.com/liwenjie200543/personal-site/issues/48) | #4、#5、#23 | [#50](https://github.com/liwenjie200543/personal-site/pull/50) |
 | M3 | [#7 生产容器与部署准备](https://github.com/liwenjie200543/personal-site/issues/7) | #1、#2 | [#12](https://github.com/liwenjie200543/personal-site/pull/12) |
 | M3 | [#8 整站验收与维护说明](https://github.com/liwenjie200543/personal-site/issues/8) | #6、#7 | [#22](https://github.com/liwenjie200543/personal-site/pull/22) |
-| M3 | [#51 整合验收与使用交接](https://github.com/liwenjie200543/personal-site/issues/51) | #8、#39、#45、#48 | 见关联 Issue |
+| M3 | [#51 整合验收与使用交接](https://github.com/liwenjie200543/personal-site/issues/51) | #8、#39、#45、#48 | [#52](https://github.com/liwenjie200543/personal-site/pull/52) |
 
 ## 依赖图
 
