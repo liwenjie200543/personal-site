@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Media, Post, Profile, Project } from '../payload-types'
 import { formatDate, mediaFile } from '../lib/public-content'
 import { CopyButton } from './SiteControls'
+import { SiteIcon } from './SiteIcon'
 
 export function Picture({ media, className, sizes, eager = false }: {media: Media; className?: string; sizes: string; eager?: boolean}) {
   if (!media.url) return null
@@ -10,12 +11,14 @@ export function Picture({ media, className, sizes, eager = false }: {media: Medi
   if (!local) return null
   return <Image loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} sizes={eager ? sizes : 'auto, ' + sizes} className={className} src={local.url} width={media.width || 800} height={media.height || 600} alt={media.alt || ''} />
 }
-export function Contacts({profile}: {profile:Profile}) {
-  const github = profile.githubURL
+export function Contacts({profile, withIcons = false}: {profile:Profile; withIcons?: boolean}) {
   return <div className="contacts">
-    {github && <a href={github}>GitHub</a>}
-    {profile.linkedinURL && <a href={profile.linkedinURL}>LinkedIn</a>}
-    {profile.email && <><a href={'mailto:'+profile.email}>{profile.email}</a><CopyButton text={profile.email} label="复制邮箱"/></>}
+    {profile.githubURL && <a href={profile.githubURL}>{withIcons && <SiteIcon name="github"/>}GitHub</a>}
+    {profile.linkedinURL && <a href={profile.linkedinURL}>{withIcons && <SiteIcon name="linkedin"/>}LinkedIn</a>}
+    {profile.email && <span className="contact-email">
+      <a href={'mailto:'+profile.email}>{withIcons && <SiteIcon name="mail"/>}{profile.email}</a>
+      <CopyButton text={profile.email} label="复制邮箱" iconOnly={withIcons}/>
+    </span>}
   </div>
 }
 export const projectStatusLabels: Record<Project['status'], string> = {
