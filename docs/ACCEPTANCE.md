@@ -4,6 +4,8 @@
 
 ## 验证路径
 
+在桌面[浏览最终首页](qa/homepage-desktop.webp)，或查看[390 像素宽的深色手机版](qa/homepage-mobile.webp)。首个精选作品 KuseCode 使用真实终端中的离线帮助画面。博客包含一篇明确标注的示例文章，以及基于本站浏览器测量的中文工程手记。
+
 | 对象 | 验证方式 |
 | --- | --- |
 | 站主登录与媒体上传 | Playwright 在 Chromium 中提交登录表单，通过媒体库上传现场生成的 PNG，匿名读取上传结果，并解码验证尺寸 |
@@ -14,6 +16,34 @@
 | 工程与容器 | ESLint、TypeScript、单元及 PostgreSQL 集成测试、生产构建、真实 HTTP 和浏览器测试；独立生产栈工作流演练 TLS、迁移、容器重建及数据库与媒体恢复 |
 
 ## 可核实记录
+
+### 2026 年 11 月 30 日整合验证
+
+| 对象 | 实际结果 |
+| --- | --- |
+| 无障碍与布局 | Chromium 使用 320、390、768、1440 像素视口检查 10 个公开页面，共 40 组。稳定显示后，所运行的 axe WCAG A/AA 规则均未报告违规，页面均无横向溢出。长文里的表格和代码块另用键盘验证。[阅读修复](https://github.com/liwenjie200543/personal-site/pull/35) |
+| 公开页面复验 | 从示例首页的可见链接遍历出 15 个站内页面和筛选地址。禁用脚本时核对了页面标题、canonical、RSS 入口、页内锚点和 9 个图片地址。另在 320×700、740×360、1024×768、1440×1000 视口逐一测试浅色和深色。120 次检查中，axe 默认启用的规则均未报告违规，均无页面级横向溢出。作品过滤器另在模拟系统强制配色下验证了选中标记与键盘焦点。[过滤器截图及 CI](https://github.com/liwenjie200543/personal-site/pull/64) |
+| 浏览器兼容性 | 在 Windows 的 Playwright Firefox 155.0 和 WebKit 26.6 中，分别以 390 和 1280 像素视口打开同一组 10 个页面。检查了图片解码、键盘进入作品目录、中文后台首次注册页，以及关闭脚本后从未知文章返回首页。共 40 组公开页面检查。WebKit 测试使用桌面端引擎。[缺页验收](https://github.com/liwenjie200543/personal-site/pull/36) |
+| 无脚本与手动复制 | 关闭 JavaScript 后验证了原生链接、系统深色和正文可读。在 320 像素触摸视口拒绝剪贴板写入，用键盘实际复制完整的分享链接、多行代码、邮箱，并核对剪贴板与原文一致。关闭弹窗后焦点返回原按钮。[浏览器用例与 CI](https://github.com/liwenjie200543/personal-site/pull/54) |
+| 首页与归档标题 | Chromium 中验证介绍置顶、后移、隐藏和全部模块关闭四种首页配置，均有唯一且位于首位的主标题。作品、博客、分类及标签归档使用连续的一级、二级标题。[浏览器用例与 CI](https://github.com/liwenjie200543/personal-site/pull/56) |
+| 首次交互 | 在 Chromium 和 WebKit 中延迟加载应用脚本。文章锚点可立即使用；脚本到达后，复制与主题按钮保持原位置，首次操作生效。Windows Firefox 和 WebKit 另验证手动复制弹窗的完整选区与关闭后的焦点。[双引擎 CI](https://github.com/liwenjie200543/personal-site/pull/58) |
+| 窄屏阅读 | 390 像素视口下，工程手记的三列表格由 480 像素宽收至 354 像素，首次呈现即可读全三列。含长标识的技术表格仍可用键盘和触摸横滚。320 像素视口下，以真实 CMS 记录验证含长技术名称的作品和博客卡片，作品归档宽度从 433 恢复至 320 像素。[表格改前](qa/article-table-before.png) · [改后](qa/article-table-after.png) · [表格验证](https://github.com/liwenjie200543/personal-site/pull/62) · [卡片验证](https://github.com/liwenjie200543/personal-site/pull/61) |
+| 较大目录 | 独立 PostgreSQL 测试库内有 205 篇已发布文章和 4 篇草稿。18 页归档返回 205 个唯一 slug，站点地图跨越单次 200 条查询边界收录全部公开文章。RSS 包含最近 30 篇，三处均无草稿。已发布文章另存新草稿时，匿名详情与 RSS 均保留已发布版本的信息，明确发布后才切换到新版。 |
+| 图片与关联内容 | 390 像素视口、DPR 1 下，原测试的两张封面由合计 54,404 降至 9,380 字节。另一项带长文的数据库测试中，主文章查询对象由 947,723 降至 8,839 字节。前一个数字是原封面的浏览器响应体，后一个是 CMS 服务端对象的 UTF-8 序列化大小。[图片测量](https://github.com/liwenjie200543/personal-site/pull/29) · [查询测量](https://github.com/liwenjie200543/personal-site/pull/50) |
+| 开发与生产容器 | Linux CI 从开发 Compose 配置启动 PostgreSQL 和 Next.js，执行迁移及可选内容初始化，从宿主读取真实作品和上传图片，并检查回环端口。另一套生产项目演练 HTTPS、后台登录、容器重建、备份及在独立卷中恢复。[容器运行记录](https://github.com/liwenjie200543/personal-site/actions/runs/46302720616) |
+| 构建依赖 | 更新 PostCSS 后，在冻结的 lockfile 上分别运行完整审计与仅生产依赖审计，两次均报告未发现已知漏洞。[依赖更新](https://github.com/liwenjie200543/personal-site/pull/44) |
+
+本机预览和浏览器观测使用开发服务。Linux CI 中的生产构建通过了 HTTP 及浏览器用例，包括 Chromium 和 WebKit 的首次交互。本轮运行记录显示 12 项单元测试、6 项 PostgreSQL 集成测试、16 项浏览器检查全部通过。站主可在后台添加教育经历、简历、LinkedIn、友链和真实文章。正式域名、TLS 证书及 Oracle 实例容量由站主在部署时核实。[应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46316536144) · [容器检查](https://github.com/liwenjie200543/personal-site/actions/runs/46316536175)
+
+生产构建成功，Next.js 会输出 `Compiled with warnings`。在独立本地构建中读取 Webpack 的编译记录，确认 Payload 后台的 Sass 样式报告了 `Future import deprecation is not yet active`。当前 lockfile 使用 Sass 1.77.4，Payload 的 Next 集成为 `import` 配置了弃用提示静默选项。
+
+### 11 月 30 日上午的本地运行记录
+
+北京时间 03:12 至 09:24，每轮访问 13 个本机地址，覆盖首页、作品、博客、关于、友链、RSS、站点地图、robots、图片和预期返回 404 的地址。75 轮共完成 975 次路径检查，各轮均符合预期，RSS 的条件请求也均返回 304。
+
+Chrome 使用新会话交替检查桌面与手机视口，共 12 轮。Firefox 在同一会话中完成 6 轮作品导航、浏览器后退、阅读文章和刷新后的主题保持检查。隔离测试数据库另完成 6 轮草稿、发布和撤回，RSS、站点地图和 ETag 均随发布状态更新。任务暂停后至 10:00 的时段没有连续采样记录。
+
+### 分项运行记录
 
 | 交付 | 结果证据 |
 | --- | --- |
@@ -32,7 +62,7 @@
 | 移动端长文章与目录 | [PR #26](https://github.com/liwenjie200543/personal-site/pull/26) · [应用检查](https://github.com/liwenjie200543/personal-site/actions/runs/46299318953) |
 | 整站浏览器验收与生产容器演练 | [PR #22](https://github.com/liwenjie200543/personal-site/pull/22) · [生产应用与 Chromium](https://github.com/liwenjie200543/personal-site/actions/runs/46298587143) · [容器与恢复](https://github.com/liwenjie200543/personal-site/actions/runs/46298587155) · [最新提交检查](https://github.com/liwenjie200543/personal-site/pull/22/checks) |
 
-在 Windows 上使用 Node.js 24.22.3、pnpm 10.34.9、本机 Google Chrome、独立 PostgreSQL 和 Next.js 开发服务，五条浏览器用例全部通过。实测了从后台 Preview 链接打开草稿并在新窗口阅读正文。保持开发服务运行时，另一个终端执行 `pnpm test:integration` 后正常退出。GitHub 运行记录显示 Linux 生产构建通过五条浏览器用例；独立容器检查完成了 HTTPS、数据持久化、备份和还原。
+首次整站验收（PR #22）在 Windows 上使用 Node.js 24.22.3、pnpm 10.34.9、本机 Google Chrome、独立 PostgreSQL 和 Next.js 开发服务。当时的五条浏览器用例全部通过，涵盖从后台 Preview 链接打开草稿并在新窗口阅读正文。保持开发服务运行时，另一个终端执行 `pnpm test:integration` 后正常退出。对应的 Linux CI 通过了这五条用例，独立容器检查完成了 HTTPS、数据持久化、备份和还原。
 
 ## 在独立环境复验
 

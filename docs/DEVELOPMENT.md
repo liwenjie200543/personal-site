@@ -4,6 +4,8 @@
 
 ## 配置
 
+本机可以直接运行 PostgreSQL 17。已有 PostgreSQL 服务时，用具备创建角色权限的数据库账号运行 `createuser --pwprompt personal_site` 和 `createdb --owner=personal_site personal_site`，再将 `.env` 的 `DATABASE_URL` 指向这个数据库的实际本机端口。使用已建好的专用角色和数据库时可直接填写连接串。为应用单独生成 `PAYLOAD_SECRET`，随后执行 `pnpm payload migrate`、可选的 `pnpm seed:demo` 和 `pnpm dev`。本次 Windows 验收使用回环地址上的 PostgreSQL 17.12。数据库容器与全容器开发的步骤见下文。
+
 复制 .env.example 到 .env。两次运行 `node -p "require('node:crypto').randomBytes(32).toString('hex')"` 分别生成数据库密码与 Payload Secret。将第一个值同时填入 POSTGRES_PASSWORD 和 DATABASE_URL 的密码位置，将第二个值填入 PAYLOAD_SECRET。SITE_URL 使用浏览器实际访问的源，默认 http://localhost:3000。
 
 用 `docker compose up -d --wait db` 启动本机数据库，仅绑定回环地址 55432。首次运行及拉取新迁移后执行 `pnpm payload migrate`，然后 `pnpm dev`。在本机打开 /admin 初始化管理员。日常停用可运行 `docker compose stop`，保留数据库卷。
@@ -16,7 +18,7 @@
 
 按顺序执行 `pnpm lint`、`pnpm typecheck`、`pnpm test`。单测无需数据库。集成测试专用库名为 personal_site_test，主机必须为 localhost 或 127.0.0.1。创建该独立数据库后，在当前 shell 设置指向它的 DATABASE_URL、PAYLOAD_SECRET 和 SITE_URL，再执行 `pnpm payload migrate`、`pnpm test:integration` 和 `pnpm build`。CI 使用临时 PostgreSQL service container，每个 job 自行生成会话密钥。
 
-PR 触发 `Application checks` 和 `Production container checks`。前者运行代码检查、测试、生产构建与 Chromium 验收，后者在隔离的容器网络中演练 HTTPS、持久化和备份还原。仓库维护者可以按这些名称选择 required checks。当前部署与 CI 分开。
+PR 触发 `Application checks` 和 `Production container checks`。前者运行代码检查、测试和生产构建，并在 Chromium 与 WebKit 中验证浏览器行为。后者在隔离的容器网络中验证开发编排、生产 HTTPS、持久化和备份还原。仓库维护者可以按这些名称选择 required checks。当前部署与 CI 分开。
 
 ## 内容编辑与示例
 
