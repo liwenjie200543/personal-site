@@ -39,7 +39,7 @@ function openManualCopy(dialog: HTMLDialogElement | null) {
   field?.select()
 }
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({ text, label, iconOnly = false }: { text: string; label: string; iconOnly?: boolean }) {
   const [copies, setCopies] = useState(0)
   const [manual, setManual] = useState(false)
   // The ref is assigned when React commits this button and its handler.
@@ -65,7 +65,10 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
 
   return <>
     <span className="copy-control">
-      <button type="button" ref={setTrigger} disabled={!trigger} className="text-button" onClick={copy}>{label}</button>
+      <button type="button" ref={setTrigger} disabled={!trigger} className={iconOnly ? 'copy-icon' : 'text-button'}
+        aria-label={iconOnly ? label : undefined} title={iconOnly ? label : undefined} onClick={copy}>
+        {iconOnly ? <SiteIcon name="copy"/> : label}
+      </button>
       <span role="status">{copies > 0 && <span key={copies}>已复制</span>}</span>
     </span>
     {manual && <dialog className="copy-dialog" ref={openManualCopy}
