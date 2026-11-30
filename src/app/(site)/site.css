@@ -163,4 +163,3 @@ button { cursor:pointer }
   .spotlight-screen { transition:transform .2s }
   .spotlight:hover .spotlight-screen { transform:translateY(-2px) }
 }
-

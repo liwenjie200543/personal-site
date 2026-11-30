@@ -16,4 +16,3 @@ export function ContributionList({items}: {items: NonNullable<HomePage['contribu
     })}
   </ul>
 }
-

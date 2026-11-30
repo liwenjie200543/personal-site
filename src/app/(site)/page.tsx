@@ -67,4 +67,3 @@ export default async function Home() {
     {home.sections.map(section=><div key={section.kind}>{modules[section.kind]}</div>)}
   </main>
 }
-

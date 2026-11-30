@@ -18,4 +18,3 @@ export function SiteIcon({name}: {name: SiteIconName}) {
     <path d={paths[name]}/>
   </svg>
 }
-
