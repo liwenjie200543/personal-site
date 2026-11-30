@@ -651,7 +651,7 @@ export interface HomePage {
   id: number;
   sections?:
     | {
-        kind: 'intro' | 'projects' | 'posts' | 'contributions' | 'updates';
+        kind: 'intro' | 'projects' | 'contributions' | 'posts' | 'updates';
         visible?: boolean | null;
         id?: string | null;
       }[]

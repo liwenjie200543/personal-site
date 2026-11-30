@@ -38,6 +38,11 @@ test('visible home cards preserve editorial order, publication boundaries and me
     }
     const draft = await cms.create({ collection:'posts', draft:true, data:{title:'Draft',slug:slug+'-draft',_status:'draft'} })
     postIDs.push(draft.id)
+    const example = await cms.create({ collection:'posts', data:{
+      title:'Example', slug:slug+'-example', summary:'示例文章 · 编辑器演示', body:paragraphs('Example'),
+      category:category.id, _status:'published', publishedAt:'3000-01-01T00:00:00Z',
+    } })
+    postIDs.push(example.id)
     const [p0, p1, p2, p3, p4] = postIDs
     const pins = [projectIDs[3], projectIDs[1], projectIDs[4], projectIDs[0]]
     await cms.updateGlobal({ slug:'home-page', data:{
@@ -51,7 +56,7 @@ test('visible home cards preserve editorial order, publication boundaries and me
     const home = await readHomePage(cms)
     assert.deepEqual(home.sections.map(s => s.kind), ['posts','projects'])
     assert.deepEqual(home.projects.map(p => p.id), pins)
-    assert.deepEqual(home.posts.map(p => p.id), [p1,p3,p0,p4])
+    assert.deepEqual(home.posts.map(p => p.id), [p1,p3,p0])
     assert.ok(!requested.mock.calls.some(call => call.arguments[0].sort === '-publishedAt'))
     assert.ok(home.projects.every(project => !('overview' in project) && !('results' in project)))
     assert.ok(home.posts.every(post => !('body' in post) && !('relatedProjects' in post)))
@@ -67,12 +72,12 @@ test('visible home cards preserve editorial order, publication boundaries and me
 
     await cms.updateGlobal({slug:'home-page',data:{posts:[p1,p3],projects:[]}})
     const mixed = await readHomePage(cms)
-    assert.deepEqual(mixed.posts.map(p => p.id),[p1,p3,p4,p2])
-    assert.deepEqual(mixed.projects.map(p => p.id),projectIDs.slice(0,3))
+    assert.deepEqual(mixed.posts.map(p => p.id),[p1,p3,p4])
+    assert.deepEqual(mixed.projects.map(p => p.id),projectIDs.slice(0,2))
 
     await cms.updateGlobal({slug:'home-page',data:{posts:[draft.id]}})
     const automatic = await readHomePage(cms)
-    assert.deepEqual(automatic.posts.map(p => p.id),[p4,p3,p2,p1])
+    assert.deepEqual(automatic.posts.map(p => p.id),[p4,p3,p2])
 
     await cms.updateGlobal({slug:'home-page',data:{
       sections:[{kind:'posts',visible:false},{kind:'projects',visible:false},{kind:'intro',visible:true}],

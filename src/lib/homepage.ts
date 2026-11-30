@@ -29,18 +29,18 @@ async function projectCards(cms: Payload, pinned: number[]) {
     const ordered = inEditorOrder(docs, pinned)
     if (ordered.length) return ordered
   }
-  const { docs } = await cms.find({ ...query, where: { featured: { equals: true } }, limit: 3, sort: 'sortOrder' })
+  const { docs } = await cms.find({ ...query, where: { featured: { equals: true } }, limit: 2, sort: 'sortOrder' })
   return docs
 }
 
 async function postCards(cms: Payload, pinned: number[]) {
-  const size = 4
+  const size = 3
   const query = { ...cardReads, collection: 'posts', draft: false, select: postCardFields } as const
   const uniqueIDs = [...new Set(pinned)]
   type Card = Pick<Post, 'id' | keyof typeof postCardFields>
   const ordered: Card[] = []
   // Check pins in editor order. A draft or a deleted pin leaves a slot open
-  // for a later public pin, even if the editor selected more than four IDs.
+  // for a later public pin, even if the editor selected more than three IDs.
   for (let index = 0; index < uniqueIDs.length && ordered.length < size;) {
     const batch = uniqueIDs.slice(index, index + size - ordered.length)
     index += batch.length
@@ -52,7 +52,7 @@ async function postCards(cms: Payload, pinned: number[]) {
   if (ordered.length === size) return ordered
   const latest = await cms.find({ ...query, sort: '-publishedAt', limit: size - ordered.length,
     where: {
-      _status: { equals: 'published' },
+      _status: { equals: 'published' }, summary: { not_like: '示例文章%' },
       ...(ordered.length ? { id: { not_in: ordered.map(post => post.id) } } : {}),
     },
   })
@@ -75,5 +75,10 @@ export async function readHomePage(cms: Payload) {
     visible.has('projects') ? projectCards(cms, ids(home?.projects)) : [],
     visible.has('posts') ? postCards(cms, ids(home?.posts)) : [],
   ])
-  return { sections, projects, posts, contributions: home?.contributions, updates: home?.updates }
+  const lead = projects[0]
+  const spotlight = visible.has('intro') && lead ? await cms.findByID({
+    collection: 'projects', id: lead.id, depth: 1, overrideAccess: false, disableErrors: true,
+    select: { gallery: true, implementation: true }, populate: cardPopulate,
+  }) : null
+  return { sections, projects, posts, spotlight, contributions: home?.contributions, updates: home?.updates }
 }

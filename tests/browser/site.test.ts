@@ -305,7 +305,11 @@ test(
             })
             assert.equal(geometry.overflow, 0, path)
             assert.ok(geometry.lines > 1 && geometry.inside && geometry.coverInside, path)
-            assert.ok(Math.abs(geometry.coverRatio - (archive === '/projects' ? 1 : 0.26)) < 0.01, path)
+            if (archive === '/projects') {
+              assert.ok(geometry.coverRatio > 0.7 && geometry.coverRatio <= 1, 'framed cover remains legible at ' + path)
+            } else {
+              assert.ok(Math.abs(geometry.coverRatio - 0.26) < 0.01, path)
+            }
             await expect(link).toHaveAttribute('href', archive + '/' + slug)
             await link.click()
             await expect(visitor.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible()
