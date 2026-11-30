@@ -1,0 +1,57 @@
+import { getSiteLanguage } from '../lib/site-language'
+import Link from 'next/link'
+import type { Friend, Profile, SiteSetting } from '../payload-types'
+import { Contacts } from './SiteContent'
+import { SiteIcon } from './SiteIcon'
+
+type FooterProps = {
+  settings: SiteSetting
+  profile: Profile
+  friends: Pick<Friend, 'id' | 'name' | 'url'>[]
+  hasMoreFriends: boolean
+}
+
+export async function SiteFooter({ settings, profile, friends, hasMoreFriends }: FooterProps) {
+  const { t, href } = await getSiteLanguage()
+  const navigation = settings.navigation ?? []
+  return (
+    <footer id="site-footer" className="footer">
+      <div className="wrap">
+        <div className="footer-grid">
+          <div className="footer-intro">
+            <Link className="footer-brand" href={href('/')}>{t(settings.title)}</Link>
+            <p>{t(settings.footer || profile.tagline || '作品、手记与开源记录')}</p>
+          </div>
+          <nav aria-label={t('页脚导航')}>
+            <h2>{t('站内导航')}</h2>
+            <ul className="footer-list">
+              {navigation.map(item => (
+                <li key={item.id || item.url}><Link href={href(item.url)}>{t(item.label)}</Link></li>
+              ))}
+              {!navigation.length && <li><Link href={href('/')}>{t('首页')}</Link></li>}
+            </ul>
+          </nav>
+          <section>
+            <h2>{t('友情链接')}</h2>
+            {friends.length ? (
+              <ul className="footer-list">
+                {friends.map(friend => (
+                  <li key={friend.id}>
+                    <a href={friend.url}><SiteIcon name="external"/>{t(friend.name)}</a>
+                  </li>
+                ))}
+                {hasMoreFriends && <li><Link href={href('/friends')}>{t('全部友链 →')}</Link></li>}
+              </ul>
+            ) : <p>{t('暂无公开友链')}</p>}
+          </section>
+          <section className="footer-contact">
+            <h2>{t('联系')}</h2>
+            <Contacts profile={profile} withIcons/>
+            <a href="/rss.xml"><SiteIcon name="rss"/>{t('订阅 RSS')}</a>
+          </section>
+        </div>
+        <p className="footer-copyright"><small>© {new Date().getFullYear()} {t(profile.name)}</small></p>
+      </div>
+    </footer>
+  )
+}

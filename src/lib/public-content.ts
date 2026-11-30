@@ -7,6 +7,18 @@ export const getCMS = cache(() => getPayload({ config }))
 export const getProfile = cache(async () => (await getCMS()).findGlobal({slug:'profile', overrideAccess:false, depth:1}))
 export const getSettings = cache(async () => (await getCMS()).findGlobal({slug:'site-settings', overrideAccess:false, depth:1}))
 
+export async function getFooterFriends() {
+  const cms = await getCMS()
+  return cms.find({
+    collection: 'friends',
+    overrideAccess: false,
+    depth: 0,
+    sort: ['sortOrder', 'name'],
+    limit: 4,
+    select: { name: true, url: true },
+  })
+}
+
 export function mediaFile(value: number | Media | null | undefined) {
   if (!value || typeof value !== 'object' || !value.url) return null
   const origin = new URL(process.env.SITE_URL!).origin
