@@ -11,7 +11,7 @@ export function Picture({ media, className, sizes, eager = false }: {media: Medi
   return <Image loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} sizes={eager ? sizes : 'auto, ' + sizes} className={className} src={local.url} width={media.width || 800} height={media.height || 600} alt={media.alt || ''} />
 }
 export function Contacts({profile}: {profile:Profile}) {
-  const github = profile.githubURL ?? (!profile.updatedAt ? 'https://github.com/liwenjie200543' : undefined)
+  const github = profile.githubURL
   return <div className="contacts">
     {github && <a href={github}>GitHub</a>}
     {profile.linkedinURL && <a href={profile.linkedinURL}>LinkedIn</a>}

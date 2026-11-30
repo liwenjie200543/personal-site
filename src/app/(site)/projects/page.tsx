@@ -49,13 +49,13 @@ export default async function Projects({ searchParams }: { searchParams: Promise
   if (page > Math.max(1, projects.totalPages)) notFound()
 
   return <main className="wrap interior project-index">
-    <header className="page-title"><h1>作品</h1></header>
+    <header className="page-title"><h1>作品</h1><p>{projects.totalDocs} 件作品</p></header>
     <nav className="project-filters" aria-label="作品分类">
       <Link href="/projects" aria-current={!selected ? 'page' : undefined}>全部</Link>
       {categories.docs.map(item => <Link key={item.id} href={archiveURL(item.slug)}
         aria-current={item.id === selected?.id ? 'page' : undefined}>{item.name}</Link>)}
     </nav>
-    <section aria-label="作品列表">
+    <section className="project-grid" aria-label="作品列表">
       {projects.docs.map(project => <ProjectEntry key={project.id} project={project} heading="h2" />)}
       {!projects.totalDocs && <p className="project-empty">
         {selected ? '该分类暂无作品。' : '暂无公开作品。'} {selected && <Link href="/projects">查看全部作品</Link>}

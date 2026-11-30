@@ -64,6 +64,7 @@ async function seed(cms: Payload) {
     await cms.updateGlobal({slug:'profile',data:{
       name:'Wenjie Li', avatar:avatar.id, role:'AI 应用与 Agent 开发者',
       bio:'我开发 AI 应用和 Agent 运行时。做 KuseCode 时，我把注意力放在工具怎样被调用、上下文怎样组织，以及怎样通过执行记录复盘一次任务。',
+      skills:['TypeScript','React','Python'],
       directions:['Agent 运行时','上下文工程','工具调用与 MCP'],
       focus:'我关注 Agent 的可观测性和评测，也关注用检索增强生成（RAG）和 Text-to-SQL 帮助用户查找数据。',
       githubURL:'https://github.com/liwenjie200543',
@@ -71,6 +72,8 @@ async function seed(cms: Payload) {
       tagline:'我开发终端编码工具 KuseCode，也向开源项目提交改动。这里收录作品和实现过程。',
     }})
   }
+  const settings = await cms.findGlobal({slug:'site-settings',depth:0})
+  if (!settings.updatedAt) await cms.updateGlobal({slug:'site-settings',data:{title:'李文杰'}})
   await cms.kv.set(completedKey,true)
 }
 
