@@ -1,3 +1,4 @@
+import { getSiteLanguage } from '@/lib/site-language'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import {notFound} from 'next/navigation'
@@ -10,6 +11,7 @@ import './blog.css'
 type Props = { term?: { collection:'categories' | 'tags'; slug:string }; page?:string | string[] }
 
 export async function Archive({term, page: value}: Props) {
+  const { t, href, en } = await getSiteLanguage()
   const page = archivePage(value)
   if (!page) notFound()
   const cms = await getCMS()
@@ -27,24 +29,24 @@ export async function Archive({term, page: value}: Props) {
   const result = await readArchive(cms, page, filter)
   if (page > Math.max(result.totalPages,1)) notFound()
   const url = term ? '/blog/'+(term.collection === 'categories' ? 'category' : 'tag')+'/'+encodeURIComponent(term.slug) : '/blog'
-  const href = (pageNumber: number) => pageNumber === 1 ? url : url+'?page='+pageNumber
+  const pageURL = (pageNumber: number) => pageNumber === 1 ? url : url+'?page='+pageNumber
   return <main className="wrap interior blog-archive">
-    <header className="page-title">{term && <Link className="eyeline" href="/blog">博客归档</Link>}
-      <h1>{filter?.term.name || '博客'}</h1>
-      <p>{result.totalDocs} 篇文章</p>
+    <header className="page-title">{term && <Link className="eyeline" href={href('/blog')}>{t('博客归档')}</Link>}
+      <h1>{t(filter?.term.name || '博客')}</h1>
+      <p>{result.totalDocs} {en ? (result.totalDocs === 1 ? 'article' : 'articles') : '篇文章'}</p>
     </header>
-    <nav className="archive-tabs" aria-label="按分类浏览">
-      <Link href="/blog" aria-current={!term ? 'page' : undefined}>全部文章</Link>
-      {categories.docs.map(c=><Link key={c.id} href={'/blog/category/'+encodeURIComponent(c.slug)} aria-current={term?.collection==='categories' && c.slug===term.slug ? 'page' : undefined}>{c.name}</Link>)}
+    <nav className="archive-tabs" aria-label={t('按分类浏览')}>
+      <Link href={href('/blog')} aria-current={!term ? 'page' : undefined}>{t('全部文章')}</Link>
+      {categories.docs.map(c=><Link key={c.id} href={href('/blog/category/'+encodeURIComponent(c.slug))} aria-current={term?.collection==='categories' && c.slug===term.slug ? 'page' : undefined}>{t(c.name)}</Link>)}
     </nav>
-    {tags.docs.length > 0 && <nav className="tags archive-tags" aria-label="按标签浏览">{tags.docs.map(t=><Link key={t.id} href={'/blog/tag/'+encodeURIComponent(t.slug)} aria-current={term?.collection==='tags' && t.slug===term.slug ? 'page' : undefined}>#{t.name}</Link>)}</nav>}
+    {tags.docs.length > 0 && <nav className="tags archive-tags" aria-label={t('按标签浏览')}>{tags.docs.map(tag=><Link key={tag.id} href={href('/blog/tag/'+encodeURIComponent(tag.slug))} aria-current={term?.collection==='tags' && tag.slug===term.slug ? 'page' : undefined}>#{t(tag.name)}</Link>)}</nav>}
     <div className="archive-results">
-      {result.docs.length ? result.docs.map(post=><PostEntry key={post.id} post={post} heading="h2"/>) : <p className="empty">暂无已发布文章。</p>}
+      {result.docs.length ? result.docs.map(post=><PostEntry key={post.id} post={post} heading="h2"/>) : <p className="empty">{t('暂无已发布文章。')}</p>}
     </div>
-    {result.totalPages > 1 && <nav className="blog-pages" aria-label="文章分页">
-      {result.prevPage && <Link href={href(result.prevPage)}>上一页</Link>}
+    {result.totalPages > 1 && <nav className="blog-pages" aria-label={t('文章分页')}>
+      {result.prevPage && <Link href={href(pageURL(result.prevPage))}>{t('上一页')}</Link>}
       <span>{page} / {result.totalPages}</span>
-      {result.nextPage && <Link href={href(result.nextPage)}>下一页</Link>}
+      {result.nextPage && <Link href={href(pageURL(result.nextPage))}>{t('下一页')}</Link>}
     </nav>}
   </main>
 }
@@ -54,6 +56,7 @@ export async function taxonomyMetadata(collection:'tags'|'categories', slug:stri
   if (!page) notFound()
   const {docs} = await cms.find({collection, where:{slug:{equals:slug}}, overrideAccess:false, limit:1, depth:0})
   if (!docs[0]) notFound()
+  const { t } = await getSiteLanguage()
   const base = '/blog/'+(collection==='categories' ? 'category' : 'tag')+'/'+encodeURIComponent(slug)
-  return pageMetadata({title:docs[0].name+' · 博客', path:page===1 ? base : base+'?page='+page})
+  return pageMetadata({title:t(docs[0].name)+' · '+t('博客'), path:page===1 ? base : base+'?page='+page})
 }

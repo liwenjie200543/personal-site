@@ -1,6 +1,8 @@
+import { getSiteLanguage } from '@/lib/site-language'
 import { cache, type ReactNode } from 'react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { localizeRichText } from '@/lib/localize-rich-text'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Picture, PostEntry, projectStatusLabels } from '@/components/SiteContent'
 import { getCMS, mediaFile } from '@/lib/public-content'
@@ -31,6 +33,7 @@ function CaseSection({ title, children }: { title: string; children: ReactNode }
 }
 
 export default async function ProjectDetail({ params }: PageProps) {
+  const { t, href } = await getSiteLanguage()
   const project = await findProject((await params).slug)
   const cms = await getCMS()
   const category = typeof project.category === 'object' ? project.category : null
@@ -44,30 +47,30 @@ export default async function ProjectDetail({ params }: PageProps) {
 
   return <main className="wrap interior project-detail">
     <div className={cover ? "case-intro with-cover" : "case-intro"}><header className="page-title">
-      <nav aria-label="面包屑" className="eyeline">
-        <Link href="/projects">作品</Link>
-        {category && <Link href={'/projects?category=' + encodeURIComponent(category.slug)}>{category.name}</Link>}
+      <nav aria-label={t('面包屑')} className="eyeline">
+        <Link href={href('/projects')}>{t('作品')}</Link>
+        {category && <Link href={href('/projects?category=' + encodeURIComponent(category.slug))}>{t(category.name)}</Link>}
       </nav>
-      <h1>{project.title}</h1><p>{project.summary}</p>
+      <h1>{t(project.title)}</h1><p>{t(project.summary)}</p>
       <div className="case-meta">
-        <span>{projectStatusLabels[project.status]}</span>{project.featured && <span>精选作品</span>}
-        {project.stack?.map(tech => <span key={tech}>{tech}</span>)}
+        <span>{t(projectStatusLabels[project.status])}</span>{project.featured && <span>{t('精选作品')}</span>}
+        {project.stack?.map(tech => <span key={tech}>{t(tech)}</span>)}
       </div>
       {(project.demoURL || project.githubURL) && <div className="hero-actions">
-        {project.githubURL && <a href={project.githubURL} className="primary">GitHub 源码</a>}
-        {project.demoURL && <a href={project.demoURL} className="secondary">在线体验</a>}
+        {project.githubURL && <a href={project.githubURL} className="primary">{t('GitHub 源码')}</a>}
+        {project.demoURL && <a href={project.demoURL} className="secondary">{t('在线体验')}</a>}
       </div>}
     </header>
     {cover && <div className="case-cover"><Picture media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(47vw, 590px)" /></div>}</div>
-    {project.background && <CaseSection title="项目背景"><p>{project.background}</p></CaseSection>}
-    {project.overview && <CaseSection title="项目介绍"><RichText data={project.overview} /></CaseSection>}
-    {sections.map(([title, text]) => text && <CaseSection key={title} title={title}><p>{text}</p></CaseSection>)}
-    {!!screenshots.length && <CaseSection title="项目截图">
+    {project.background && <CaseSection title={t('项目背景')}><p>{t(project.background)}</p></CaseSection>}
+    {project.overview && <CaseSection title={t('项目介绍')}><RichText data={localizeRichText(project.overview, t, href)} /></CaseSection>}
+    {sections.map(([title, text]) => text && <CaseSection key={title} title={t(title)}><p>{t(text)}</p></CaseSection>)}
+    {!!screenshots.length && <CaseSection title={t('项目截图')}>
       <div className="case-gallery">{screenshots.map(media => <figure key={media.id}>
-        <a href={media.url!}><Picture media={media} sizes="(max-width: 740px) calc(100vw - 36px), min(68vw, 850px)" /></a>{media.alt && <figcaption>{media.alt}</figcaption>}
+        <a href={media.url!}><Picture media={media} sizes="(max-width: 740px) calc(100vw - 36px), min(68vw, 850px)" /></a>{media.alt && <figcaption>{t(media.alt)}</figcaption>}
       </figure>)}</div>
     </CaseSection>}
-    {!!articles.length && <CaseSection title="相关文章">
+    {!!articles.length && <CaseSection title={t('相关文章')}>
       {articles.map(post => <PostEntry key={post.id} post={post} />)}
     </CaseSection>}
   </main>

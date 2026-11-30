@@ -1,17 +1,19 @@
 import type { Metadata } from 'next'
+import { getSiteLanguage } from '../lib/site-language'
 import { MissingPage, MissingPageStyles } from '../components/MissingPage'
 import { initialThemeScript } from '../lib/theme'
 
 export const metadata: Metadata = { title: '页面未找到', robots: { index: false } }
 
-export default function GlobalNotFound() {
+export default async function GlobalNotFound() {
+  const { language, en } = await getSiteLanguage()
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang={language} suppressHydrationWarning>
       <head>
         <MissingPageStyles />
         <script dangerouslySetInnerHTML={{ __html: initialThemeScript }} />
       </head>
-      <body className="missing-document"><MissingPage /></body>
+      <body className="missing-document"><MissingPage en={en} /></body>
     </html>
   )
 }
