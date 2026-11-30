@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ContributionList } from '../../components/ContributionList'
+import { GitHubCalendar } from '../../components/GitHubCalendar'
 import { Picture, PostEntry, ProjectEntry } from '../../components/SiteContent'
 import { SiteIcon, type SiteIconName } from '../../components/SiteIcon'
 import { readHomePage } from '../../lib/homepage'
@@ -21,7 +22,8 @@ function Section({title, icon, href, link, children}: {
 export default async function Home() {
   const home = await readHomePage(await getCMS())
   const { projects, posts } = home
-  const profile = home.sections.some(section => section.kind === 'intro') ? await getProfile() : null
+  const profile = home.sections.some(section => section.kind === 'intro' || section.kind === 'contributions')
+    ? await getProfile() : null
   const introFirst = home.sections[0]?.kind === 'intro'
   const IntroHeading = introFirst ? 'h1' : 'h2'
   const avatar = mediaFile(profile?.avatar)
@@ -56,8 +58,11 @@ export default async function Home() {
     posts: <Section title="最新文章" icon="book" href="/blog" link="文章归档">
       {posts.length ? posts.map(post=><PostEntry key={post.id} post={post}/>) : <p className="empty">文章整理中。</p>}
     </Section>,
-    contributions: <Section title="开源贡献" icon="branch">{home.contributions?.length
-      ? <ContributionList items={home.contributions}/> : <p className="empty">暂无公开的贡献记录。</p>}</Section>,
+    contributions: <>
+      {profile?.githubURL && <GitHubCalendar key={profile.githubURL} profileURL={profile.githubURL}/>}
+      <Section title="开源贡献" icon="branch">{home.contributions?.length
+        ? <ContributionList items={home.contributions}/> : <p className="empty">暂无公开的贡献记录。</p>}</Section>
+    </>,
     updates: <Section title="近期动态" icon="activity">{home.updates?.length
       ? home.updates.map(update=><div className="note-row" key={update.id || update.date}><time dateTime={update.date}>{formatDate(update.date)}</time><p>{update.text}</p></div>)
       : <p className="empty">暂无近期动态。</p>}</Section>,
