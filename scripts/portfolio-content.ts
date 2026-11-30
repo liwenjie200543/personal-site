@@ -1,7 +1,7 @@
 import type { RequiredDataFromCollectionSlug } from 'payload'
 import type { HomePage } from '../src/payload-types'
 
-type StarterImage = { filename: string; alt: string }
+type StarterImage = { filename: string; alt: string; source?: string }
 
 export type StarterProject = {
   category: string
@@ -26,7 +26,10 @@ export const starterProjects: StarterProject[] = [
     },
   },
   {
-    category:'practice', images:[{filename:'home-desktop.webp', alt:'Personal Site 桌面首页实机截图'}],
+    category:'practice', images:[
+      {filename:'portfolio-cover.webp', source:'../public/images/portfolio-cover.webp', alt:'Personal Site 新版首页，个人介绍与精选项目并列展示'},
+      {filename:'home-desktop.webp', alt:'改版前的 Personal Site 桌面首页'},
+    ],
     data:{
       title:'Personal Site', slug:'personal-site', summary:'个人网站的公开开发仓库，将作品展示、技术写作和内容管理放进同一个应用。',
       stack:['Next.js','Payload CMS','PostgreSQL'], status:'active', featured:true, sortOrder:1,

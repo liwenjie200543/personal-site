@@ -24,9 +24,15 @@ code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$HTTP_PORT/about
 [[ "$code" == 308 ]]
 https "$SITE_URL/" > "$state/home.html"
 grep -q '/projects/personal-site' "$state/home.html"
-grep -q '/blog/draft-to-publication' "$state/home.html"
-https "$SITE_URL/images/workstation.webp" > "$state/workstation.webp"
-cmp public/images/workstation.webp "$state/workstation.webp"
+grep -q '/blog/responsive-cover-sizes' "$state/home.html"
+if grep -q 'href="/blog/draft-to-publication"' "$state/home.html"; then
+  echo 'Demo article unexpectedly selected on the homepage' >&2
+  exit 1
+fi
+https "$SITE_URL/blog" > "$state/blog.html"
+grep -q '/blog/draft-to-publication' "$state/blog.html"
+https "$SITE_URL/images/portfolio-cover.webp" > "$state/portfolio-cover.webp"
+cmp public/images/portfolio-cover.webp "$state/portfolio-cover.webp"
 cover=$(https "$SITE_URL/api/projects?where%5Bslug%5D%5Bequals%5D=personal-site&depth=1" | jq -er '.docs[0].cover.url')
 https "$SITE_URL${cover#"$SITE_URL"}" > "$state/cover.webp"
 test -s "$state/cover.webp"

@@ -4,11 +4,11 @@ import type { Media, Post, Profile, Project } from '../payload-types'
 import { formatDate, mediaFile } from '../lib/public-content'
 import { CopyButton } from './SiteControls'
 
-export function Picture({ media, className, sizes }: {media: Media; className?: string; sizes: string}) {
+export function Picture({ media, className, sizes, eager = false }: {media: Media; className?: string; sizes: string; eager?: boolean}) {
   if (!media.url) return null
   const local = mediaFile(media)
   if (!local) return null
-  return <Image sizes={'auto, ' + sizes} className={className} src={local.url} width={media.width || 800} height={media.height || 600} alt={media.alt || ''} />
+  return <Image loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} sizes={eager ? sizes : 'auto, ' + sizes} className={className} src={local.url} width={media.width || 800} height={media.height || 600} alt={media.alt || ''} />
 }
 export function Contacts({profile}: {profile:Profile}) {
   const github = profile.githubURL ?? (!profile.updatedAt ? 'https://github.com/liwenjie200543' : undefined)
@@ -27,14 +27,14 @@ export function ProjectEntry({project, heading: Heading = 'h3'}: {project:Projec
   const cover = mediaFile(project.cover)
   return <article className="project-entry">
     <Link className="project-visual" href={'/projects/'+encodeURIComponent(project.slug)} aria-label={project.title}>
-      {cover ? <Picture media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(45vw, 570px)"/> : <div className="type-cover" aria-hidden="true"><span>{project.title}</span></div>}
+      {cover ? <Picture media={cover} sizes="(max-width: 740px) 82vw, min(42vw, 500px)"/> : <div className="type-cover" aria-hidden="true"><span>{project.title}</span></div>}
     </Link>
     <div className="project-copy">
-      <div className="eyeline">{typeof project.category === 'object' && project.category?.name} {project.featured && <span>精选作品</span>} <span>{projectStatusLabels[project.status]}</span></div>
+      <div className="eyeline">{typeof project.category === 'object' && project.category?.name} <span className="project-status">{projectStatusLabels[project.status]}</span></div>
       <Heading className="entry-heading"><Link href={'/projects/'+encodeURIComponent(project.slug)}>{project.title}</Link></Heading>
       <p>{project.summary}</p>
       <div className="tags">{project.stack?.map(s=><span key={s}>{s}</span>)}</div>
-      <div className="contacts"><Link aria-label={'查看 '+project.title+' 的作品详情'} href={'/projects/'+encodeURIComponent(project.slug)}>作品详情</Link>{project.demoURL && <a href={project.demoURL}>在线体验</a>}{project.githubURL && <a aria-label={project.title+' 的 GitHub 源码'} href={project.githubURL}>GitHub 源码</a>}</div>
+      <div className="card-links"><Link aria-label={'查看 '+project.title+' 的作品详情'} href={'/projects/'+encodeURIComponent(project.slug)}>作品详情</Link>{project.demoURL && <a href={project.demoURL}>在线体验</a>}{project.githubURL && <a aria-label={project.title+' 的 GitHub 源码'} href={project.githubURL}>GitHub 源码</a>}</div>
     </div>
   </article>
 }

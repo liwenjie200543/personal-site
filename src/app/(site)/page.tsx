@@ -1,16 +1,21 @@
-import Image from 'next/image'
-import { ContributionList } from '../../components/ContributionList'
-import { pageMetadata } from '../../lib/page-metadata'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { getCMS, getProfile, mediaFile, formatDate } from '../../lib/public-content'
+import { ContributionList } from '../../components/ContributionList'
+import { Picture, PostEntry, ProjectEntry } from '../../components/SiteContent'
+import { SiteIcon, type SiteIconName } from '../../components/SiteIcon'
 import { readHomePage } from '../../lib/homepage'
-import { Contacts, Picture, PostEntry, ProjectEntry } from '../../components/SiteContent'
+import { pageMetadata } from '../../lib/page-metadata'
+import { formatDate, getCMS, getProfile, mediaFile } from '../../lib/public-content'
 
 export const generateMetadata = () => pageMetadata({path:'/'})
 
-function Section({title,href,link,children}: {title:string;href?:string;link?:string;children:ReactNode}) {
-  return <section className="home-section"><div className="section-heading"><h2>{title}</h2>{href && <Link href={href}>{link}</Link>}</div>{children}</section>
+function Section({title, icon, href, link, children}: {
+  title: string; icon: SiteIconName; href?: string; link?: string; children: ReactNode
+}) {
+  return <section className="home-section">
+    <div className="section-heading"><h2><SiteIcon name={icon}/>{title}</h2>{href && <Link href={href}>{link}</Link>}</div>
+    {children}
+  </section>
 }
 
 export default async function Home() {
@@ -20,21 +25,45 @@ export default async function Home() {
   const introFirst = home.sections[0]?.kind === 'intro'
   const IntroHeading = introFirst ? 'h1' : 'h2'
   const avatar = mediaFile(profile?.avatar)
-  const modules: Record<string,ReactNode> = {
-    intro: profile && <section className="hero"><div className="hero-copy">
-      <div className="hero-kicker">{avatar ? <Picture media={avatar} sizes="38px"/> : <span className="small-rule"/>}{profile.role || '个人作品集'}</div>
-      <IntroHeading className="hero-title">{profile.name}<i aria-hidden="true">.</i></IntroHeading>
-      <p>{profile.tagline || '这里收录我的技术作品、开发手记与开源记录。'}</p>
-      <div className="hero-actions"><Link className="primary" href="/projects">浏览作品</Link><Link className="secondary" href="/blog">阅读博客</Link></div>
-      <Contacts profile={profile}/>
-    </div><div className="hero-art"><Image src="/images/workstation.webp" alt="复古计算机与键盘的工作台题图" width={960} height={720} priority sizes="(max-width: 740px) 100vw, 48vw"/></div></section>,
-    projects: <Section title="精选作品" href="/projects" link="全部作品">{projects.length ? projects.map(p=><ProjectEntry key={p.id} project={p}/>) : <p className="empty">精选作品整理中。</p>}</Section>,
-    posts: <Section title="最新文章" href="/blog" link="文章归档">{posts.length ? posts.map(p=><PostEntry key={p.id} post={p}/>) : <p className="empty">文章整理中。</p>}</Section>,
-    contributions:<Section title="开源贡献">{home.contributions?.length ? <ContributionList items={home.contributions}/> : <p className="empty">暂无公开的贡献记录。</p>}</Section>,
-    updates:<Section title="近期动态">{home.updates?.length ? home.updates.map(u=><div className="note-row" key={u.id || u.date}><time dateTime={u.date}>{formatDate(u.date)}</time><p>{u.text}</p></div>) : <p className="empty">暂无近期动态。</p>}</Section>,
+  const lead = projects[0]
+  const primaryCover = mediaFile(lead?.cover)
+  const alternate = home.spotlight?.gallery?.map(mediaFile).find(media => media && media.id !== primaryCover?.id)
+  const cover = alternate || primaryCover
+  const modules: Record<string, ReactNode> = {
+    intro: profile && <section className={'hero' + (lead ? '' : ' identity-only')}>
+      <div className="hero-copy">
+        <div className="hero-kicker">{avatar && <Picture media={avatar} sizes="36px"/>}个人作品集</div>
+        <IntroHeading className="hero-title">{profile.name}<i aria-hidden="true">.</i></IntroHeading>
+        {profile.role && <p className="hero-role">{profile.role}</p>}
+        <p className="hero-description">{profile.tagline || profile.bio}</p>
+        <div className="hero-actions">
+          <Link className="primary" href="/projects"><SiteIcon name="grid"/>浏览作品</Link>
+          <Link className="secondary" href="/blog"><SiteIcon name="book"/>阅读博客</Link>
+        </div>
+      </div>
+      {lead && <Link className="spotlight" href={'/projects/'+encodeURIComponent(lead.slug)} aria-label={'了解 '+lead.title}>
+        <div className="spotlight-heading"><span><SiteIcon name="layers"/>精选项目</span>{lead.stack?.[0] && <span>{lead.stack[0]}</span>}</div>
+        <div className="spotlight-screen">
+          <div className="screen-bar"><SiteIcon name="code"/><span>{lead.title}</span></div>
+          {cover ? <Picture media={cover} sizes="(max-width:740px) 84vw, min(40vw, 490px)" eager/> : <div className="screen-type">{lead.title}</div>}
+        </div>
+        <div className="spotlight-caption"><strong>{lead.title}</strong><p>{(alternate && home.spotlight?.implementation) || lead.summary}</p></div>
+      </Link>}
+    </section>,
+    projects: <Section title="精选作品" icon="grid" href="/projects" link="全部作品">
+      {projects.length ? <div className="project-grid">{projects.map(project=><ProjectEntry key={project.id} project={project}/>)}</div> : <p className="empty">精选作品整理中。</p>}
+    </Section>,
+    posts: <Section title="最新文章" icon="book" href="/blog" link="文章归档">
+      {posts.length ? posts.map(post=><PostEntry key={post.id} post={post}/>) : <p className="empty">文章整理中。</p>}
+    </Section>,
+    contributions: <Section title="开源贡献" icon="branch">{home.contributions?.length
+      ? <ContributionList items={home.contributions}/> : <p className="empty">暂无公开的贡献记录。</p>}</Section>,
+    updates: <Section title="近期动态" icon="activity">{home.updates?.length
+      ? home.updates.map(update=><div className="note-row" key={update.id || update.date}><time dateTime={update.date}>{formatDate(update.date)}</time><p>{update.text}</p></div>)
+      : <p className="empty">暂无近期动态。</p>}</Section>,
   }
-  return <main className="wrap">
+  return <main className="wrap home">
     {!introFirst && <h1 className="sr-only">首页</h1>}
-    {home.sections.map(s=><div key={s.kind}>{modules[s.kind]}</div>)}
+    {home.sections.map(section=><div key={section.kind}>{modules[section.kind]}</div>)}
   </main>
 }

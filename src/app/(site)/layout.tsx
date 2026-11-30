@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { siteOrigin } from '../../lib/discovery'
 import { getProfile, getSettings, mediaFile } from '../../lib/public-content'
 import { Contacts, Picture } from '../../components/SiteContent'
+import { SiteIcon } from '../../components/SiteIcon'
 import { SiteNavigation } from '../../components/SiteNavigation'
 import { initialThemeScript } from '../../lib/theme'
 import { ThemeSwitch } from '../../components/SiteControls'
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const icon = mediaFile(settings.favicon)
   const description = settings.seo?.description || '作品、技术写作与个人近况。'
   return { metadataBase: new URL(siteOrigin()), alternates:{types:{'application/rss+xml':'/rss.xml'}},
-    openGraph:{type:'website',siteName:settings.title,locale:'zh_CN',title:settings.seo?.title || settings.title,description,images:['/images/workstation.webp']},
+    openGraph:{type:'website',siteName:settings.title,locale:'zh_CN',title:settings.seo?.title || settings.title,description,images:['/images/portfolio-cover.webp']},
     twitter:{card:'summary_large_image'}, title: {default:settings.seo?.title || settings.title, template:'%s · '+settings.title}, description:settings.seo?.description || '作品、技术写作与个人近况。', icons:icon?.url || '/favicon.ico' }
 }
 export default function SiteLayout({children}: {children:ReactNode}) {
@@ -36,7 +37,7 @@ async function SiteChrome({children}: {children:ReactNode}) {
   return <>
     <a href="#main-content" className="skip">跳到正文</a>
     <header className="mast"><div className="wrap mast-inner">
-      <Link href="/" className="wordmark">{logo ? <Picture media={logo} sizes="31px"/> : <span className="monogram" aria-hidden="true">LW</span>}{settings.title}</Link>
+      <Link href="/" className="wordmark">{logo ? <Picture media={logo} sizes="31px"/> : <span className="monogram" aria-hidden="true"><SiteIcon name="mark"/></span>}{settings.title}</Link>
       <SiteNavigation links={nav} origin={new URL(process.env.SITE_URL!).origin}/><ThemeSwitch/>
     </div></header>
     <div id="main-content" tabIndex={-1}>{children}</div>

@@ -12,11 +12,11 @@ async function createProject(cms: Payload, project: StarterProject, category: nu
   const match = await cms.find({collection:'projects',where:{slug:{equals:data.slug}},limit:1,depth:0})
   if (match.docs[0]) return match.docs[0]
   const gallery = []
-  for (const {filename, alt} of images) {
+  for (const {filename, alt, source} of images) {
     const media = await cms.find({collection:'media',where:{filename:{equals:filename}},limit:1})
     const image = media.docs[0] ?? await cms.create({
       collection:'media', data:{alt},
-      filePath:fileURLToPath(new URL('../docs/qa/'+filename, import.meta.url)),
+      filePath:fileURLToPath(new URL(source ?? '../docs/qa/'+filename, import.meta.url)),
     })
     gallery.push(image.id)
   }
@@ -62,7 +62,7 @@ async function seed(cms: Payload) {
       filePath:fileURLToPath(new URL('./'+filename, import.meta.url)),
     })
     await cms.updateGlobal({slug:'profile',data:{
-      avatar:avatar.id, role:'AI 应用与 Agent 开发者',
+      name:'Wenjie Li', avatar:avatar.id, role:'AI 应用与 Agent 开发者',
       bio:'我开发 AI 应用和 Agent 运行时。做 KuseCode 时，我把注意力放在工具怎样被调用、上下文怎样组织，以及怎样通过执行记录复盘一次任务。',
       directions:['Agent 运行时','上下文工程','工具调用与 MCP'],
       focus:'我关注 Agent 的可观测性和评测，也关注用检索增强生成（RAG）和 Text-to-SQL 帮助用户查找数据。',

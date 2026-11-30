@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useState } from 'react'
+import { SiteIcon } from './SiteIcon'
 import { themePreference, themeStorageKey } from '../lib/theme'
 
 export function ThemeSwitch() {
@@ -27,7 +28,7 @@ export function ThemeSwitch() {
     document.documentElement.dataset.theme = next
     try { localStorage.setItem(themeStorageKey, next) } catch {}
     setDark(!dark)
-  }}><span aria-hidden="true">{dark ? '☀' : '◐'}</span></button>
+  }}><SiteIcon name={dark ? 'sun' : 'moon'}/></button>
 }
 
 function openManualCopy(dialog: HTMLDialogElement | null) {

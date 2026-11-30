@@ -32,7 +32,7 @@ export const SiteSettings: GlobalConfig = {
 
 const sections = [
   { label: '个人介绍', value: 'intro' }, { label: '精选作品', value: 'projects' },
-  { label: '最新文章', value: 'posts' }, { label: '开源贡献', value: 'contributions' }, { label: '近期动态', value: 'updates' },
+  { label: '开源贡献', value: 'contributions' }, { label: '最新文章', value: 'posts' }, { label: '近期动态', value: 'updates' },
 ]
 export const HomePage: GlobalConfig = {
   slug: 'home-page', label: '首页设置', access: publicGlobal, fields: [

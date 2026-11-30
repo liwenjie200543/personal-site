@@ -17,7 +17,7 @@ export async function pageMetadata(info: PageInfo): Promise<Metadata> {
   const label = info.title || settings.seo?.title || settings.title
   const description = info.description || settings.seo?.description || '个人作品、技术文章和开源记录。'
   const image = mediaFile(info.cover)
-  const images = [image?.url || '/images/workstation.webp']
+  const images = [image?.url || '/images/portfolio-cover.webp']
   const shared = { title:label,description,url,siteName:settings.title,locale:'zh_CN',images }
   return {
     title:info.path==='/' ? {absolute:label} : label,description,
