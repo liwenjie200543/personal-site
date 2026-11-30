@@ -43,7 +43,7 @@ export default async function ProjectDetail({ params }: PageProps) {
   ] as const
 
   return <main className="wrap interior project-detail">
-    <header className="page-title">
+    <div className={cover ? "case-intro with-cover" : "case-intro"}><header className="page-title">
       <nav aria-label="面包屑" className="eyeline">
         <Link href="/projects">作品</Link>
         {category && <Link href={'/projects?category=' + encodeURIComponent(category.slug)}>{category.name}</Link>}
@@ -53,8 +53,12 @@ export default async function ProjectDetail({ params }: PageProps) {
         <span>{projectStatusLabels[project.status]}</span>{project.featured && <span>精选作品</span>}
         {project.stack?.map(tech => <span key={tech}>{tech}</span>)}
       </div>
+      {(project.demoURL || project.githubURL) && <div className="hero-actions">
+        {project.githubURL && <a href={project.githubURL} className="primary">GitHub 源码</a>}
+        {project.demoURL && <a href={project.demoURL} className="secondary">在线体验</a>}
+      </div>}
     </header>
-    {cover && <div className="case-cover"><Picture media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(91vw, 1160px)" /></div>}
+    {cover && <div className="case-cover"><Picture media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(47vw, 590px)" /></div>}</div>
     {project.background && <CaseSection title="项目背景"><p>{project.background}</p></CaseSection>}
     {project.overview && <CaseSection title="项目介绍"><RichText data={project.overview} /></CaseSection>}
     {sections.map(([title, text]) => text && <CaseSection key={title} title={title}><p>{text}</p></CaseSection>)}
@@ -63,10 +67,6 @@ export default async function ProjectDetail({ params }: PageProps) {
         <a href={media.url!}><Picture media={media} sizes="(max-width: 740px) calc(100vw - 36px), min(68vw, 850px)" /></a>{media.alt && <figcaption>{media.alt}</figcaption>}
       </figure>)}</div>
     </CaseSection>}
-    {(project.demoURL || project.githubURL) && <CaseSection title="相关链接"><div className="contacts">
-      {project.demoURL && <a href={project.demoURL}>在线体验</a>}
-      {project.githubURL && <a href={project.githubURL}>GitHub 源码</a>}
-    </div></CaseSection>}
     {!!articles.length && <CaseSection title="相关文章">
       {articles.map(post => <PostEntry key={post.id} post={post} />)}
     </CaseSection>}

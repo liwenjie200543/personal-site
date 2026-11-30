@@ -1,20 +1,20 @@
 :root {
-  --missing-paper: #f9f9f3;
-  --missing-ink: #202820;
-  --missing-muted: #526052;
-  --missing-accent: #315e43;
-  --missing-rule: #cdd2c6;
-  --missing-button: #254d37;
+  --missing-paper: #fbfcfe;
+  --missing-ink: #141922;
+  --missing-muted: #586373;
+  --missing-accent: #204fcd;
+  --missing-rule: #d9e0e9;
+  --missing-button: #234fd3;
   --missing-inverse: #fff;
 }
 :root[data-theme="dark"] {
-  --missing-paper: #181e19; --missing-ink: #eef0e5; --missing-muted: #bec8b8;
-  --missing-accent: #a6d2aa; --missing-rule: #3f4b3f; --missing-button: #b6d5ac; --missing-inverse: #19261a;
+  --missing-paper: #10141c; --missing-ink: #eef3fa; --missing-muted: #acb8ca;
+  --missing-accent: #91b3ff; --missing-rule: #333e4e; --missing-button: #a5bfff; --missing-inverse: #10203c;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --missing-paper: #181e19; --missing-ink: #eef0e5; --missing-muted: #bec8b8;
-    --missing-accent: #a6d2aa; --missing-rule: #3f4b3f; --missing-button: #b6d5ac; --missing-inverse: #19261a;
+    --missing-paper: #10141c; --missing-ink: #eef3fa; --missing-muted: #acb8ca;
+    --missing-accent: #91b3ff; --missing-rule: #333e4e; --missing-button: #a5bfff; --missing-inverse: #10203c;
   }
 }
 body.missing-document, html:has(meta[name="site-missing-page"]) body {
@@ -33,19 +33,19 @@ html:has(meta[name="site-missing-page"]) .missing-fallback[hidden] { display: bl
   gap: clamp(2.5rem, 6vw, 6rem);
   color: var(--missing-ink);
   font: 1rem/1.7 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --missing-serif: "Iowan Old Style", "Palatino Linotype", "Noto Serif CJK SC", "Songti SC", SimSun, Georgia, serif;
+  --missing-display: "Bahnschrift", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 .missing-code {
   margin: 0;
   color: var(--missing-accent);
-  font: normal clamp(6rem, 14vw, 12rem)/.9 var(--missing-serif);
+  font: normal clamp(6rem, 14vw, 12rem)/.9 var(--missing-display);
   letter-spacing: -.08em;
 }
-.missing-copy h1 { margin: 0; font: bold clamp(2rem, 4vw, 3rem)/1.3 var(--missing-serif) }
+.missing-copy h1 { margin: 0; font: bold clamp(2rem, 4vw, 3rem)/1.3 var(--missing-display) }
 .missing-copy p { margin: .75rem 0 1.25rem; color: var(--missing-muted) }
 .missing-page nav { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.3rem }
 .missing-page a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: .25em }
-.missing-page a:first-child { background: var(--missing-button); color: var(--missing-inverse); padding: 0 20px; border-radius: 3px; font-size: .92rem; font-weight: 600; text-decoration: none }
+.missing-page a:first-child { background: var(--missing-button); color: var(--missing-inverse); padding: 0 20px; border-radius: 9px; font-size: .92rem; font-weight: 600; text-decoration: none }
 .missing-page a:focus-visible { outline: 2px solid var(--missing-accent); outline-offset: 4px }
 @media (max-width: 44rem) {
   .missing-page { flex-direction: column; align-items: flex-start; gap: 1.75rem; margin-block: 12vh }

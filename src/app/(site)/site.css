@@ -138,6 +138,26 @@ button { cursor:pointer }
 .copy-dialog textarea { display:block; width:100%; padding:.6rem; border:1px solid var(--rule); background:var(--paper); color:var(--ink); font:1rem/1.5 var(--mono); resize:vertical }
 .copy-dialog form { margin-top:.85rem; text-align:end }
 .copy-dismiss { padding:.4rem .9rem; border-radius:6px; color:var(--inverse); background:var(--button) }
+.about-page,.friends-page { max-width:1000px }
+.about-title { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; border-bottom:1px solid var(--rule) }
+.about-title .portrait { flex:none; width:clamp(66px,10vw,106px); aspect-ratio:1; object-fit:cover; border-radius:24%; box-shadow:0 0 0 6px var(--wash) }
+.about-title h1 { margin:.15em 0 }
+.about-title p:last-child { color:var(--muted) }
+.about-spread { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); align-items:start; gap:clamp(24px,5vw,72px); padding-top:2rem }
+.about-story section + section,.about-aside section + section { margin-top:1.65rem }
+.about-story h2,.about-aside h2,.friend-list h2 { font-size:1.24rem; margin:0 0 .55rem }
+.about-story p { white-space:pre-line; line-height:1.95 }
+.about-aside,.friend-list li { background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:1.35rem }
+.about-aside h2 { display:flex; align-items:center; gap:.5rem }
+.about-aside .site-icon { color:var(--accent) }
+.about-aside ul { list-style:disc; padding-left:1.3rem }
+.about-aside .contacts { align-items:start; flex-direction:column }
+.friend-list { padding:0; margin:0; list-style:none }
+.friend-list li { display:flex; align-items:flex-start; gap:1rem }
+.friend-list img,.friend-letter { flex:none; width:50px; height:50px; object-fit:cover; border-radius:12px }
+.friend-letter { display:grid; place-items:center; background:var(--wash); color:var(--accent); font:650 1.5rem var(--display) }
+.friend-list small { display:block; margin-top:.45rem }
+@media(max-width:740px) { .about-spread { grid-template-columns:1fr } }
 @media(max-width:740px) {
   .wrap { width:calc(100% - 36px) }
   .mast-inner { gap:12px; min-height:60px }
