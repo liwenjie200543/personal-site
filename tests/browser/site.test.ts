@@ -181,12 +181,17 @@ test(
         async () => (await cms.count({ collection: 'friends', where: { name: { equals: slug } } })).totalDocs,
       ).toBe(1)
       await visitor.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '友链' }).click()
-      await expect(visitor.getByRole('link', { name: slug, exact: true })).toHaveAttribute(
+      const friendLink = { name: slug, exact: true }
+      await expect(visitor.getByRole('main').getByRole('link', friendLink)).toHaveAttribute(
         'href',
         'https://example.org/',
       )
       await visitor.goto('/about')
       await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(profile.name)
+      await expect(visitor.getByRole('contentinfo').getByRole('link', friendLink)).toHaveAttribute(
+        'href',
+        'https://example.org/',
+      )
     })
 
     await t.test('archive entries are level two and related case-study entries are level three', async () => {
