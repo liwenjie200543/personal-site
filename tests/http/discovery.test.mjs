@@ -51,3 +51,20 @@ test('the sourced engineering note is linked from the blog, its project, and RSS
   assert.ok(project.includes('href="' + path + '"'))
   assert.ok(feed.includes(origin + path))
 })
+
+test('English public routes render translated content, links and metadata without JavaScript', async () => {
+  const pages = [
+    ['/en', 'Portfolio', '/en/projects'],
+    ['/en/projects?category=practice', 'Project categories', '/en/projects'],
+    ['/en/blog/draft-to-publication', 'Table of contents', '/en/blog'],
+  ]
+  for (const [path, label, link] of pages) {
+    const response = await fetch(new URL(path, origin), {headers:{'User-Agent':'Twitterbot/1.0'}})
+    assert.equal(response.status, 200, path)
+    const html = await response.text()
+    assert.match(html, /<html[^>]+lang="en"/)
+    assert.ok(html.includes(label), path)
+    assert.ok(html.includes('href="'+link+'"'),path)
+    assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'), path)
+  }
+})

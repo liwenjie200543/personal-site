@@ -40,6 +40,9 @@ button { cursor:pointer }
 .mast { border-bottom:1px solid var(--rule); background:var(--surface) }
 .mast-inner,.mast nav,.wordmark,.theme-button,.contacts,.tags,.section-heading,.eyeline,.hero-actions,.hero-kicker,.primary,.secondary,.card-links { display:flex; align-items:center }
 .mast-inner { min-height:68px; gap:24px; flex-wrap:wrap }
+.mast-tools { display:flex; align-items:center; gap:.6rem }
+.language-switch { display:inline-flex; min-height:42px; align-items:center; justify-content:center; padding:0 .85rem; border:1px solid var(--rule); border-radius:2rem; font-size:.9rem; font-weight:600 }
+.language-switch:hover { background:var(--wash) }
 .wordmark { gap:.65rem; font:680 1.22rem/1.2 var(--display) }
 .monogram,.wordmark img { width:34px; height:34px; border-radius:10px; object-fit:contain }
 .monogram { display:grid; place-items:center; background:#274fce; color:white }

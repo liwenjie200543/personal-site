@@ -1,3 +1,4 @@
+import { getSiteLanguage } from '../lib/site-language'
 import Link from 'next/link'
 import type { Friend, Profile, SiteSetting } from '../payload-types'
 import { Contacts } from './SiteContent'
@@ -10,45 +11,46 @@ type FooterProps = {
   hasMoreFriends: boolean
 }
 
-export function SiteFooter({ settings, profile, friends, hasMoreFriends }: FooterProps) {
+export async function SiteFooter({ settings, profile, friends, hasMoreFriends }: FooterProps) {
+  const { t, href } = await getSiteLanguage()
   const navigation = settings.navigation ?? []
   return (
     <footer id="site-footer" className="footer">
       <div className="wrap">
         <div className="footer-grid">
           <div className="footer-intro">
-            <Link className="footer-brand" href="/">{settings.title}</Link>
-            <p>{settings.footer || profile.tagline || '作品、手记与开源记录'}</p>
+            <Link className="footer-brand" href={href('/')}>{t(settings.title)}</Link>
+            <p>{t(settings.footer || profile.tagline || '作品、手记与开源记录')}</p>
           </div>
-          <nav aria-label="页脚导航">
-            <h2>站内导航</h2>
+          <nav aria-label={t('页脚导航')}>
+            <h2>{t('站内导航')}</h2>
             <ul className="footer-list">
               {navigation.map(item => (
-                <li key={item.id || item.url}><Link href={item.url}>{item.label}</Link></li>
+                <li key={item.id || item.url}><Link href={href(item.url)}>{t(item.label)}</Link></li>
               ))}
-              {!navigation.length && <li><Link href="/">首页</Link></li>}
+              {!navigation.length && <li><Link href={href('/')}>{t('首页')}</Link></li>}
             </ul>
           </nav>
           <section>
-            <h2>友情链接</h2>
+            <h2>{t('友情链接')}</h2>
             {friends.length ? (
               <ul className="footer-list">
                 {friends.map(friend => (
                   <li key={friend.id}>
-                    <a href={friend.url}><SiteIcon name="external"/>{friend.name}</a>
+                    <a href={friend.url}><SiteIcon name="external"/>{t(friend.name)}</a>
                   </li>
                 ))}
-                {hasMoreFriends && <li><Link href="/friends">全部友链 →</Link></li>}
+                {hasMoreFriends && <li><Link href={href('/friends')}>{t('全部友链 →')}</Link></li>}
               </ul>
-            ) : <p>暂无公开友链</p>}
+            ) : <p>{t('暂无公开友链')}</p>}
           </section>
           <section className="footer-contact">
-            <h2>联系</h2>
+            <h2>{t('联系')}</h2>
             <Contacts profile={profile} withIcons/>
-            <a href="/rss.xml"><SiteIcon name="rss"/>订阅 RSS</a>
+            <a href="/rss.xml"><SiteIcon name="rss"/>{t('订阅 RSS')}</a>
           </section>
         </div>
-        <p className="footer-copyright"><small>© {new Date().getFullYear()} {profile.name}</small></p>
+        <p className="footer-copyright"><small>© {new Date().getFullYear()} {t(profile.name)}</small></p>
       </div>
     </footer>
   )

@@ -12,18 +12,18 @@ function HeadingLinks({ headings }: { headings: OutlineHeading[] }) {
   )
 }
 
-export function ArticleOutline({ headings }: { headings: OutlineHeading[] }) {
+export function ArticleOutline({ headings, en = false }: { headings: OutlineHeading[]; en?: boolean }) {
   if (!headings.length) return null
   const long = headings.length > 5
   return (
-    <nav className="article-toc" aria-label="文章目录" id="article-contents">
+    <nav className="article-toc" aria-label={en ? 'Table of contents' : '文章目录'} id="article-contents">
       <div className={long ? 'outline-desktop' : undefined}>
-        <h2>本文目录</h2>
+        <h2>{en ? 'On this page' : '本文目录'}</h2>
         <HeadingLinks headings={headings} />
       </div>
       {long && (
         <details className="outline-mobile">
-          <summary>本文目录 <span>{headings.length} 节</span></summary>
+          <summary>{en ? 'On this page' : '本文目录'} <span>{headings.length} {en ? 'sections' : '节'}</span></summary>
           <HeadingLinks headings={headings} />
         </details>
       )}

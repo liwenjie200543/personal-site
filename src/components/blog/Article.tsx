@@ -1,5 +1,7 @@
+import { getSiteLanguage } from '@/lib/site-language'
 import Link from 'next/link'
 import { LinkJSXConverter, RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
+import { localizeRichText } from '../../lib/localize-rich-text'
 import { articleOutline } from '../../lib/blog-outline'
 import { highlightCode } from '../../lib/blog-highlight'
 import { formatDate, mediaFile } from '../../lib/public-content'
@@ -18,34 +20,37 @@ interface Props {
   newer?:NearbyPost
 }
 
-function CodeSample({code,language}:{code:string;language:string}) {
+async function CodeSample({code,language}:{code:string;language:string}) {
+  const { t, en } = await getSiteLanguage()
   const html = highlightCode(code,language)
   return <figure className="blog-code">
-    <figcaption><span>{language || '代码'}</span><CopyButton text={code} label="复制代码"/></figcaption>
-    <ReadingScrollRegion as="pre" label="代码示例">{html !== null
+    <figcaption><span>{t(language || '代码')}</span><CopyButton en={en} text={code} label={t('复制代码')}/></figcaption>
+    <ReadingScrollRegion as="pre" label={t('代码示例')}>{html !== null
       ? <code dangerouslySetInnerHTML={{__html:html}}/>
       : <code>{code}</code>}</ReadingScrollRegion>
   </figure>
 }
-export function Article({post,preview,older,newer}: Props) {
+export async function Article({post,preview,older,newer}: Props) {
+  const { t, en, href } = await getSiteLanguage()
+  const body = en && post.body ? localizeRichText(post.body, t, href) : post.body
   const cover = mediaFile(post.cover)
   const date = post.publishedAt || post.createdAt
-  const {headings, ids} = articleOutline(post.body?.root.children ?? [])
+  const {headings, ids} = articleOutline(body?.root.children ?? [])
   const related = (post.relatedPosts ?? []).filter(p=>typeof p==='object').filter(p=>p._status==='published' && p.id!==post.id)
   const projects = (post.relatedProjects ?? []).filter(p=>typeof p==='object')
-  const postURL = '/blog/'+encodeURIComponent(post.slug)
+  const postURL = href('/blog/'+encodeURIComponent(post.slug))
   const converters:JSXConvertersFunction = ({defaultConverters})=>({
     ...defaultConverters,
     ...LinkJSXConverter({internalDocToHref:({linkNode})=>{
       const doc=linkNode.fields.doc
       if (doc && typeof doc.value==='object' && doc.value && 'slug' in doc.value && typeof doc.value.slug==='string') {
         const paths:Record<string,string> = {posts:'/blog/',projects:'/projects/',categories:'/blog/category/',tags:'/blog/tag/'}
-        if (paths[doc.relationTo]) return paths[doc.relationTo]+encodeURIComponent(doc.value.slug)
+        if (paths[doc.relationTo]) return href(paths[doc.relationTo]+encodeURIComponent(doc.value.slug))
       }
-      return '/blog'
+      return href('/blog')
     }}),
     table:({node,nodesToJSX})=>(
-      <ReadingScrollRegion as="div" className="lexical-table-container" label="文章表格">
+      <ReadingScrollRegion as="div" className="lexical-table-container" label={t('文章表格')}>
         <table className="lexical-table"><tbody>{nodesToJSX({nodes:node.children})}</tbody></table>
       </ReadingScrollRegion>
     ),
@@ -58,29 +63,29 @@ export function Article({post,preview,older,newer}: Props) {
   return <main className="wrap blog-article">
     <article>
       <header className="article-heading">
-        <div className="eyeline"><Link href="/blog">博客</Link>
-          {typeof post.category==='object' && post.category && <Link href={'/blog/category/'+encodeURIComponent(post.category.slug)}>{post.category.name}</Link>}
+        <div className="eyeline"><Link href={href('/blog')}>{t('博客')}</Link>
+          {typeof post.category==='object' && post.category && <Link href={href('/blog/category/'+encodeURIComponent(post.category.slug))}>{t(post.category.name)}</Link>}
           {preview && <span>管理员预览 · {post._status==='draft'?'草稿':'已发布'}</span>}
         </div>
-        <h1>{post.title || '无标题草稿'}</h1>
-        <p className="article-deck">{post.summary}</p>
+        <h1>{t(post.title || '无标题草稿')}</h1>
+        <p className="article-deck">{t(post.summary)}</p>
         <div className="article-meta">
-          <time dateTime={date}>{formatDate(date)}</time>
-          {post.featured && <span>精选</span>}
-          {!preview && <CopyButton text={new URL(postURL,process.env.SITE_URL).href} label="复制分享链接"/>}
+          <time dateTime={date}>{formatDate(date, en)}</time>
+          {post.featured && <span>{t('精选')}</span>}
+          {!preview && <CopyButton en={en} text={new URL(postURL,process.env.SITE_URL).href} label={t('复制分享链接')}/>}
         </div>
-        {post.tags?.length ? <nav className="tags" aria-label="文章标签">{post.tags.map(t=>typeof t==='object' && <Link key={t.id} href={'/blog/tag/'+encodeURIComponent(t.slug)}>#{t.name}</Link>)}</nav> : null}
+        {post.tags?.length ? <nav className="tags" aria-label={t('文章标签')}>{post.tags.map(tag=>typeof tag==='object' && <Link key={tag.id} href={href('/blog/tag/'+encodeURIComponent(tag.slug))}>#{t(tag.name)}</Link>)}</nav> : null}
       </header>
       {cover && <Picture className="article-cover" media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(91vw, 960px)"/>}
       <div className="article-spread">
-        <ArticleOutline headings={headings}/>
+        <ArticleOutline headings={headings} en={en}/>
         <div className="article-column">
-          {post.body && <RichText className="blog-prose" data={post.body} converters={converters}/>}
-          {related.length > 0 && <section className="article-links"><h2>相关文章</h2>{related.map(p=><Link href={'/blog/'+encodeURIComponent(p.slug)} key={p.id}>{p.title}</Link>)}</section>}
-          {projects.length > 0 && <section className="article-links"><h2>关联项目</h2>{projects.map(p=><Link href={'/projects/'+encodeURIComponent(p.slug)} key={p.id}>{p.title}</Link>)}</section>}
-          {(older || newer) && <nav className="article-neighbors" aria-label="相邻文章">
-            {older && <Link href={'/blog/'+encodeURIComponent(older.slug)}><small>上一篇</small>{older.title}</Link>}
-            {newer && <Link href={'/blog/'+encodeURIComponent(newer.slug)}><small>下一篇</small>{newer.title}</Link>}
+          {body && <RichText className="blog-prose" data={body} converters={converters}/>}
+          {related.length > 0 && <section className="article-links"><h2>{t('相关文章')}</h2>{related.map(p=><Link href={href('/blog/'+encodeURIComponent(p.slug))} key={p.id}>{t(p.title)}</Link>)}</section>}
+          {projects.length > 0 && <section className="article-links"><h2>{t('关联项目')}</h2>{projects.map(p=><Link href={href('/projects/'+encodeURIComponent(p.slug))} key={p.id}>{t(p.title)}</Link>)}</section>}
+          {(older || newer) && <nav className="article-neighbors" aria-label={t('相邻文章')}>
+            {older && <Link href={href('/blog/'+encodeURIComponent(older.slug))}><small>{t('上一篇')}</small>{t(older.title)}</Link>}
+            {newer && <Link href={href('/blog/'+encodeURIComponent(newer.slug))}><small>{t('下一篇')}</small>{t(newer.title)}</Link>}
           </nav>}
         </div>
       </div>

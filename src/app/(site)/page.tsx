@@ -1,3 +1,4 @@
+import { getSiteLanguage } from '@/lib/site-language'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ContributionList } from '../../components/ContributionList'
@@ -20,6 +21,7 @@ function Section({title, icon, href, link, children}: {
 }
 
 export default async function Home() {
+  const { t, href, en } = await getSiteLanguage()
   const home = await readHomePage(await getCMS())
   const { projects, posts } = home
   const profile = home.sections.some(section => section.kind === 'intro' || section.kind === 'contributions')
@@ -34,41 +36,41 @@ export default async function Home() {
   const modules: Record<string, ReactNode> = {
     intro: profile && <section className={'hero' + (lead ? '' : ' identity-only')}>
       <div className="hero-copy">
-        <div className="hero-kicker">{avatar && <Picture media={avatar} sizes="36px"/>}个人作品集</div>
-        <IntroHeading className="hero-title">{profile.name}<i aria-hidden="true">.</i></IntroHeading>
-        {profile.role && <p className="hero-role">{profile.role}</p>}
-        <p className="hero-description">{profile.tagline || profile.bio}</p>
+        <div className="hero-kicker">{avatar && <Picture media={avatar} sizes="36px"/>}{t('个人作品集')}</div>
+        <IntroHeading className="hero-title">{t(profile.name)}<i aria-hidden="true">.</i></IntroHeading>
+        {profile.role && <p className="hero-role">{t(profile.role)}</p>}
+        <p className="hero-description">{t(profile.tagline || profile.bio)}</p>
         <div className="hero-actions">
-          <Link className="primary" href="/projects"><SiteIcon name="grid"/>浏览作品</Link>
-          <Link className="secondary" href="/blog"><SiteIcon name="book"/>阅读博客</Link>
+          <Link className="primary" href={href('/projects')}><SiteIcon name="grid"/>{t('浏览作品')}</Link>
+          <Link className="secondary" href={href('/blog')}><SiteIcon name="book"/>{t('阅读博客')}</Link>
         </div>
       </div>
-      {lead && <Link className="spotlight" href={'/projects/'+encodeURIComponent(lead.slug)} aria-label={'了解 '+lead.title}>
-        <div className="spotlight-heading"><span><SiteIcon name="layers"/>精选项目</span>{lead.stack?.[0] && <span>{lead.stack[0]}</span>}</div>
+      {lead && <Link className="spotlight" href={href('/projects/'+encodeURIComponent(lead.slug))} aria-label={en ? 'About ' + t(lead.title) : '了解 ' + lead.title}>
+        <div className="spotlight-heading"><span><SiteIcon name="layers"/>{t('精选项目')}</span>{lead.stack?.[0] && <span>{lead.stack[0]}</span>}</div>
         <div className="spotlight-screen">
-          <div className="screen-bar"><SiteIcon name="code"/><span>{lead.title}</span></div>
-          {cover ? <Picture media={cover} sizes="(max-width:740px) 84vw, min(40vw, 490px)" eager/> : <div className="screen-type">{lead.title}</div>}
+          <div className="screen-bar"><SiteIcon name="code"/><span>{t(lead.title)}</span></div>
+          {cover ? <Picture media={cover} sizes="(max-width:740px) 84vw, min(40vw, 490px)" eager/> : <div className="screen-type">{t(lead.title)}</div>}
         </div>
-        <div className="spotlight-caption"><strong>{lead.title}</strong><p>{(alternate && home.spotlight?.implementation) || lead.summary}</p></div>
+        <div className="spotlight-caption"><strong>{t(lead.title)}</strong><p>{t((alternate && home.spotlight?.implementation) || lead.summary)}</p></div>
       </Link>}
     </section>,
-    projects: <Section title="精选作品" icon="grid" href="/projects" link="全部作品">
-      {projects.length ? <div className="project-grid">{projects.map(project=><ProjectEntry key={project.id} project={project}/>)}</div> : <p className="empty">精选作品整理中。</p>}
+    projects: <Section title={t('精选作品')} icon="grid" href={href('/projects')} link={t('全部作品')}>
+      {projects.length ? <div className="project-grid">{projects.map(project=><ProjectEntry key={project.id} project={project}/>)}</div> : <p className="empty">{t('精选作品整理中。')}</p>}
     </Section>,
-    posts: <Section title="最新文章" icon="book" href="/blog" link="文章归档">
-      {posts.length ? posts.map(post=><PostEntry key={post.id} post={post}/>) : <p className="empty">文章整理中。</p>}
+    posts: <Section title={t('最新文章')} icon="book" href={href('/blog')} link={t('文章归档')}>
+      {posts.length ? posts.map(post=><PostEntry key={post.id} post={post}/>) : <p className="empty">{t('文章整理中。')}</p>}
     </Section>,
     contributions: <>
-      {profile?.githubURL && <GitHubCalendar key={profile.githubURL} profileURL={profile.githubURL}/>}
-      <Section title="开源贡献" icon="branch">{home.contributions?.length
-        ? <ContributionList items={home.contributions}/> : <p className="empty">暂无公开的贡献记录。</p>}</Section>
+      {profile?.githubURL && <GitHubCalendar key={profile.githubURL} profileURL={profile.githubURL} en={en}/>}
+      <Section title={t('开源贡献')} icon="branch">{home.contributions?.length
+        ? <ContributionList items={home.contributions}/> : <p className="empty">{t('暂无公开的贡献记录。')}</p>}</Section>
     </>,
-    updates: <Section title="近期动态" icon="activity">{home.updates?.length
-      ? home.updates.map(update=><div className="note-row" key={update.id || update.date}><time dateTime={update.date}>{formatDate(update.date)}</time><p>{update.text}</p></div>)
-      : <p className="empty">暂无近期动态。</p>}</Section>,
+    updates: <Section title={t('近期动态')} icon="activity">{home.updates?.length
+      ? home.updates.map(update=><div className="note-row" key={update.id || update.date}><time dateTime={update.date}>{formatDate(update.date, en)}</time><p>{t(update.text)}</p></div>)
+      : <p className="empty">{t('暂无近期动态。')}</p>}</Section>,
   }
   return <main className="wrap home">
-    {!introFirst && <h1 className="sr-only">首页</h1>}
+    {!introFirst && <h1 className="sr-only">{t('首页')}</h1>}
     {home.sections.map(section=><div key={section.kind}>{modules[section.kind]}</div>)}
   </main>
 }

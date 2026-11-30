@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from 'react'
 import { SiteIcon } from './SiteIcon'
 import { themePreference, themeStorageKey } from '../lib/theme'
 
-export function ThemeSwitch() {
+export function ThemeSwitch({ en = false }: { en?: boolean }) {
   const [dark, setDark] = useState<boolean | null>(null)
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: dark)')
@@ -23,7 +23,7 @@ export function ThemeSwitch() {
       window.removeEventListener('storage', sync)
     }
   }, [])
-  return <button className="theme-button" aria-label="深色模式" aria-pressed={dark ?? false} disabled={dark === null} onClick={() => {
+  return <button className="theme-button" aria-label={en ? 'Dark mode' : '深色模式'} aria-pressed={dark ?? false} disabled={dark === null} onClick={() => {
     const next = dark ? 'light' : 'dark'
     document.documentElement.dataset.theme = next
     try { localStorage.setItem(themeStorageKey, next) } catch {}
@@ -39,7 +39,7 @@ function openManualCopy(dialog: HTMLDialogElement | null) {
   field?.select()
 }
 
-export function CopyButton({ text, label, iconOnly = false }: { text: string; label: string; iconOnly?: boolean }) {
+export function CopyButton({ text, label, iconOnly = false, en = false }: { text: string; label: string; iconOnly?: boolean; en?: boolean }) {
   const [copies, setCopies] = useState(0)
   const [manual, setManual] = useState(false)
   // The ref is assigned when React commits this button and its handler.
@@ -69,16 +69,16 @@ export function CopyButton({ text, label, iconOnly = false }: { text: string; la
         aria-label={iconOnly ? label : undefined} title={iconOnly ? label : undefined} onClick={copy}>
         {iconOnly ? <SiteIcon name="copy"/> : label}
       </button>
-      <span role="status">{copies > 0 && <span key={copies}>已复制</span>}</span>
+      <span role="status">{copies > 0 && <span key={copies}>{en ? 'Copied' : '已复制'}</span>}</span>
     </span>
     {manual && <dialog className="copy-dialog" ref={openManualCopy}
       aria-labelledby={titleId} aria-describedby={helpId}
       onClose={() => { setManual(false); trigger?.focus() }}>
-      <h2 id={titleId}>手动{label}</h2>
-      <p id={helpId}>原文已选中。按 Ctrl+C（Mac 用 ⌘C）复制，手机上可长按选中文字并选择“复制”。</p>
-      <textarea aria-label="待复制的原文" aria-describedby={helpId} readOnly
+      <h2 id={titleId}>{en ? 'Copy manually' : '手动' + label}</h2>
+      <p id={helpId}>{en ? 'The text is selected. Press Ctrl+C (⌘C on Mac), or touch and hold the selection and choose Copy.' : '原文已选中。按 Ctrl+C（Mac 用 ⌘C）复制，手机上可长按选中文字并选择“复制”。'}</p>
+      <textarea aria-label={en ? 'Text to copy' : '待复制的原文'} aria-describedby={helpId} readOnly
         rows={text.includes('\n') ? 6 : 3} value={text}/>
-      <form method="dialog"><button className="copy-dismiss" type="submit">完成</button></form>
+      <form method="dialog"><button className="copy-dismiss" type="submit">{en ? 'Done' : '完成'}</button></form>
     </dialog>}
   </>
 }
