@@ -1,6 +1,6 @@
 # Personal Site
 
-Li Wenjie 的个人网站，包含公开作品集、博客、关于、友链和内容管理后台。站主在同一个 Payload 后台维护页面、图片和发布状态，访客可以在桌面或手机上浏览。
+李文杰 / Wenjie Li 的个人网站，包含公开作品集、博客、关于、友链和内容管理后台。站主在同一个 Payload 后台维护页面、图片和发布状态，访客可以在桌面或手机上浏览。
 
 ## 本地启动
 
@@ -23,15 +23,15 @@ pnpm dev
 
 后台会根据浏览器语言显示简体中文或英文。登录后可在个人账号设置里切换界面语言。
 
-![桌面首页，展示站主介绍与 KuseCode 实机封面](docs/qa/homepage-desktop.webp)
+![桌面首页，展示站主介绍与 KuseCode 实机封面](docs/qa/redesign/home-desktop.webp)
 
-查看[手机深色模式长截图](docs/qa/homepage-mobile.webp)，或阅读[整站验收记录](docs/ACCEPTANCE.md)。
+查看[手机深色模式截图](docs/qa/redesign/home-mobile-dark.webp)，查看[改版截图与展示说明](docs/qa/redesign/README.md)，或阅读[整站验收记录](docs/ACCEPTANCE.md)。
 
 ## 页面入口
 
 | 路径 | 访问内容 |
 | --- | --- |
-| `/` | 个人介绍、精选作品、文章、开源贡献和近期动态 |
+| `/` | 个人介绍、精选作品、开源贡献、文章和近期动态 |
 | `/projects`、`/projects/[slug]` | 项目分类筛选、案例正文、技术栈、截图、演示和关联文章 |
 | `/blog`、`/blog/[slug]` | 文章归档、富文本正文、目录、代码复制和相邻文章 |
 | `/blog/category/[slug]`、`/blog/tag/[slug]` | 分类与标签归档 |

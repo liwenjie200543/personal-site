@@ -28,7 +28,7 @@ export function ThemeSwitch() {
     document.documentElement.dataset.theme = next
     try { localStorage.setItem(themeStorageKey, next) } catch {}
     setDark(!dark)
-  }}><SiteIcon name={dark ? 'sun' : 'moon'}/></button>
+  }}><span className="theme-moon"><SiteIcon name="moon"/></span><span className="theme-sun"><SiteIcon name="sun"/></span></button>
 }
 
 function openManualCopy(dialog: HTMLDialogElement | null) {

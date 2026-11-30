@@ -11,7 +11,7 @@
 .blog-pages { margin:1.5rem 0; justify-content:center }
 .blog-article { padding:clamp(2rem,4.5vw,4.3rem) 0 }
 .article-heading { max-width:760px; margin:0 auto }
-.article-heading h1 { font:680 clamp(2rem,3.5vw,3.25rem)/1.28 var(--display); margin:1rem 0;  overflow-wrap:anywhere }
+.article-heading h1 { font:680 clamp(2rem,3.5vw,3.25rem)/1.28 var(--display); margin:1rem 0; overflow-wrap:anywhere }
 .article-deck { font-size:1.125rem; line-height:1.85; color:var(--muted) }
 .article-meta { margin:1.2rem 0; font-size:.875rem; color:var(--muted) }
 .article-cover { width:min(100%,960px); max-height:530px; object-fit:contain; margin:2rem auto; display:block }
@@ -66,3 +66,5 @@
   .outline-mobile summary span { margin-left: .45rem; font-size: .85rem; font-weight: 400; color: var(--muted) }
   .outline-mobile ul { margin: 0 0 1rem .4rem }
 }
+
+@media (forced-colors: active) { .archive-tabs a[aria-current] { text-decoration:underline !important } }

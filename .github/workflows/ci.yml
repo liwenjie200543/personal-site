@@ -56,7 +56,7 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:3000/ -o /tmp/home.html
-          grep -q 'Li Wenjie' /tmp/home.html
+          grep -q 'Wenjie Li' /tmp/home.html
           curl -fLsS http://localhost:3000/admin -o /tmp/admin.html
           grep -iq 'payload' /tmp/admin.html
           node --test tests/http/projects.test.mjs tests/http/not-found.test.mjs

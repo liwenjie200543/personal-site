@@ -29,4 +29,3 @@ export default async function About() {
     </aside></div>
   </main>
 }
-
