@@ -14,7 +14,7 @@ test('CMS diagrams, image zoom and reading metadata work with keyboard and both 
   const cms=await getPayload({config})
   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL || undefined})
   const slug='reading-media-'+randomUUID()
-  const category=await cms.find({collection:'categories',limit:1})
+  const category=await cms.create({collection:'categories',data:{name:'阅读测试',slug}})
   const data=await sharp({create:{width:200,height:120,channels:3,background:'#216655'}}).png().toBuffer()
   const media=await cms.create({collection:'media',data:{alt:'阅读图片验收'},file:{data,name:slug+'.png',size:data.length,mimetype:'image/png'}})
   t.after(async()=>{
@@ -22,6 +22,7 @@ test('CMS diagrams, image zoom and reading metadata work with keyboard and both 
     try {
       await cms.delete({collection:'posts',where:{slug:{equals:slug}}})
       await cms.delete({collection:'media',id:media.id})
+      await cms.delete({collection:'categories',id:category.id})
     } finally { await cms.destroy() }
   })
   const body=paragraphs('独立测试库中的阅读交互。')
@@ -29,7 +30,7 @@ test('CMS diagrams, image zoom and reading metadata work with keyboard and both 
     {type:'block',version:2,fields:{blockType:'Code',language:'mermaid',code:'graph LR\n  CMS --> Adapter\n  Adapter --> UI'}},
     {type:'block',version:2,fields:{blockType:'Code',language:'mermaid',code:'not-a-valid-diagram'}},
   )
-  await cms.create({collection:'posts',data:{title:'阅读交互验收',slug,summary:'临时回归数据',category:category.docs[0].id,body,cover:media.id,_status:'published'}})
+  await cms.create({collection:'posts',data:{title:'阅读交互验收',slug,summary:'临时回归数据',category:category.id,body,cover:media.id,_status:'published'}})
   const page=await browser.newPage({baseURL:process.env.SITE_URL,viewport:{width:390,height:844},reducedMotion:'reduce'})
   await page.goto('/blog/'+slug)
   const diagram=page.locator('.mermaid-canvas svg').first()
