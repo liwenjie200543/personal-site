@@ -1,0 +1,12 @@
+{
+  "projectId": "appgprj_6b0d20d793b88191b7e9428509b7d860",
+  "versionId": "appgprj_6b0d20d793b88191b7e9428509b7d860~appgver_cbb1c90c8d448191a494998adac294f8",
+  "versionNumber": 5,
+  "sourceCommit": "948e9ee0f0491638e30494bd826db870838602db",
+  "deploymentId": "appgdep_6b0f1ea0676c819184cc38627a9c209c",
+  "status": "succeeded",
+  "url": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site",
+  "publishedAt": "2026-12-01T19:23:19.341686+00:00",
+  "audience": "public",
+  "applicationCommit": "fc968d2c4300e81c5dcdccaad70ebc4a0f6cd092"
+}

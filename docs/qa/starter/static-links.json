@@ -1,0 +1,18 @@
+{
+  "pages": 30,
+  "errorPages": 2,
+  "references": 973,
+  "external": [
+    "https://ghchart.rshah.org/2563eb/liwenjie200543",
+    "https://github.com/OpenHands/OpenHands/pull/19275",
+    "https://github.com/apache/magpie/pull/2499",
+    "https://github.com/assistant-ui/assistant-ui/pull/10773",
+    "https://github.com/liwenjie200543",
+    "https://github.com/liwenjie200543/KuseCode",
+    "https://github.com/liwenjie200543/personal-site",
+    "https://github.com/liwenjie200543/personal-site/blob/c1052eb4d2a0e203fa7d29c70c23e85fe9c4cc61/src/components/SiteContent.tsx#L7-L30",
+    "https://github.com/liwenjie200543/personal-site/pull/29",
+    "https://html.spec.whatwg.org/multipage/images.html#adaptive-images"
+  ],
+  "errors": []
+}

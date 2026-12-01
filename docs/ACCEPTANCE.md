@@ -6,6 +6,8 @@
 
 新版视觉验收与对应截图见[前台视觉改版验收](qa/redesign/README.md)。
 
+2026-12-02 的完整前端重构、84 张新旧截图、CI 与实际 Sites 发布记录见 [starter 改版验收](qa/starter/README.md)。
+
 首次整站验收时，在桌面[浏览当时的首页](qa/homepage-desktop.webp)，或查看[390 像素宽的深色手机版](qa/homepage-mobile.webp)。首个精选作品 KuseCode 使用真实终端中的离线帮助画面。博客包含一篇明确标注的示例文章，以及基于本站浏览器测量的中文工程手记。
 
 | 对象 | 验证方式 |

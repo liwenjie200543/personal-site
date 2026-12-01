@@ -1,0 +1,53 @@
+{
+  "origin": "http://127.0.0.1:3004",
+  "checks": [
+    {
+      "name": "mobile menu opens",
+      "passed": true
+    },
+    {
+      "name": "Escape closes menu and restores focus",
+      "passed": true
+    },
+    {
+      "name": "theme persists across navigation",
+      "passed": true
+    },
+    {
+      "name": "outline anchor navigation",
+      "passed": true
+    },
+    {
+      "name": "language preserves route and anchor",
+      "passed": true
+    },
+    {
+      "name": "English share copies hosted URL",
+      "passed": true
+    },
+    {
+      "name": "English icon copy has manual fallback",
+      "passed": true
+    },
+    {
+      "name": "copy dialog returns keyboard focus",
+      "passed": true
+    },
+    {
+      "name": "image enlarges to 150 percent",
+      "passed": true
+    },
+    {
+      "name": "image viewer closes and restores focus",
+      "passed": true
+    },
+    {
+      "name": "legacy category query redirects to matching static route",
+      "passed": true
+    },
+    {
+      "name": "no-script navigation and reading remain available",
+      "passed": true
+    }
+  ]
+}
