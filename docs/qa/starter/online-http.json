@@ -1,0 +1,86 @@
+{
+  "method": "same-origin browser fetch on published site",
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "expected": 200,
+      "passed": true,
+      "type": "text/html",
+      "finalURL": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/",
+      "localOriginLeak": false
+    },
+    {
+      "path": "/en",
+      "status": 200,
+      "expected": 200,
+      "passed": true,
+      "type": "text/html",
+      "finalURL": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/en/",
+      "localOriginLeak": false
+    },
+    {
+      "path": "/en/blog/category/practice",
+      "status": 200,
+      "expected": 200,
+      "passed": true,
+      "type": "text/html",
+      "finalURL": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/en/blog/category/practice/",
+      "localOriginLeak": false
+    },
+    {
+      "path": "/projects/category/projects-open-source",
+      "status": 200,
+      "expected": 200,
+      "passed": true,
+      "type": "text/html",
+      "finalURL": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects/category/projects-open-source/",
+      "localOriginLeak": false
+    },
+    {
+      "path": "/rss.xml",
+      "status": 200,
+      "expected": 200,
+      "passed": true,
+      "type": "text/xml",
+      "finalURL": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/rss.xml",
+      "localOriginLeak": false
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "expected": 200,
+      "passed": true,
+      "type": "text/xml",
+      "finalURL": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/sitemap.xml",
+      "localOriginLeak": false
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "expected": 200,
+      "passed": true,
+      "type": "text/plain",
+      "finalURL": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/robots.txt",
+      "localOriginLeak": false
+    },
+    {
+      "path": "/missing-page.css",
+      "status": 200,
+      "expected": 200,
+      "passed": true,
+      "type": "text/css",
+      "finalURL": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/missing-page.css",
+      "localOriginLeak": false
+    },
+    {
+      "path": "/a-confirmed-missing-page-20261202",
+      "status": 404,
+      "expected": 404,
+      "passed": true,
+      "type": "text/html",
+      "finalURL": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/a-confirmed-missing-page-20261202",
+      "localOriginLeak": false
+    }
+  ]
+}

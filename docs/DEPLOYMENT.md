@@ -1,5 +1,7 @@
 # 单机生产部署
 
+公开 Sites 静态展示的独立更新流程见 [SITES_PUBLISHING.md](SITES_PUBLISHING.md)。本文件描述完整 Next/Payload/PostgreSQL 服务部署，两者独立发布。
+
 生产流量经过 Nginx TLS 入口，转发给 Next.js 和 Payload。PostgreSQL 的端口仅在后端 Docker 网络内可用。数据库和媒体分别位于 Compose 的 `database` 与 `media` 命名卷。应用镜像以 Node 用户启动；迁移使用相同提交构建的 `operations` 镜像，由维护者单独执行。
 
 ## 上线前核实主机
