@@ -1,13 +1,13 @@
 import { getSiteLanguage } from '../lib/site-language'
 import Link from 'next/link'
-import type { Friend, Profile, SiteSetting } from '../payload-types'
+import type { ProfileModel, SettingsModel } from '../lib/content-models'
 import { Contacts } from './SiteContent'
 import { SiteIcon } from './SiteIcon'
 
 type FooterProps = {
-  settings: SiteSetting
-  profile: Profile
-  friends: Pick<Friend, 'id' | 'name' | 'url'>[]
+  settings: SettingsModel
+  profile: ProfileModel
+  friends: { id: number; name: string; url: string }[]
   hasMoreFriends: boolean
 }
 
@@ -17,7 +17,7 @@ export async function SiteFooter({ settings, profile, friends, hasMoreFriends }:
   return (
     <footer id="site-footer" className="footer">
       <div className="wrap">
-        <div className="footer-grid">
+        <div className={'footer-grid' + (friends.length ? '' : ' footer-without-friends')}>
           <div className="footer-intro">
             <Link className="footer-brand" href={href('/')}>{t(settings.title)}</Link>
             <p>{t(settings.footer || profile.tagline || '作品、手记与开源记录')}</p>
@@ -31,7 +31,7 @@ export async function SiteFooter({ settings, profile, friends, hasMoreFriends }:
               {!navigation.length && <li><Link href={href('/')}>{t('首页')}</Link></li>}
             </ul>
           </nav>
-          <section>
+          {friends.length > 0 && <section>
             <h2>{t('友情链接')}</h2>
             {friends.length ? (
               <ul className="footer-list">
@@ -43,7 +43,7 @@ export async function SiteFooter({ settings, profile, friends, hasMoreFriends }:
                 {hasMoreFriends && <li><Link href={href('/friends')}>{t('全部友链 →')}</Link></li>}
               </ul>
             ) : <p>{t('暂无公开友链')}</p>}
-          </section>
+          </section>}
           <section className="footer-contact">
             <h2>{t('联系')}</h2>
             <Contacts profile={profile} withIcons/>

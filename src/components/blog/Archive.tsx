@@ -6,6 +6,7 @@ import { pageMetadata } from '../../lib/page-metadata'
 import { getCMS } from '../../lib/public-content'
 import { archivePage, readArchive, type ArchiveFilter } from '../../lib/blog-queries'
 import { PostEntry } from '../SiteContent'
+import { postCardModel } from '../../lib/content-adapter'
 import './blog.css'
 
 type Props = { term?: { collection:'categories' | 'tags'; slug:string }; page?:string | string[] }
@@ -41,7 +42,7 @@ export async function Archive({term, page: value}: Props) {
     </nav>
     {tags.docs.length > 0 && <nav className="tags archive-tags" aria-label={t('按标签浏览')}>{tags.docs.map(tag=><Link key={tag.id} href={href('/blog/tag/'+encodeURIComponent(tag.slug))} aria-current={term?.collection==='tags' && tag.slug===term.slug ? 'page' : undefined}>#{t(tag.name)}</Link>)}</nav>}
     <div className="archive-results">
-      {result.docs.length ? result.docs.map(post=><PostEntry key={post.id} post={post} heading="h2"/>) : <p className="empty">{t('暂无已发布文章。')}</p>}
+      {result.docs.length ? result.docs.map(postCardModel).map(post=><PostEntry key={post.id} post={post} heading="h2"/>) : <p className="empty">{t('暂无已发布文章。')}</p>}
     </div>
     {result.totalPages > 1 && <nav className="blog-pages" aria-label={t('文章分页')}>
       {result.prevPage && <Link href={href(pageURL(result.prevPage))}>{t('上一页')}</Link>}

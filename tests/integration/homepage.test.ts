@@ -47,7 +47,7 @@ test('visible home cards preserve editorial order, publication boundaries and me
     const pins = [projectIDs[3], projectIDs[1], projectIDs[4], projectIDs[0]]
     await cms.updateGlobal({ slug:'home-page', data:{
       sections:[{kind:'posts',visible:true},{kind:'projects',visible:true}],
-      projects:pins, posts:[draft.id,p1,p3,p0,p4,p2],
+      projects:[...pins,pins[0]], posts:[draft.id,p1,p3,p0,p4,p2],
     } })
 
     const fullPost = await cms.findByID({collection:'posts',id:p1,depth:1,overrideAccess:false})

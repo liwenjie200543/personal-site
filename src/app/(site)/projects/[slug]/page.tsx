@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { localizeRichText } from '@/lib/localize-rich-text'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Picture, PostEntry, projectStatusLabels } from '@/components/SiteContent'
-import { getCMS, mediaFile } from '@/lib/public-content'
+import { getCMS } from '@/lib/public-content'
+import { imageModel, postCardModel } from '@/lib/content-adapter'
 import { pageMetadata } from '@/lib/page-metadata'
 import { readProject, readProjectArticles } from '@/lib/project-queries'
 import '../projects.css'
@@ -37,8 +38,8 @@ export default async function ProjectDetail({ params }: PageProps) {
   const project = await findProject((await params).slug)
   const cms = await getCMS()
   const category = typeof project.category === 'object' ? project.category : null
-  const cover = mediaFile(project.cover)
-  const screenshots = (project.gallery ?? []).map(mediaFile).filter(media => media !== null)
+  const cover = imageModel(project.cover)
+  const screenshots = (project.gallery ?? []).map(media => imageModel(media)).filter(media => media !== null)
   const articles = await readProjectArticles(cms, project)
   const sections = [
     ['核心功能', project.features], ['技术架构', project.architecture],
@@ -71,7 +72,7 @@ export default async function ProjectDetail({ params }: PageProps) {
       </figure>)}</div>
     </CaseSection>}
     {!!articles.length && <CaseSection title={t('相关文章')}>
-      {articles.map(post => <PostEntry key={post.id} post={post} />)}
+      {articles.map(postCardModel).map(post => <PostEntry key={post.id} post={post} />)}
     </CaseSection>}
   </main>
 }

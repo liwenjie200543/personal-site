@@ -72,13 +72,8 @@ export async function readHomePage(cms: Payload) {
   }
   const home = Object.keys(select).length ? await cms.findGlobal({ ...global, select }) : undefined
   const [projects, posts] = await Promise.all([
-    visible.has('projects') ? projectCards(cms, ids(home?.projects)) : [],
+    visible.has('projects') ? projectCards(cms, [...new Set(ids(home?.projects))]) : [],
     visible.has('posts') ? postCards(cms, ids(home?.posts)) : [],
   ])
-  const lead = projects[0]
-  const spotlight = visible.has('intro') && lead ? await cms.findByID({
-    collection: 'projects', id: lead.id, depth: 1, overrideAccess: false, disableErrors: true,
-    select: { gallery: true, implementation: true }, populate: cardPopulate,
-  }) : null
-  return { sections, projects, posts, spotlight, contributions: home?.contributions, updates: home?.updates }
+  return { sections, projects, posts, contributions: home?.contributions, updates: home?.updates }
 }

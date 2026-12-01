@@ -2,6 +2,7 @@ import { getSiteLanguage } from '@/lib/site-language'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ProjectEntry } from '@/components/SiteContent'
+import { projectCardModel } from '@/lib/content-adapter'
 import { getCMS } from '@/lib/public-content'
 import './projects.css'
 
@@ -58,7 +59,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
         aria-current={item.id === selected?.id ? 'page' : undefined}>{t(item.name)}</Link>)}
     </nav>
     <section className="project-grid" aria-label={t('作品列表')}>
-      {projects.docs.map(project => <ProjectEntry key={project.id} project={project} heading="h2" />)}
+      {projects.docs.map(projectCardModel).map(project => <ProjectEntry key={project.id} project={project} heading="h2" />)}
       {!projects.totalDocs && <p className="project-empty">
         {t(selected ? '该分类暂无作品。' : '暂无公开作品。')} {selected && <Link href={href('/projects')}>{t('查看全部作品')}</Link>}
       </p>}

@@ -1,4 +1,5 @@
 import { getSiteLanguage } from '@/lib/site-language'
+import { profileModel, settingsModel } from '@/lib/content-adapter'
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -38,7 +39,7 @@ export default async function SiteLayout({children}: {children:ReactNode}) {
 async function SiteChrome({children}: {children:ReactNode}) {
   const { t, href, language, en } = await getSiteLanguage()
   const [settings, profile, friends] = await Promise.all([getSettings(), getProfile(), getFooterFriends()])
-  const logo = mediaFile(settings.logo)
+  const logo = settingsModel(settings).logo
   const nav = (settings.navigation ?? []).map(item => ({ ...item, url: href(item.url), label: t(item.label) }))
   return <>
     <a href="#main-content" className="skip">{t('跳到正文')}</a>
@@ -47,6 +48,6 @@ async function SiteChrome({children}: {children:ReactNode}) {
       <SiteNavigation en={en} links={nav} origin={new URL(process.env.SITE_URL!).origin}/><div className="mast-tools"><LanguageSwitch language={language}/><ThemeSwitch en={en}/></div>
     </div></header>
     <div id="main-content" tabIndex={-1}>{children}</div>
-    <SiteFooter settings={settings} profile={profile} friends={friends.docs} hasMoreFriends={friends.hasNextPage}/>
+    <SiteFooter settings={settingsModel(settings)} profile={profileModel(profile)} friends={friends.docs} hasMoreFriends={friends.hasNextPage}/>
   </>
 }

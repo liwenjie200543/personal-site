@@ -168,7 +168,7 @@ test(
         '站点配置验收 ' + token,
       )
       await visitor.goto('/')
-      await expect(visitor.locator('.hero-copy')).toContainText('站点配置验收 ' + token)
+      await expect(visitor.locator('.hero')).toContainText('站点配置验收 ' + token)
       await visitor.getByRole('button', { name: '深色模式' }).click()
       await expect(visitor.locator('html')).toHaveAttribute('data-theme', 'dark')
       expect(await visitor.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
@@ -180,6 +180,7 @@ test(
       await poll(
         async () => (await cms.count({ collection: 'friends', where: { name: { equals: slug } } })).totalDocs,
       ).toBe(1)
+      await visitor.getByRole('button', { name: '菜单', exact: true }).click()
       await visitor.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '友链' }).click()
       const friendLink = { name: slug, exact: true }
       await expect(visitor.getByRole('main').getByRole('link', friendLink)).toHaveAttribute(
@@ -219,7 +220,8 @@ test(
         await cms.updateGlobal({ slug: 'home-page', data: { sections } })
         await visitor.goto('/')
         const introFirst = sections[0]?.kind === 'intro' && sections[0].visible
-        const name = introFirst ? profile.name : '首页'
+        const displayName = ['Wenjie Li', 'Li Wenjie', '李文杰'].includes(profile.name) ? 'Li Wenjie' : profile.name
+        const name = introFirst ? displayName : '首页'
         await expect(title).toHaveCount(1)
         await expect(title).toHaveAccessibleName(name)
         await expect(main.getByRole('heading').first()).toHaveAccessibleName(name)
@@ -228,9 +230,9 @@ test(
           await expect(main.getByRole('heading', { level: 3 }).first()).toBeVisible()
         }
         if (sections[1]?.kind === 'intro') {
-          await expect(main.getByRole('heading', { level: 2, name: profile.name })).toBeVisible()
+          await expect(main.getByRole('heading', { level: 2, name: displayName })).toBeVisible()
         } else if (!introFirst) {
-          await expect(main.getByRole('heading', { name: profile.name })).toHaveCount(0)
+          await expect(main.getByRole('heading', { name: displayName })).toHaveCount(0)
         }
       }
       await cms.updateGlobal({ slug: 'home-page', data: { sections: home.sections } })
