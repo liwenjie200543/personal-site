@@ -1,8 +1,8 @@
 import { getSiteLanguage } from '@/lib/site-language'
-import type { HomePage } from '../payload-types'
+import type { ContributionModel } from '../lib/content-models'
 import { SiteIcon } from './SiteIcon'
 
-export async function ContributionList({items}: {items: NonNullable<HomePage['contributions']>}) {
+export async function ContributionList({items}: {items: ContributionModel[]}) {
   const { t } = await getSiteLanguage()
   return <ul className="contributions">
     {items.map(item => {

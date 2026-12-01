@@ -70,3 +70,5 @@ Payload / PostgreSQL
 公开地址：https://li-wenjie-portfolio.upperscarf16.chatgpt.site/ 。Sites ID：`appgprj_6b0d20d793b88191b7e9428509b7d860`，当前 public，保留 audience。GitHub main 更新不会刷新此站；必须从同一 CMS 的公开路由导出、核对链接与交互、通过 Sites source workflow 保存并部署。静态版不提供后台写入；Next/Payload 原生产流程保留。本轮没有 Oracle 主机部署。
 
 依赖策略：保留 highlight.js、主题和图标实现；CSS 足以实现所需动效。Mermaid 是现有依赖缺少的能力，可单独新增锁定版本并按需加载，不引入 MDX、next-themes、Framer Motion 或第二套导航。
+
+字体：独立选用 Google Fonts 的 Manrope，字体文件本地托管，SIL OFL 许可证一并保存于 `public/fonts/OFL-Manrope.txt`。中文使用设备现有的雅黑/苹方/Noto Sans CJK 字体，不加载阻塞首屏的大型远程中文字体包。

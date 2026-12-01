@@ -1,19 +1,17 @@
 import { getSiteLanguage } from '@/lib/site-language'
 import Image from 'next/image'
 import Link from 'next/link'
-import type { Media, Post, Profile, Project } from '../payload-types'
-import { formatDate, mediaFile } from '../lib/public-content'
+import type { ImageModel, PostCardModel, ProfileModel, ProjectCardModel } from '../lib/content-models'
+import { formatDate } from '../lib/public-content'
 import { CopyButton } from './SiteControls'
 import { SiteIcon } from './SiteIcon'
 
-export async function Picture({ media, className, sizes, eager = false }: {media: Media; className?: string; sizes: string; eager?: boolean}) {
+export async function Picture({ media, className, sizes, eager = false }: {media: ImageModel; className?: string; sizes: string; eager?: boolean}) {
   const { t } = await getSiteLanguage()
   if (!media.url) return null
-  const local = mediaFile(media)
-  if (!local) return null
-  return <Image loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} sizes={eager ? sizes : 'auto, ' + sizes} className={className} src={local.url} width={media.width || 800} height={media.height || 600} alt={t(media.alt)} />
+  return <Image loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} sizes={eager ? sizes : 'auto, ' + sizes} className={className} src={media.url} width={media.width} height={media.height} alt={t(media.alt)} />
 }
-export async function Contacts({profile, withIcons = false}: {profile:Profile; withIcons?: boolean}) {
+export async function Contacts({profile, withIcons = false}: {profile:ProfileModel; withIcons?: boolean}) {
   const { t, en } = await getSiteLanguage()
   return <div className="contacts">
     {profile.githubURL && <a href={profile.githubURL}>{withIcons && <SiteIcon name="github"/>}GitHub</a>}
@@ -24,14 +22,13 @@ export async function Contacts({profile, withIcons = false}: {profile:Profile; w
     </span>}
   </div>
 }
-export const projectStatusLabels: Record<Project['status'], string> = {
+export const projectStatusLabels: Record<ProjectCardModel['status'], string> = {
   active: '进行中', completed: '已完成', archived: '已归档',
 }
 
-type ProjectSummary = Pick<Project, 'title' | 'slug' | 'cover' | 'summary' | 'category' | 'featured' | 'stack' | 'status' | 'githubURL' | 'demoURL'>
-export async function ProjectEntry({project, heading: Heading = 'h3'}: {project:ProjectSummary; heading?:'h2'|'h3'}) {
+export async function ProjectEntry({project, heading: Heading = 'h3'}: {project:ProjectCardModel; heading?:'h2'|'h3'}) {
   const { t, href, en } = await getSiteLanguage()
-  const cover = mediaFile(project.cover)
+  const cover = project.cover
   return <article className="project-entry">
     <Link className="project-visual" href={href('/projects/'+encodeURIComponent(project.slug))} aria-label={t(project.title)}>
       {cover ? <Picture media={cover} sizes="(max-width: 740px) 82vw, min(42vw, 500px)"/> : <div className="type-cover" aria-hidden="true"><span>{t(project.title)}</span></div>}
@@ -45,13 +42,12 @@ export async function ProjectEntry({project, heading: Heading = 'h3'}: {project:
     </div>
   </article>
 }
-type PostSummary = Pick<Post,'slug'|'title'|'summary'|'cover'|'category'|'tags'|'publishedAt'|'createdAt'|'featured'>
-export async function PostEntry({post, heading: Heading = 'h3'}: {post:PostSummary; heading?:'h2'|'h3'}) {
+export async function PostEntry({post, heading: Heading = 'h3'}: {post:PostCardModel; heading?:'h2'|'h3'}) {
   const { t, href, en } = await getSiteLanguage()
-  const cover = mediaFile(post.cover)
+  const cover = post.cover
   return <article className="post-entry">
     <div><div className="eyeline"><time dateTime={post.publishedAt || post.createdAt}>{formatDate(post.publishedAt || post.createdAt, en)}</time>
-      {typeof post.category === 'object' && <span>{t(post.category.name)}</span>}{post.featured && <span>{t('精选')}</span>}</div>
+      {post.category && <span>{t(post.category.name)}</span>}{post.featured && <span>{t('精选')}</span>}</div>
       <Heading className="entry-heading"><Link href={href('/blog/'+encodeURIComponent(post.slug))}>{t(post.title)}</Link></Heading>
       <p>{t(post.summary)}</p>
       <div className="tags">{post.tags?.map(tag=> typeof tag==='object' && <Link key={tag.id} href={href('/blog/tag/'+encodeURIComponent(tag.slug))}>#{t(tag.name)}</Link>)}</div>

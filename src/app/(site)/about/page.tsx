@@ -1,6 +1,7 @@
 import { getSiteLanguage } from '@/lib/site-language'
 import { pageMetadata } from '../../../lib/page-metadata'
-import { getProfile, mediaFile } from '../../../lib/public-content'
+import { getProfile } from '../../../lib/public-content'
+import { profileModel } from '../../../lib/content-adapter'
 import { Contacts, Picture } from '../../../components/SiteContent'
 import { SiteIcon } from '../../../components/SiteIcon'
 
@@ -8,8 +9,8 @@ export const generateMetadata = () => pageMetadata({path:'/about',title:'关于'
 
 export default async function About() {
   const { t } = await getSiteLanguage()
-  const profile = await getProfile()
-  const avatar = mediaFile(profile.avatar)
+  const profile = profileModel(await getProfile())
+  const avatar = profile.avatar
   return <main className="wrap interior about-page">
     <header className="page-title about-title">
       <div><p className="eyeline">{t('关于')}</p><h1>{t(profile.name)}</h1>{profile.role && <p>{t(profile.role)}</p>}</div>

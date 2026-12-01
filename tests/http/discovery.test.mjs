@@ -54,7 +54,7 @@ test('the sourced engineering note is linked from the blog, its project, and RSS
 
 test('English public routes render translated content, links and metadata without JavaScript', async () => {
   const pages = [
-    ['/en', 'Portfolio', '/en/projects'],
+    ['/en', 'Browse projects', '/en/projects'],
     ['/en/projects?category=practice', 'Project categories', '/en/projects'],
     ['/en/blog/draft-to-publication', 'Table of contents', '/en/blog'],
   ]

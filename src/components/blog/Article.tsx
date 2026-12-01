@@ -4,7 +4,8 @@ import { LinkJSXConverter, RichText, type JSXConvertersFunction } from '@payload
 import { localizeRichText } from '../../lib/localize-rich-text'
 import { articleOutline } from '../../lib/blog-outline'
 import { highlightCode } from '../../lib/blog-highlight'
-import { formatDate, mediaFile } from '../../lib/public-content'
+import { formatDate } from '../../lib/public-content'
+import { imageModel } from '../../lib/content-adapter'
 import type { Post } from '../../payload-types'
 import { Picture } from '../SiteContent'
 import { CopyButton } from '../SiteControls'
@@ -33,7 +34,7 @@ async function CodeSample({code,language}:{code:string;language:string}) {
 export async function Article({post,preview,older,newer}: Props) {
   const { t, en, href } = await getSiteLanguage()
   const body = en && post.body ? localizeRichText(post.body, t, href) : post.body
-  const cover = mediaFile(post.cover)
+  const cover = imageModel(post.cover)
   const date = post.publishedAt || post.createdAt
   const {headings, ids} = articleOutline(body?.root.children ?? [])
   const related = (post.relatedPosts ?? []).filter(p=>typeof p==='object').filter(p=>p._status==='published' && p.id!==post.id)

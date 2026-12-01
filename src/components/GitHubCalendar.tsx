@@ -10,8 +10,8 @@ export function GitHubCalendar({ profileURL, en = false }: { profileURL: string;
     .exec(profileURL.trim())?.[1]
   if (!username) return null
 
-  return <section id="github" className="home-section github-calendar" aria-labelledby="github-heading">
-    <h2 id="github-heading">GitHub</h2>
+  return <section id="github" className="github-calendar" aria-labelledby="github-heading">
+    <h3 id="github-heading">{en ? 'A year on GitHub' : '在 GitHub 的这一年'}</h3>
     <div className="calendar-card">
       {failed ? <p role="status">{en ? 'The calendar is unavailable. View contributions on GitHub.' : '贡献日历暂时无法加载，可前往 GitHub 查看。'}</p> :
         <div className="calendar-scroll" role="region" aria-label={en ? 'Contribution calendar for the past year, scroll horizontally' : '近一年贡献日历，可横向滚动'} tabIndex={0}>
