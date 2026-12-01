@@ -1,7 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { en } from '@payloadcms/translations/languages/en'
 import { zh } from '@payloadcms/translations/languages/zh'
-import { BlocksFeature, CodeBlock, EXPERIMENTAL_TableFeature, FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, EXPERIMENTAL_TableFeature, FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -10,6 +10,7 @@ import { Categories, Friends, Media, Posts, Projects, Tags } from './collections
 import { HomePage, Profile, SiteSettings } from './globals/Site'
 import { Users } from './collections/Users'
 import { getEnvironment } from './lib/environment'
+import { codeBlockWithDiagrams } from './lib/editor-code-block'
 
 const configDir = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnvironment(process.env)
@@ -24,7 +25,7 @@ export default buildConfig({
     push: false,
     migrationDir: path.join(configDir, 'migrations'),
   }),
-  editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures, FixedToolbarFeature(), EXPERIMENTAL_TableFeature(), BlocksFeature({ blocks: [CodeBlock()] })] }),
+  editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures, FixedToolbarFeature(), EXPERIMENTAL_TableFeature(), BlocksFeature({ blocks: [codeBlockWithDiagrams()] })] }),
   secret: env.secret,
   serverURL: env.siteURL,
   sharp,

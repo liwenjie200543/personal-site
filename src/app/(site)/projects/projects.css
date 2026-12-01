@@ -8,11 +8,13 @@
 .project-grid .project-empty { grid-column: 1/-1; color: var(--muted); }
 .project-pagination { justify-content: center; gap: 1.25rem; margin-top: 2rem; }
 .case-intro { padding: clamp(32px, 5vw, 72px) 0; }
-.case-intro.with-cover { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
+.case-intro.with-cover { display: block; }
 .case-intro .page-title { padding: 0; }
 .case-intro h1 { margin-block: .3em; }
-.case-cover { display: grid; place-items: center; padding: 6%; border-radius: 16px; background: linear-gradient(132deg,#c8d9f3,#9cb5db); }
-.case-cover img { display: block; width: 100%; max-height: 55vh; object-fit: contain; filter: drop-shadow(0 6px 9px #14234a40); }
+.case-intro .page-title { max-width:760px; }
+.case-cover { margin-top:40px; display: grid; place-items: center; padding: 5%; border:1px solid var(--rule); border-radius: 12px; background:var(--surface); }
+.case-cover .zoom-link { width:100%; }
+.case-cover img { display: block; width: 100%; max-height: 480px; object-fit: contain; }
 .case-meta { margin-top: 1rem; font-size: .875rem; color: var(--muted); }
 .case-meta span { background: var(--wash); padding: .15rem .58rem; border-radius: 5px; }
 .case-section h2 { font-size: clamp(1.2rem,2vw,1.55rem); }

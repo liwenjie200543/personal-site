@@ -5,6 +5,7 @@ import { pageMetadata } from '../../../../lib/page-metadata'
 import {Article} from '../../../../components/blog/Article'
 import {getCMS} from '../../../../lib/public-content'
 import {adjacentPosts,readPost} from '../../../../lib/blog-queries'
+import { articleModel } from '../../../../lib/content-adapter'
 
 type Props = {params:Promise<{slug:string}>}
 const findPost = cache(async (slug:string)=>readPost(await getCMS(),slug))
@@ -23,5 +24,5 @@ export default async function PostPage({params}:Props) {
   const post = await findPost(slug)
   if (!post) notFound()
   const neighbors = await adjacentPosts(await getCMS(),post)
-  return <Article post={post} {...neighbors}/>
+  return <Article post={articleModel(post)} {...neighbors}/>
 }

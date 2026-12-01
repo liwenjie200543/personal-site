@@ -2,7 +2,7 @@ import { getSiteLanguage } from '@/lib/site-language'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ImageModel, PostCardModel, ProfileModel, ProjectCardModel } from '../lib/content-models'
-import { formatDate } from '../lib/public-content'
+import { formatDate } from '../lib/content-format'
 import { CopyButton } from './SiteControls'
 import { SiteIcon } from './SiteIcon'
 

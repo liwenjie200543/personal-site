@@ -45,3 +45,10 @@ export function articleModel(value: Post): ArticleModel {
     relatedProjects: (value.relatedProjects || []).flatMap(project => typeof project === 'object'
       ? [{ id: project.id, title: project.title, slug: project.slug }] : []) }
 }
+
+export function uploadedImage(node: unknown): ImageModel | null {
+  if (!node || typeof node !== 'object') return null
+  const { relationTo, value } = node as { relationTo?: unknown; value?: unknown }
+  if (relationTo !== 'media' || !value || typeof value !== 'object') return null
+  return imageModel(value as Media)
+}

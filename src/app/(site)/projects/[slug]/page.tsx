@@ -7,6 +7,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Picture, PostEntry, projectStatusLabels } from '@/components/SiteContent'
 import { getCMS } from '@/lib/public-content'
 import { imageModel, postCardModel } from '@/lib/content-adapter'
+import { ImageZoom } from '@/components/blog/ImageZoom'
 import { pageMetadata } from '@/lib/page-metadata'
 import { readProject, readProjectArticles } from '@/lib/project-queries'
 import '../projects.css'
@@ -34,7 +35,7 @@ function CaseSection({ title, children }: { title: string; children: ReactNode }
 }
 
 export default async function ProjectDetail({ params }: PageProps) {
-  const { t, href } = await getSiteLanguage()
+  const { t, href, en } = await getSiteLanguage()
   const project = await findProject((await params).slug)
   const cms = await getCMS()
   const category = typeof project.category === 'object' ? project.category : null
@@ -62,13 +63,13 @@ export default async function ProjectDetail({ params }: PageProps) {
         {project.demoURL && <a href={project.demoURL} className="secondary">{t('在线体验')}</a>}
       </div>}
     </header>
-    {cover && <div className="case-cover"><Picture media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(47vw, 590px)" /></div>}</div>
+    {cover && <div className="case-cover"><ImageZoom src={cover.url} alt={t(cover.alt)} en={en}><Picture media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(80vw, 900px)" eager/></ImageZoom></div>}</div>
     {project.background && <CaseSection title={t('项目背景')}><p>{t(project.background)}</p></CaseSection>}
     {project.overview && <CaseSection title={t('项目介绍')}><RichText data={localizeRichText(project.overview, t, href)} /></CaseSection>}
     {sections.map(([title, text]) => text && <CaseSection key={title} title={t(title)}><p>{t(text)}</p></CaseSection>)}
     {!!screenshots.length && <CaseSection title={t('项目截图')}>
       <div className="case-gallery">{screenshots.map(media => <figure key={media.id}>
-        <a href={media.url!}><Picture media={media} sizes="(max-width: 740px) calc(100vw - 36px), min(68vw, 850px)" /></a>{media.alt && <figcaption>{t(media.alt)}</figcaption>}
+        <ImageZoom src={media.url} alt={t(media.alt)} en={en}><Picture media={media} sizes="(max-width: 740px) calc(100vw - 36px), min(68vw, 850px)" /></ImageZoom>{media.alt && <figcaption>{t(media.alt)}</figcaption>}
       </figure>)}</div>
     </CaseSection>}
     {!!articles.length && <CaseSection title={t('相关文章')}>
