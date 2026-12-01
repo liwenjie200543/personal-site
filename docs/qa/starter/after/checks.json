@@ -50,7 +50,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/projects",
@@ -96,7 +97,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/projects/kusecode",
@@ -136,7 +138,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects/kusecode",
     "meta": "一个在终端运行的编码代理。Pi SDK 驱动执行循环，KuseCode 处理工具权限、上下文压缩和会话恢复。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/blog",
@@ -176,7 +179,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/blog/responsive-cover-sizes",
@@ -220,7 +224,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog/responsive-cover-sizes",
     "meta": "项目测试记录 · 从两张首页封面的实际请求，看布局宽度、sizes 和设备像素比如何影响浏览器选图。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/about",
@@ -256,7 +261,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/about",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/friends",
@@ -290,7 +296,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/friends",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/",
@@ -343,7 +350,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/projects",
@@ -389,7 +397,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/projects/kusecode",
@@ -429,7 +438,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects/kusecode",
     "meta": "一个在终端运行的编码代理。Pi SDK 驱动执行循环，KuseCode 处理工具权限、上下文压缩和会话恢复。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/blog",
@@ -469,7 +479,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/blog/responsive-cover-sizes",
@@ -513,7 +524,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog/responsive-cover-sizes",
     "meta": "项目测试记录 · 从两张首页封面的实际请求，看布局宽度、sizes 和设备像素比如何影响浏览器选图。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/about",
@@ -549,12 +561,13 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/about",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/friends",
     "size": "desktop",
-    "theme": "light",
+    "theme": "dark",
     "url": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/friends/",
     "title": "友情链接 · 李文杰",
     "width": 1440,
@@ -583,7 +596,9 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/friends",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "color": "rgb(18, 25, 29)",
+    "expectedTheme": "dark"
   },
   {
     "route": "/",
@@ -636,7 +651,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/projects",
@@ -682,7 +698,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/projects/kusecode",
@@ -722,7 +739,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects/kusecode",
     "meta": "一个在终端运行的编码代理。Pi SDK 驱动执行循环，KuseCode 处理工具权限、上下文压缩和会话恢复。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/blog",
@@ -762,7 +780,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/blog/responsive-cover-sizes",
@@ -806,7 +825,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog/responsive-cover-sizes",
     "meta": "项目测试记录 · 从两张首页封面的实际请求，看布局宽度、sizes 和设备像素比如何影响浏览器选图。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/about",
@@ -842,7 +862,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/about",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/friends",
@@ -876,7 +897,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/friends",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/",
@@ -929,7 +951,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/projects",
@@ -975,7 +998,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/projects/kusecode",
@@ -1015,7 +1039,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects/kusecode",
     "meta": "一个在终端运行的编码代理。Pi SDK 驱动执行循环，KuseCode 处理工具权限、上下文压缩和会话恢复。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/blog",
@@ -1055,7 +1080,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/blog/responsive-cover-sizes",
@@ -1099,7 +1125,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog/responsive-cover-sizes",
     "meta": "项目测试记录 · 从两张首页封面的实际请求，看布局宽度、sizes 和设备像素比如何影响浏览器选图。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/about",
@@ -1135,7 +1162,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/about",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/friends",
@@ -1169,7 +1197,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/friends",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/",
@@ -1222,7 +1251,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/projects",
@@ -1268,7 +1298,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/projects/kusecode",
@@ -1308,7 +1339,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects/kusecode",
     "meta": "一个在终端运行的编码代理。Pi SDK 驱动执行循环，KuseCode 处理工具权限、上下文压缩和会话恢复。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/blog",
@@ -1348,7 +1380,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/blog/responsive-cover-sizes",
@@ -1392,7 +1425,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog/responsive-cover-sizes",
     "meta": "项目测试记录 · 从两张首页封面的实际请求，看布局宽度、sizes 和设备像素比如何影响浏览器选图。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/about",
@@ -1428,7 +1462,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/about",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/friends",
@@ -1462,7 +1497,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/friends",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "light"
   },
   {
     "route": "/",
@@ -1515,7 +1551,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/projects",
@@ -1561,7 +1598,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/projects/kusecode",
@@ -1601,7 +1639,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/projects/kusecode",
     "meta": "一个在终端运行的编码代理。Pi SDK 驱动执行循环，KuseCode 处理工具权限、上下文压缩和会话恢复。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/blog",
@@ -1641,7 +1680,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/blog/responsive-cover-sizes",
@@ -1685,7 +1725,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/blog/responsive-cover-sizes",
     "meta": "项目测试记录 · 从两张首页封面的实际请求，看布局宽度、sizes 和设备像素比如何影响浏览器选图。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/about",
@@ -1721,7 +1762,8 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/about",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   },
   {
     "route": "/friends",
@@ -1755,6 +1797,7 @@
     ],
     "canonical": "https://li-wenjie-portfolio.upperscarf16.chatgpt.site/friends",
     "meta": "个人作品、技术文章和开源记录。",
-    "errors": []
+    "errors": [],
+    "expectedTheme": "dark"
   }
 ]
