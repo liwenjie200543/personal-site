@@ -4,18 +4,21 @@ import { LinkJSXConverter, RichText, type JSXConvertersFunction } from '@payload
 import { localizeRichText } from '../../lib/localize-rich-text'
 import { articleOutline } from '../../lib/blog-outline'
 import { highlightCode } from '../../lib/blog-highlight'
-import { formatDate } from '../../lib/public-content'
-import { imageModel } from '../../lib/content-adapter'
-import type { Post } from '../../payload-types'
+import { formatDate } from '../../lib/content-format'
+import { uploadedImage } from '../../lib/content-adapter'
+import type { ArticleModel } from '../../lib/content-models'
+import { readingMinutes } from '../../lib/reading-time'
 import { Picture } from '../SiteContent'
 import { CopyButton } from '../SiteControls'
 import { ArticleOutline } from './ArticleOutline'
 import { ReadingScrollRegion } from './ReadingScrollRegion'
+import { ImageZoom } from './ImageZoom'
+import { MermaidDiagram } from './MermaidDiagram'
 import './blog.css'
 
-type NearbyPost = Pick<Post,'id'|'slug'|'title'>
+type NearbyPost = { id: number; slug: string; title: string }
 interface Props {
-  post:Post
+  post:ArticleModel
   preview?:boolean
   older?:NearbyPost
   newer?:NearbyPost
@@ -23,6 +26,7 @@ interface Props {
 
 async function CodeSample({code,language}:{code:string;language:string}) {
   const { t, en } = await getSiteLanguage()
+  if (language.toLowerCase() === 'mermaid') return <MermaidDiagram source={code} en={en}/>
   const html = highlightCode(code,language)
   return <figure className="blog-code">
     <figcaption><span>{t(language || '代码')}</span><CopyButton en={en} text={code} label={t('复制代码')}/></figcaption>
@@ -34,11 +38,12 @@ async function CodeSample({code,language}:{code:string;language:string}) {
 export async function Article({post,preview,older,newer}: Props) {
   const { t, en, href } = await getSiteLanguage()
   const body = en && post.body ? localizeRichText(post.body, t, href) : post.body
-  const cover = imageModel(post.cover)
+  const cover = post.cover
   const date = post.publishedAt || post.createdAt
   const {headings, ids} = articleOutline(body?.root.children ?? [])
-  const related = (post.relatedPosts ?? []).filter(p=>typeof p==='object').filter(p=>p._status==='published' && p.id!==post.id)
-  const projects = (post.relatedProjects ?? []).filter(p=>typeof p==='object')
+  const related = post.relatedPosts
+  const projects = post.relatedProjects
+  const minutes = readingMinutes(body)
   const postURL = href('/blog/'+encodeURIComponent(post.slug))
   const converters:JSXConvertersFunction = ({defaultConverters})=>({
     ...defaultConverters,
@@ -55,6 +60,10 @@ export async function Article({post,preview,older,newer}: Props) {
         <table className="lexical-table"><tbody>{nodesToJSX({nodes:node.children})}</tbody></table>
       </ReadingScrollRegion>
     ),
+    upload:({node})=>{
+      const image = uploadedImage(node)
+      return image && <ImageZoom src={image.url} alt={t(image.alt)} en={en}><Picture media={image} sizes="(max-width:800px) 90vw, 700px"/></ImageZoom>
+    },
     heading:({node,nodesToJSX})=>{
       const Tag = (['h2','h3','h4','h5','h6'] as const).find(tag=>tag===node.tag) || 'h2'
       return <Tag id={ids.get(node)}>{nodesToJSX({nodes:node.children})}</Tag>
@@ -66,18 +75,19 @@ export async function Article({post,preview,older,newer}: Props) {
       <header className="article-heading">
         <div className="eyeline"><Link href={href('/blog')}>{t('博客')}</Link>
           {typeof post.category==='object' && post.category && <Link href={href('/blog/category/'+encodeURIComponent(post.category.slug))}>{t(post.category.name)}</Link>}
-          {preview && <span>管理员预览 · {post._status==='draft'?'草稿':'已发布'}</span>}
+          {preview && <span>{en ? 'Admin preview' : '管理员预览'} · {post.status==='draft' ? (en ? 'Draft' : '草稿') : (en ? 'Published' : '已发布')}</span>}
         </div>
         <h1>{t(post.title || '无标题草稿')}</h1>
         <p className="article-deck">{t(post.summary)}</p>
         <div className="article-meta">
           <time dateTime={date}>{formatDate(date, en)}</time>
+          <span>{en ? minutes + ' min read' : '约 ' + minutes + ' 分钟阅读'}</span>
           {post.featured && <span>{t('精选')}</span>}
           {!preview && <CopyButton en={en} text={new URL(postURL,process.env.SITE_URL).href} label={t('复制分享链接')}/>}
         </div>
         {post.tags?.length ? <nav className="tags" aria-label={t('文章标签')}>{post.tags.map(tag=>typeof tag==='object' && <Link key={tag.id} href={href('/blog/tag/'+encodeURIComponent(tag.slug))}>#{t(tag.name)}</Link>)}</nav> : null}
       </header>
-      {cover && <Picture className="article-cover" media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(91vw, 960px)"/>}
+      {cover && <ImageZoom src={cover.url} alt={t(cover.alt)} en={en}><Picture className="article-cover" media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(91vw, 960px)"/></ImageZoom>}
       <div className="article-spread">
         <ArticleOutline headings={headings} en={en}/>
         <div className="article-column">

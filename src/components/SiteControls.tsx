@@ -66,6 +66,7 @@ export function CopyButton({ text, label, iconOnly = false, en = false }: { text
   return <>
     <span className="copy-control">
       <button type="button" ref={setTrigger} disabled={!trigger} className={iconOnly ? 'copy-icon' : 'text-button'}
+        data-copy-text={text}
         aria-label={iconOnly ? label : undefined} title={iconOnly ? label : undefined} onClick={copy}>
         {iconOnly ? <SiteIcon name="copy"/> : label}
       </button>

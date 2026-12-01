@@ -1,7 +1,7 @@
-import type { Post } from '../payload-types'
+import type { RichDocument } from './content-models'
 import type { Translate } from './site-language'
 
-type Body = NonNullable<Post['body']>
+type Body = RichDocument
 type Node = Body['root']['children'][number]
 
 export function localizeRichText(body: Body, t: Translate, href: (url: string) => string): Body {

@@ -137,6 +137,17 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 .contact-email { display:contents }
 .copy-icon { display:grid; place-items:center; width:28px; height:28px; border-radius:4px }
 .text-button { color:var(--accent); font-size:.875rem; text-decoration:underline }
+.zoom-link { display:block; position:relative; cursor:zoom-in; border-radius:8px }
+.zoom-hint { position:absolute; right:12px; bottom:12px; background:var(--paper); color:var(--ink); border:1px solid var(--rule); border-radius:5px; padding:2px 8px; font-size:.75rem; line-height:1.8 }
+.image-dialog { position:fixed; inset:0; margin:auto; padding:0; width:min(1100px,94vw); max-height:94dvh; border:1px solid var(--rule); border-radius:12px; background:var(--paper); color:var(--ink) }
+.image-dialog::backdrop { background:#08120fdd }
+.image-toolbar { display:flex; align-items:center; gap:10px; padding:12px; border-bottom:1px solid var(--rule); font-size:.875rem }
+.image-toolbar button { border:1px solid var(--rule); border-radius:6px; padding:5px 12px; min-height:40px }
+.image-toolbar button:disabled { opacity:.4 }
+.image-close { margin-left:auto }
+.image-viewport { overflow:auto; max-height:70dvh; padding:12px }
+.image-viewport img { display:block; height:auto }
+.image-caption { padding:10px 16px; font-size:.875rem; color:var(--muted) }
 .copy-control { align-items:center; gap:0 }
 .copy-icon { display:grid; place-items:center; width:28px; height:28px; border-radius:4px }
 .copy-icon:hover { background:var(--wash) }

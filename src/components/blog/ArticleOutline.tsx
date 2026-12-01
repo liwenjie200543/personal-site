@@ -1,3 +1,6 @@
+'use client'
+
+import { useEffect } from 'react'
 import type { OutlineHeading } from '../../lib/blog-outline'
 
 function HeadingLinks({ headings }: { headings: OutlineHeading[] }) {
@@ -13,6 +16,22 @@ function HeadingLinks({ headings }: { headings: OutlineHeading[] }) {
 }
 
 export function ArticleOutline({ headings, en = false }: { headings: OutlineHeading[]; en?: boolean }) {
+  useEffect(()=>{
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const active = headings.filter(item => (document.getElementById(item.id)?.getBoundingClientRect().top ?? Infinity) <= 140).at(-1) || headings[0]
+      document.querySelectorAll<HTMLAnchorElement>('#article-contents a').forEach(link=>{
+        if(link.hash === '#' + active?.id) link.setAttribute('aria-current','location')
+        else link.removeAttribute('aria-current')
+      })
+    }
+    const schedule = () => { if(!frame) frame=requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll',schedule,{passive:true})
+    window.addEventListener('resize',schedule)
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)}
+  },[headings])
   if (!headings.length) return null
   const long = headings.length > 5
   return (
