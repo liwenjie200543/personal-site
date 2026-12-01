@@ -17,7 +17,7 @@ export function SiteNavigation({links,origin,en}: {links:LinkItem[];origin:strin
   return <div className="navigation-shell" data-ready={ready} data-open={open} onKeyDown={event => {
     if (event.key === 'Escape' && open) { setOpen(false); toggle.current?.focus() }
   }}>
-    <button ref={toggle} className="menu-toggle" aria-label={en ? 'Menu' : '菜单'} aria-controls="site-navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>
+    <button ref={toggle} disabled={!ready} className="menu-toggle" aria-label={en ? 'Menu' : '菜单'} aria-controls="site-navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'}/></svg>
     </button>
     <nav id="site-navigation" aria-label={en ? 'Main navigation' : '主导航'}>{links.map((link,i)=>{
