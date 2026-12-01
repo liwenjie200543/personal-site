@@ -32,7 +32,7 @@ for (const engine of [chromium, webkit]) {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }),
     )
     await page.goto('/blog/draft-to-publication', { waitUntil: 'commit' })
-    const names = ['深色模式', '复制分享链接', '复制代码', '复制邮箱']
+    const names = ['深色模式', '复制分享链接', '复制代码', '复制邮箱', '菜单']
     const controls = names.map((name) => page.getByRole('button', { name, exact: true }))
     const [theme, share] = controls
     for (const control of controls) {
@@ -53,6 +53,11 @@ for (const engine of [chromium, webkit]) {
     gate.resolve()
     for (const control of controls) await expect(control).toBeEnabled()
     assert.deepEqual(await positions(), before)
+    await controls[4].click()
+    await expect(controls[4]).toHaveAttribute('aria-expanded', 'true')
+    await page.keyboard.press('Escape')
+    await expect(controls[4]).toHaveAttribute('aria-expanded', 'false')
+    await expect(controls[4]).toBeFocused()
     await expect(theme).toHaveAttribute('aria-pressed', 'true')
     await theme.click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')

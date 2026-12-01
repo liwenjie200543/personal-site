@@ -50,7 +50,7 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 .theme-button:hover,.menu-toggle:hover { background:var(--wash) }
 .menu-toggle { display:none }
 .theme-button[aria-pressed="true"] .theme-moon,.theme-button[aria-pressed="false"] .theme-sun { display:none }
-.theme-button:disabled,.copy-control button:disabled { opacity:.55; cursor:wait }
+.theme-button:disabled,.menu-toggle:disabled,.copy-control button:disabled { opacity:.55; cursor:wait }
 .skip { position:fixed; top:-6rem; left:1rem; z-index:100; padding:.6rem 1rem; background:var(--paper) }
 .skip:focus { top:1rem }
 .hero { display:flex; flex-direction:column; align-items:center; text-align:center; padding:72px 0 78px; position:relative }
@@ -176,13 +176,12 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
  .mast-inner { min-height:64px; gap:10px; flex-wrap:wrap }
  .mast-tools { margin-left:auto; margin-right:45px }
  .navigation-shell { position:static; margin:0; order:3; width:100% }
- .menu-toggle { position:absolute; right:0; top:12px }
- .navigation-shell[data-ready=true] .menu-toggle { display:grid }
+ .menu-toggle { position:absolute; right:0; top:12px; display:grid }
  .mast nav { display:flex; flex-wrap:wrap; padding-bottom:10px; gap:6px }
- .navigation-shell[data-ready=true][data-open=false] nav { display:none }
- .navigation-shell[data-ready=true][data-open=true] nav { padding:8px 0 16px }
+ .navigation-shell[data-open=false] nav { display:none }
+ .navigation-shell[data-open=true] nav { padding:8px 0 16px }
  .mast nav a { flex:1; text-align:center; min-height:44px }
- .navigation-shell[data-ready=true][data-open=false] { height:0 }
+ .navigation-shell[data-open=false] { height:0 }
  .hero { padding:44px 0 50px }
  .hero-kicker { margin-bottom:22px; font-size:.75rem }
  .hero-title { font-size:clamp(3.1rem,12.3vw,5rem) }
