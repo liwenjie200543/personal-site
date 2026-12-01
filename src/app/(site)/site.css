@@ -206,7 +206,7 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
  .about-aside { border-left:0; border-top:1px solid var(--rule); padding:28px 0 0 }
  .about-title .portrait { width:66px; height:66px; outline-offset:5px }
  .post-entry { gap:16px; padding:24px 0 }
- .post-cover { width:25% }
+ .post-cover { width:26% }
 }
 @media(max-width:359px) {
  .wrap { width:calc(100% - 32px) }
