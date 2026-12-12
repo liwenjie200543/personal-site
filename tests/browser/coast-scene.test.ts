@@ -65,10 +65,15 @@ test('one control pauses and resumes the coast and sailboat, respecting reduced 
   }
 
   const fallback = await browser.newPage({ baseURL, javaScriptEnabled: false })
-  await fallback.goto('/')
   const hero = fallback.locator('.hero')
-  await expect(hero.getByRole('heading')).toBeVisible()
-  for (const name of ['浏览作品', '阅读博客']) {
-    await hero.getByRole('link', { name }).click({ trial: true })
+  for (const [name, path] of [['浏览作品', '/projects'], ['阅读博客', '/blog']]) {
+    await fallback.goto('/')
+    await expect(hero.getByRole('heading')).toBeVisible()
+    await fallback.evaluate(() => document.fonts.ready.then(() => undefined))
+    // A hit at the centre must reach the native link through the scene layers.
+    const box = await hero.getByRole('link', { name }).boundingBox()
+    assert.ok(box)
+    await fallback.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await fallback.waitForURL('**' + path)
   }
 })
