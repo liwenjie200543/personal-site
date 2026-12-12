@@ -12,6 +12,14 @@
     location.replace(legacy.pathname.replace(/\/$/, '') + '/page/' + legacy.searchParams.get('page') + legacy.hash)
     return
   }
+  document.querySelectorAll('.project-view input').forEach(input => {
+    try {
+      if (localStorage.getItem(input.name) === input.value) input.checked = true
+    } catch {}
+    input.addEventListener('input', () => {
+      try { localStorage.setItem(input.name, input.value) } catch {}
+    })
+  })
   const en = document.documentElement.lang.startsWith('en')
   const text = (zh, english) => en ? english : zh
   const root = document.documentElement
