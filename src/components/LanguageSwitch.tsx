@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 import { languageHref, type SiteLanguage } from '../lib/language'
+import { SiteIcon } from './SiteIcon'
 
 function watchHash(update: () => void) {
   window.addEventListener('hashchange', update)
@@ -17,6 +18,6 @@ export function LanguageSwitch({ language }: { language: SiteLanguage }) {
   const next = language === 'en' ? 'zh-CN' : 'en'
   const href = languageHref(path + (search ? '?' + search : '') + hash, next)
   return <a className="language-switch" href={href} lang={next} hrefLang={next}>
-    {next === 'en' ? 'English' : '中文'}
+    <SiteIcon name="globe"/>{next === 'en' ? 'English' : '中文'}
   </a>
 }

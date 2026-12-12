@@ -1,6 +1,7 @@
 import { getSiteLanguage } from '@/lib/site-language'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { PixelIcon } from '@/components/PixelIcon'
 import { ProjectEntry } from '@/components/SiteContent'
 import { projectCardModel } from '@/lib/content-adapter'
 import { getCMS } from '@/lib/public-content'
@@ -52,14 +53,19 @@ export default async function Projects({ searchParams }: { searchParams: Promise
   if (page > Math.max(1, projects.totalPages)) notFound()
 
   return <main className="wrap interior project-index">
-    <header className="page-title"><h1>{t('作品')}</h1><p>{projects.totalDocs} {en ? (projects.totalDocs === 1 ? 'project' : 'projects') : '件作品'}</p></header>
-    <nav className="project-filters" aria-label={t('作品分类')}>
+    <header className="page-title collection-title">
+      <h1><PixelIcon name="folder"/>{t('作品')}</h1>
+      <p>{projects.totalDocs} {en ? (projects.totalDocs === 1 ? 'project' : 'projects') : '件作品'}</p>
+    </header>
+    <nav className="project-filters filters" aria-label={t('作品分类')}>
       <Link href={href('/projects')} aria-current={!selected ? 'page' : undefined}>{t('全部')}</Link>
       {categories.docs.map(item => <Link key={item.id} href={href(archiveURL(item.slug))}
         aria-current={item.id === selected?.id ? 'page' : undefined}>{t(item.name)}</Link>)}
     </nav>
     <section className="project-grid" aria-label={t('作品列表')}>
-      {projects.docs.map(projectCardModel).map(project => <ProjectEntry key={project.id} project={project} heading="h2" />)}
+      {projects.docs.map(projectCardModel).map((project, index) => (
+        <ProjectEntry key={project.id} project={project} heading="h2" eager={index === 0}/>
+      ))}
       {!projects.totalDocs && <p className="project-empty">
         {t(selected ? '该分类暂无作品。' : '暂无公开作品。')} {selected && <Link href={href('/projects')}>{t('查看全部作品')}</Link>}
       </p>}

@@ -5,6 +5,7 @@ import {notFound} from 'next/navigation'
 import { pageMetadata } from '../../lib/page-metadata'
 import { getCMS } from '../../lib/public-content'
 import { archivePage, readArchive, type ArchiveFilter } from '../../lib/blog-queries'
+import { PixelIcon } from '../PixelIcon'
 import { PostEntry } from '../SiteContent'
 import { postCardModel } from '../../lib/content-adapter'
 import './blog.css'
@@ -32,11 +33,11 @@ export async function Archive({term, page: value}: Props) {
   const url = term ? '/blog/'+(term.collection === 'categories' ? 'category' : 'tag')+'/'+encodeURIComponent(term.slug) : '/blog'
   const pageURL = (pageNumber: number) => pageNumber === 1 ? url : url+'?page='+pageNumber
   return <main className="wrap interior blog-archive">
-    <header className="page-title">{term && <Link className="eyeline" href={href('/blog')}>{t('博客归档')}</Link>}
-      <h1>{t(filter?.term.name || '博客')}</h1>
+    <header className="page-title collection-title">{term && <Link className="eyeline" href={href('/blog')}>{t('博客归档')}</Link>}
+      <h1><PixelIcon name="note"/>{t(filter?.term.name || '博客')}</h1>
       <p>{result.totalDocs} {en ? (result.totalDocs === 1 ? 'article' : 'articles') : '篇文章'}</p>
     </header>
-    <nav className="archive-tabs" aria-label={t('按分类浏览')}>
+    <nav className="archive-tabs filters" aria-label={t('按分类浏览')}>
       <Link href={href('/blog')} aria-current={!term ? 'page' : undefined}>{t('全部文章')}</Link>
       {categories.docs.map(c=><Link key={c.id} href={href('/blog/category/'+encodeURIComponent(c.slug))} aria-current={term?.collection==='categories' && c.slug===term.slug ? 'page' : undefined}>{t(c.name)}</Link>)}
     </nav>

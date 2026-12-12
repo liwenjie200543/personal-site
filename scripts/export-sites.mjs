@@ -92,8 +92,11 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
    const theme=doc.createElement('script');theme.textContent='try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}';doc.head.append(theme);
    const fallback=doc.createElement('noscript');fallback.innerHTML='<style>.theme-button,.copy-control,.menu-toggle{display:none!important}@media(max-width:740px){.navigation-shell[data-open=false] nav{display:flex}.navigation-shell[data-open=false]{height:auto}}</style>';doc.head.append(fallback);
    const script=doc.createElement('script');script.src='/site.js';script.defer=true;doc.head.append(script);
-   for(const img of doc.querySelectorAll('img')){const value=mapping[img.getAttribute('src')];if(value){img.src=value.src;img.srcset=value.srcset;img.removeAttribute('data-nimg');}img.loading='lazy';}
-   const hero=doc.querySelector('.hero-avatar');if(hero){hero.loading='eager';hero.setAttribute('fetchpriority','high');}
+   for(const img of doc.querySelectorAll('img')){
+    const value=mapping[img.getAttribute('src')];
+    if(value){img.src=value.src;img.srcset=value.srcset;img.removeAttribute('data-nimg');}
+    if(img.loading!=='eager')img.loading='lazy';
+   }
    for(const anchor of doc.querySelectorAll('a[href]'))anchor.setAttribute('href',mapURL(anchor.getAttribute('href')));
    for(const button of doc.querySelectorAll('[data-copy-text]')){const text=button.dataset.copyText;if(text.startsWith(location.origin)||text.startsWith('http://localhost:3000'))button.dataset.copyText=new URL(mapURL(text),hosted).href;}
    for(const button of doc.querySelectorAll('.theme-button,.copy-control button,.menu-toggle'))button.disabled=true;

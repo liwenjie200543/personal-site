@@ -7,7 +7,7 @@ import { siteOrigin } from '../../lib/discovery'
 import { getFooterFriends, getProfile, getSettings, mediaFile } from '../../lib/public-content'
 import { Picture } from '../../components/SiteContent'
 import { SiteFooter } from '../../components/SiteFooter'
-import { SiteIcon } from '../../components/SiteIcon'
+import { PixelIcon } from '../../components/PixelIcon'
 import { SiteNavigation } from '../../components/SiteNavigation'
 import { initialThemeScript } from '../../lib/theme'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
@@ -44,7 +44,10 @@ async function SiteChrome({children}: {children:ReactNode}) {
   return <>
     <a href="#main-content" className="skip">{t('跳到正文')}</a>
     <header className="mast"><div className="wrap mast-inner">
-      <Link href={href('/')} className="wordmark">{logo ? <Picture media={logo} sizes="31px"/> : <span className="monogram" aria-hidden="true"><SiteIcon name="mark"/></span>}{t(settings.title)}</Link>
+      <Link href={href('/')} className="wordmark">
+        {logo ? <Picture media={logo} sizes="36px"/> : <PixelIcon name="terminal"/>}
+        {t(settings.title)}
+      </Link>
       <SiteNavigation en={en} links={nav} origin={new URL(process.env.SITE_URL!).origin}/><div className="mast-tools"><LanguageSwitch language={language}/><ThemeSwitch en={en}/></div>
     </div></header>
     <div id="main-content" tabIndex={-1}>{children}</div>

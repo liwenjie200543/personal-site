@@ -1,16 +1,15 @@
 .blog-archive { max-width: 880px }
-.archive-tabs,.blog-pages,.article-meta,.article-neighbors { display:flex; align-items:center; gap:1.1rem; flex-wrap:wrap }
-.archive-tabs { padding:0 0 1.2rem; gap:.5rem; border-bottom:1px solid var(--rule) }
-.archive-tabs a,.archive-tags a { color:var(--muted); text-decoration:none !important }
-.archive-tabs a { display:inline-flex; align-items:center; min-height:40px; padding:.36rem .95rem; border:1px solid var(--rule); border-radius:2rem; background:var(--surface) }
-.archive-tabs a[aria-current] { color:var(--inverse); background:var(--button); border-color:var(--button); font-weight:650 }
+.blog-pages,.article-meta,.article-neighbors { display:flex; align-items:center; gap:1.1rem; flex-wrap:wrap }
 .archive-tags a[aria-current] { color:var(--accent); font-weight:700; text-decoration:underline !important }
 .archive-tags { margin:1rem 0 }
-.archive-results { padding-top:.5rem }
+.archive-results { border-top:1px solid var(--rule) }
 .archive-results .empty { padding:2rem 0 }
 .blog-pages { margin:1.5rem 0; justify-content:center }
-.blog-article { padding:clamp(2rem,4.5vw,4.3rem) 0 }
-.article-heading { max-width:760px; margin:0 auto }
+.blog-article { padding:clamp(2rem,4.5vw,4.3rem) 0; max-width:990px }
+.article-heading { max-width:760px }
+.article-heading .eyeline { font-size:.9rem }
+.article-heading .eyeline a:hover { text-decoration:underline }
+.blog-article article:not(:has(.article-toc)) .article-heading { max-width:720px; margin-inline:auto }
 .article-heading h1 { font:700 clamp(1.8rem,3.1vw,2.75rem)/1.4 var(--display); letter-spacing:-.03em; margin:1.1rem 0; overflow-wrap:anywhere }
 .article-deck { font-size:1.125rem; line-height:1.85; color:var(--muted) }
 .article-meta { margin:1.2rem 0; font-size:.875rem; color:var(--muted) }
@@ -21,7 +20,7 @@
 .article-toc { grid-column:2; grid-row:1; align-self:start; position:sticky; top:100px; padding:0 0 0 20px; border-left:1px solid var(--rule); max-height:calc(100dvh - 125px); overflow-y:auto }
 .article-toc h2 { font-size:1rem; line-height:1.5; font-weight:600 }
 .article-toc ul { padding-left:0; margin-top:1rem }
-.article-toc a[aria-current] { color:var(--accent); font-weight:700; text-decoration:underline }
+.article-toc a[aria-current] { color:var(--accent); font-weight:700; text-decoration:underline; text-underline-offset:.35em }
 .article-toc li { margin:.45rem 0; list-style:none; font-size:.9rem; color:var(--muted); overflow-wrap:anywhere }
 .article-toc li[data-level="3"],.article-toc li[data-level="4"] { padding-left:.6rem }
 .blog-prose { font-size:1.075rem; line-height:1.95; overflow-wrap:anywhere }
@@ -31,7 +30,7 @@
 .blog-prose h2 { font-size:1.65em }.blog-prose h3 { font-size:1.35em }
 .blog-prose blockquote { border-inline-start:3px solid var(--accent); padding:.4em 1.3em; color:var(--muted); background:var(--wash) }
 .blog-prose img { border-radius:8px; display:block; max-width:100%; height:auto; margin:1.4em auto }
-.blog-prose a,.article-links a,.article-neighbors a,.article-heading .eyeline a { text-decoration:underline }
+.blog-prose a,.article-links a,.article-neighbors a { text-decoration:underline }
 .blog-prose .lexical-table-container { max-width:100%; overflow-x:auto }
 .blog-prose table { border-collapse:collapse; width:100%; overflow-wrap:normal; font-size:.94rem }
 .blog-prose td,.blog-prose th { border:1px solid var(--rule); padding:.5em .7em; vertical-align:top }
@@ -68,7 +67,6 @@
   .outline-mobile ul { margin: 0 0 1rem .4rem }
 }
 
-@media (forced-colors: active) { .archive-tabs a[aria-current] { text-decoration:underline !important } }
 
 .mermaid-figure { padding:20px; border:1px solid var(--rule); border-radius:10px; background:var(--surface) }
 .mermaid-canvas { max-width:100%; overflow:auto }

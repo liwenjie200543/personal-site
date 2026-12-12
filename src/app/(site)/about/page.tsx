@@ -25,7 +25,7 @@ export default async function About() {
     <aside className="about-aside">
       {!!profile.directions?.length && <section><h2><SiteIcon name="layers"/>{t('技术方向')}</h2><ul>{profile.directions.map(item=><li key={item}>{t(item)}</li>)}</ul></section>}
       {!!profile.skills?.length && <section><h2><SiteIcon name="code"/>{t('技术能力')}</h2><div className="tags">{profile.skills.map(item=><span key={item}>{t(item)}</span>)}</div></section>}
-      <section><h2>{t('联系')}</h2><Contacts profile={profile}/>
+      <section><h2><SiteIcon name="mail"/>{t('联系')}</h2><Contacts profile={profile} withIcons/>
         {profile.resumeURL && <a href={profile.resumeURL}>{t('查看简历')}</a>}
         {!profile.email && !profile.githubURL && !profile.linkedinURL && !profile.resumeURL && <p>{t('暂无公开联系方式。')}</p>}
       </section>
