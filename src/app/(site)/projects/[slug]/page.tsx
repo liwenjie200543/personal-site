@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { localizeRichText } from '@/lib/localize-rich-text'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { SiteIcon } from '@/components/SiteIcon'
-import { Picture, PostEntry, projectStatusLabels } from '@/components/SiteContent'
+import { PostRow } from '@/components/blog/PostRow'
+import { Picture, projectStatusLabels } from '@/components/SiteContent'
 import { ProjectTides } from '@/components/projects/ProjectTides'
 import { getCMS } from '@/lib/public-content'
 import { imageModel, postCardModel } from '@/lib/content-adapter'
@@ -104,7 +105,7 @@ export default async function ProjectDetail({ params }: PageProps) {
       </div>
     </CaseSection>}
     {!!articles.length && <CaseSection title={t('相关文章')}>
-      {articles.map(postCardModel).map(post => <PostEntry key={post.id} post={post} />)}
+      {articles.map(postCardModel).map(post => <PostRow key={post.id} post={post} />)}
     </CaseSection>}
   </main>
 }

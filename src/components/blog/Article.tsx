@@ -10,7 +10,9 @@ import type { ArticleModel } from '../../lib/content-models'
 import { readingMinutes } from '../../lib/reading-time'
 import { Picture } from '../SiteContent'
 import { CopyButton } from '../SiteControls'
+import { SiteIcon } from '../SiteIcon'
 import { ArticleOutline, ReadingTools } from './ArticleOutline'
+import { PostPrint } from './PostPrint'
 import { ReadingScrollRegion } from './ReadingScrollRegion'
 import { ImageZoom } from './ImageZoom'
 import { MermaidDiagram } from './MermaidDiagram'
@@ -29,7 +31,7 @@ async function CodeSample({code,language}:{code:string;language:string}) {
   if (language.toLowerCase() === 'mermaid') return <MermaidDiagram source={code} en={en}/>
   const html = highlightCode(code,language)
   return <figure className="blog-code">
-    <figcaption><span>{t(language || '代码')}</span><CopyButton en={en} text={code} label={t('复制代码')}/></figcaption>
+    <figcaption><span><SiteIcon name="code"/>{t(language || '代码')}</span><CopyButton en={en} text={code} label={t('复制代码')}/></figcaption>
     <ReadingScrollRegion as="pre" label={t('代码示例')}>{html !== null
       ? <code dangerouslySetInnerHTML={{__html:html}}/>
       : <code>{code}</code>}</ReadingScrollRegion>
@@ -73,7 +75,7 @@ export async function Article({post,preview,older,newer}: Props) {
   return <main className="wrap blog-article" id="article-start" tabIndex={-1}>
     <article>
       <header className="article-heading">
-        <div className="eyeline"><Link href={href('/blog')}>{t('博客')}</Link>
+        <div className="eyeline"><Link href={href('/blog')}><SiteIcon name="arrow"/>{t('博客')}</Link>
           {typeof post.category==='object' && post.category && <Link href={href('/blog/category/'+encodeURIComponent(post.category.slug))}>{t(post.category.name)}</Link>}
           {preview && <span>{en ? 'Admin preview' : '管理员预览'} · {post.status==='draft' ? (en ? 'Draft' : '草稿') : (en ? 'Published' : '已发布')}</span>}
         </div>
@@ -81,11 +83,12 @@ export async function Article({post,preview,older,newer}: Props) {
         <p className="article-deck">{t(post.summary)}</p>
         <div className="article-meta">
           <time dateTime={date}>{formatDate(date, en)}</time>
-          <span>{en ? minutes + ' min read' : '约 ' + minutes + ' 分钟阅读'}</span>
-          {post.featured && <span>{t('精选')}</span>}
+          <span className="reading-time"><SiteIcon name="book"/>{en ? minutes + ' min read' : '约 ' + minutes + ' 分钟阅读'}</span>
+          {post.featured && <span className="article-featured"><span aria-hidden="true">✦</span>{t('精选')}</span>}
           {!preview && <CopyButton en={en} text={new URL(postURL,process.env.SITE_URL).href} label={t('复制分享链接')}/>}
         </div>
         {post.tags?.length ? <nav className="tags" aria-label={t('文章标签')}>{post.tags.map(tag=>typeof tag==='object' && <Link key={tag.id} href={href('/blog/tag/'+encodeURIComponent(tag.slug))}>#{t(tag.name)}</Link>)}</nav> : null}
+        {!cover && !preview && headings.length > 0 && <div className="article-print"><PostPrint slug={post.slug}/></div>}
       </header>
       {cover && <ImageZoom src={cover.url} alt={t(cover.alt)} en={en}><Picture className="article-cover" media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(91vw, 960px)"/></ImageZoom>}
       <div className="article-spread">
@@ -96,8 +99,8 @@ export async function Article({post,preview,older,newer}: Props) {
           {related.length > 0 && <section className="article-links"><h2>{t('相关文章')}</h2>{related.map(p=><Link href={href('/blog/'+encodeURIComponent(p.slug))} key={p.id}>{t(p.title)}</Link>)}</section>}
           {projects.length > 0 && <section className="article-links"><h2>{t('关联项目')}</h2>{projects.map(p=><Link href={href('/projects/'+encodeURIComponent(p.slug))} key={p.id}>{t(p.title)}</Link>)}</section>}
           {(older || newer) && <nav className="article-neighbors" aria-label={t('相邻文章')}>
-            {older && <Link href={href('/blog/'+encodeURIComponent(older.slug))}><small>{t('上一篇')}</small>{t(older.title)}</Link>}
-            {newer && <Link href={href('/blog/'+encodeURIComponent(newer.slug))}><small>{t('下一篇')}</small>{t(newer.title)}</Link>}
+            {older && <Link rel="prev" href={href('/blog/'+encodeURIComponent(older.slug))}><small><SiteIcon name="arrow"/>{t('上一篇')}</small>{t(older.title)}</Link>}
+            {newer && <Link rel="next" href={href('/blog/'+encodeURIComponent(newer.slug))}><small>{t('下一篇')}<SiteIcon name="arrow"/></small>{t(newer.title)}</Link>}
           </nav>}
         </div>
       </div>
