@@ -230,26 +230,9 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 .copy-dialog form { margin-top:.85rem; text-align:end }
 .copy-dismiss { padding:.4rem .9rem; border-radius:6px; color:var(--inverse); background:var(--button) }
 
-.about-page,.friends-page { max-width:960px }
+.friends-page { max-width:960px }
 .friends-page .empty { display:grid; justify-items:center; gap:22px; padding:64px 16px; background:var(--surface); border:0 }
 .friends-page .empty .pixel-icon { width:64px; height:64px }
-.about-title { display:flex; align-items:center; justify-content:space-between; gap:24px; border-bottom:1px solid var(--rule) }
-.about-title .portrait { width:100px; height:100px; border-radius:50%; object-fit:cover; outline:1px solid var(--rule); outline-offset:8px; flex:none }
-.about-spread { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr); gap:clamp(28px,5vw,64px); padding-top:40px }
-.about-story section + section,.about-aside section + section { margin-top:32px }
-.about-story h2,.about-aside h2 { font-size:1.1rem; margin-bottom:16px }
-.about-story p { white-space:pre-line; line-height:2 }
-.about-aside { padding:28px; background:var(--surface); border-radius:16px; align-self:start }
-.about-aside .tags span { background:var(--card) }
-.about-aside .contacts a,.about-aside .contact-email { display:flex; gap:7px; align-items:center; flex-wrap:wrap }
-.about-aside .contact-email a { min-width:0 }
-.about-aside .contacts a { text-decoration:none }
-.about-aside .contacts a:hover { text-decoration:underline }
-.about-aside li::marker { color:var(--pixel-mid) }
-.about-aside h2 { display:flex; align-items:center; gap:.5rem }
-.about-aside .site-icon { color:var(--accent) }
-.about-aside ul { padding-left:1.25rem; list-style:disc; color:var(--muted) }
-.about-aside .contacts { flex-direction:column; align-items:flex-start }
 .friend-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; list-style:none; margin:0; padding:0 }
 .friend-list li { background:var(--card); display:flex; align-items:flex-start; gap:20px; padding:24px; border:1px solid var(--rule); border-radius:12px }
 .friend-list h2 { font-size:1.1rem; margin-bottom:6px }
@@ -310,9 +293,6 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
  .footer-without-friends .footer-list { display:flex; flex-wrap:wrap; gap:6px 22px }
  .footer-without-friends .footer-contact .contacts { display:flex; gap:8px 18px }
  .footer h2 { margin-bottom:8px }
- .about-spread { grid-template-columns:1fr; gap:32px; padding-top:28px }
- .about-aside { padding:22px }
- .about-title .portrait { width:66px; height:66px; outline-offset:5px }
 
 }
 @media(max-width:359px) {
