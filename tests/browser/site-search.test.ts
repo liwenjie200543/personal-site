@@ -17,6 +17,7 @@ test('site search is on demand, keyboard accessible and language aware', async t
   await expect(trigger).toBeEnabled()
   const shortcut = trigger.locator('kbd')
   await expect(shortcut).toBeVisible()
+  await expect(trigger).toHaveAccessibleName(/站内搜索\s*(Ctrl|⌘) K/)
   assert.equal(await shortcut.evaluate(key => {
     const range = document.createRange()
     range.selectNodeContents(key)
