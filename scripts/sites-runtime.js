@@ -148,7 +148,7 @@
     image.addEventListener('error', failure)
     if (image.complete && !image.naturalWidth) failure()
   })
-  const outline = [...document.querySelectorAll('#article-contents a')]
+  const outline = document.querySelectorAll('#article-contents a, .reading-menu a')
   document.querySelectorAll('.blog-code pre,.lexical-table-container').forEach(region => {
     const update = () => { region.tabIndex = region.scrollWidth > region.clientWidth ? 0 : -1 }
     const observer = new ResizeObserver(update)
@@ -156,17 +156,53 @@
     if (region.firstElementChild) observer.observe(region.firstElementChild)
     update()
   })
-  if (outline.length) {
+  const tools = document.querySelector('.reading-tools')
+  const prose = document.querySelector('.blog-prose')
+  if (tools && prose) {
+    const main = tools.closest('main')
+    const mast = document.querySelector('.mast')
+    const meter = tools.querySelector('[role=progressbar]')
+    const sections = [...prose.querySelectorAll('[id^="section-"]')]
+    const menu = tools.querySelector('.reading-menu')
+    const revealSection = nav => {
+      const link = nav?.querySelector('a[aria-current]')
+      if (!link || !nav.clientHeight || nav.scrollHeight <= nav.clientHeight || nav.matches(':focus-within')) return
+      if (link.offsetTop < nav.scrollTop || link.offsetTop + link.offsetHeight > nav.scrollTop + nav.clientHeight) {
+        nav.scrollTop = link.offsetTop - nav.clientHeight / 3
+      }
+    }
+    menu?.addEventListener('toggle', () => revealSection(menu))
+    menu?.addEventListener('click', event => { if (event.target.closest('a')) menu.hidePopover() })
+    let current
     let frame = 0
     const update = () => {
       frame = 0
-      const active = outline.filter(link => (document.getElementById(decodeURIComponent(link.hash.slice(1)))?.getBoundingClientRect().top ?? Infinity) <= 140).at(-1) || outline[0]
+      const offset = mast?.getBoundingClientRect().height ?? 0
+      const box = prose.getBoundingClientRect()
+      const remaining = box.bottom - innerHeight
+      const distance = Math.min(box.height, scrollY + remaining)
+      const percent = remaining <= 0.5 ? 100 : Math.max(0, Math.floor(100 * (1 - remaining / Math.max(1, distance))))
+      const active = sections.findLast(section => section.getBoundingClientRect().top <= offset + 56) ?? sections[0]
+      main.style.setProperty('--reading-offset', offset + 'px')
+      tools.toggleAttribute('data-reading', scrollY > 100 && box.bottom > offset)
+      if (meter.ariaValueNow !== String(percent)) {
+        meter.ariaValueNow = String(percent)
+        meter.textContent = percent + '%'
+        tools.style.setProperty('--read', percent + '%')
+      }
+      if (current === active?.id) return
+      current = active?.id
       outline.forEach(link => {
-        if (link.hash === active.hash) link.setAttribute('aria-current', 'location')
+        if (link.hash === '#' + current) link.setAttribute('aria-current', 'location')
         else link.removeAttribute('aria-current')
       })
+      revealSection(main.querySelector('#article-contents'))
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    const observer = new ResizeObserver(schedule)
+    observer.observe(main)
+    observer.observe(prose)
+    if (mast) observer.observe(mast)
     update(); addEventListener('scroll', schedule, { passive: true }); addEventListener('resize', schedule)
   }
 })()
