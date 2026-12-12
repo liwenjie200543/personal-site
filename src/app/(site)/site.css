@@ -95,76 +95,14 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 .primary:hover { color:var(--inverse); background:color-mix(in srgb,var(--button) 85%,var(--ink)) }
 .secondary:hover { border-color:var(--accent) }
 
-/* Projects */
-.project-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px }
-.project-entry {
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  border:1px solid var(--rule);
-  border-radius:18px;
-  overflow:hidden;
-  background:var(--card);
-  box-shadow:0 4px 12px #263e7710;
-}
-.project-entry:hover,.project-entry:focus-within { border-color:var(--pixel-mid); box-shadow:0 10px 30px #263e771a }
-.project-visual {
-  --backdrop:light-dark(#dbe6ff, #243561);
-  --highlight:light-dark(#eff5ff, #192642);
-  display:grid;
-  place-items:center;
-  position:relative;
-  width:100%;
-  aspect-ratio:1.9;
-  padding:0 9%;
-  overflow:hidden;
-  background:linear-gradient(125deg,var(--highlight),var(--backdrop) 85%);
-  border-bottom:1px solid var(--rule);
-}
-.project-entry:nth-child(even) .project-visual {
-  --backdrop:light-dark(#ceeef5, #173d51);
-  --highlight:light-dark(#eafafe, #192e45);
-}
-.project-visual::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  background-image:linear-gradient(#6982d11a 1px,transparent 1px),linear-gradient(90deg,#6982d11a 1px,transparent 1px);
-  background-size:24px 24px;
-  mask-image:linear-gradient(125deg,#000,transparent 75%);
-}
-.project-visual:focus-visible { outline-offset:-4px }
-.project-window {
-  position:relative;
-  width:100%;
-  min-width:0;
-  border-radius:9px;
-  overflow:hidden;
-  background:#fff;
-  box-shadow:0 12px 22px -6px #21346938,0 2px 6px #1b2e5c15;
-}
-.project-window img { display:block; width:100%; height:auto; max-height:clamp(134px,18.5vw,218px); object-fit:contain }
-.window-bar { display:flex; align-items:center; padding-left:3%; height:clamp(18px,1.85vw,24px); background:#f7f9fd; border-bottom:1px solid #e9edf7 }
-.window-bar span { font-size:clamp(6px,.65vw,8px); width:1em; height:1em; background:#ff776d; border-radius:50%; box-shadow:1.6em 0 #ffbd4e,3.2em 0 #3dcb80 }
-.project-entry:nth-child(odd) .window-bar { background:#263340; border-color:#ffffff0a }
-.type-cover { position:relative; min-width:0; max-width:100%; font:750 clamp(1.25rem,3vw,2rem)/1.3 var(--display); color:var(--accent); text-align:center }
-.project-copy { display:flex; flex:1; flex-direction:column; padding:24px 26px 20px }
-.project-heading { display:flex; gap:16px; align-items:baseline; justify-content:space-between; margin-bottom:10px }
-.project-status { display:inline-flex; align-items:center; flex:none; gap:7px; font-size:.78rem; color:var(--muted) }
-.project-status::before { content:""; width:7px; height:7px; background:currentColor; border-radius:50% }
-.project-status[data-status=active]::before { background:#21b781; box-shadow:0 0 0 3px #21b7811a }
-.project-status[data-status=completed]::before { background:var(--accent) }
+/* Shared headings, tags and links */
 .entry-heading { min-width:0; font:780 clamp(1.3rem,2vw,1.55rem)/1.4 var(--display); letter-spacing:-.025em }
-.project-copy > p,.post-entry p,.empty,.friend-list p,.note-row p { color:var(--muted) }
-.project-copy > p { flex:1; font-size:.94rem; line-height:1.85 }
-.tags,.contacts,.card-links { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem .85rem }
+.post-entry p,.empty,.friend-list p,.note-row p { color:var(--muted) }
+.tags,.contacts { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem .85rem }
 .tags { margin:16px 0 0; gap:.5rem }
 .tags span,.tags a { padding:.15rem .55rem; background:var(--surface); border-radius:5px; color:var(--muted); font:.78rem/1.7 var(--mono),var(--sans) }
-.tags .project-category,.tags a:hover { background:var(--wash); color:var(--accent) }
-.card-links { margin-top:20px; padding-top:16px; border-top:1px solid var(--rule); font-size:.86rem; font-weight:600 }
-.card-links a,.section-heading > a { display:inline-flex; align-items:center; gap:.46rem }
-.card-links a:first-child { margin-right:auto; color:var(--accent) }
-.card-links a:hover { text-decoration:underline }
+.tags a:hover { background:var(--wash); color:var(--accent) }
+.section-heading > a { display:inline-flex; align-items:center; gap:.46rem }
 
 /* Article previews */
 .eyeline { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; color:var(--muted); font-size:.83rem }
@@ -330,7 +268,7 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
   .mast-inner,.mast nav { gap:20px }
   .mast-tools { gap:.45rem }
   .case-intro .hero-actions { gap:8px }
-  .project-copy { padding:20px }
+
   .footer-grid { gap:20px }
 }
 @media(max-width:740px) {
@@ -346,13 +284,10 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
   .navigation-shell[data-open=false] nav { display:none }
   .mast nav a { flex:1 0 auto; text-align:center; min-width:44px; min-height:44px; padding-inline:2px; border-radius:8px }
   .mast nav a[aria-current] { background:var(--wash) }
-  .project-grid,.friend-list { grid-template-columns:1fr; gap:24px }
-  .project-window img { max-height:39vw }
-  .window-bar { height:4.8vw }
-  .project-copy { padding:18px }
-  .project-heading { gap:10px }
+  .friend-list { grid-template-columns:1fr; gap:24px }
+
   .tags { gap:.4rem }
-  .card-links { margin-top:16px; padding-top:14px }
+
  .contributions { --node:28px }
  .contributions li { gap:6px 10px }
  .contributions li:not(:last-child) { padding-bottom:22px }
@@ -397,9 +332,8 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
   .primary,.secondary { padding:.55rem .9rem }
 }
 @media(prefers-reduced-motion:no-preference) {
-  a,button,.project-entry { transition:color .18s,background-color .18s,border-color .18s,box-shadow .18s }
-  .project-window,.card-links .site-icon,.section-heading .site-icon,.primary .site-icon { transition:transform .22s ease }
-  .project-entry:hover .project-window { transform:translateY(-3px) }
-  .card-links a:first-child:hover .site-icon,.section-heading a:hover .site-icon,.primary:hover .site-icon { transform:translateX(3px) }
+  a,button { transition:color .18s,background-color .18s,border-color .18s,box-shadow .18s }
+  .section-heading .site-icon,.primary .site-icon { transition:transform .22s ease }
+  .section-heading a:hover .site-icon,.primary:hover .site-icon { transform:translateX(3px) }
 }
 @media(forced-colors:active) { .mast nav a[aria-current] { text-decoration:underline } }
