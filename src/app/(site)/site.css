@@ -64,9 +64,8 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 .wordmark .pixel-icon { width:35px; height:35px }
 .navigation-shell { margin-left:auto }
 .mast nav { display:flex; flex-wrap:wrap; align-items:center; gap:0 clamp(20px,3vw,40px) }
-.mast nav a { display:block; position:relative; padding:9px 0; font-size:.95rem; font-weight:600 }
+.mast nav a { display:block; position:relative; padding:9px 0; font-size:.95rem; font-weight:650 }
 .mast nav a[aria-current] { color:var(--accent) }
-.mast nav a[aria-current]::after { content:""; position:absolute; inset:auto 22% 0; height:3px; background:currentColor }
 .mast-tools { display:flex; align-items:center; gap:.75rem }
 .mast-tools::before { content:""; width:1px; height:20px; background:var(--rule); margin-right:.65rem }
 .language-switch { display:flex; align-items:center; gap:.48rem; min-height:40px; font-size:.875rem; font-weight:650 }
@@ -347,7 +346,6 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
   .navigation-shell[data-open=false] nav { display:none }
   .mast nav a { flex:1 0 auto; text-align:center; min-width:44px; min-height:44px; padding-inline:2px; border-radius:8px }
   .mast nav a[aria-current] { background:var(--wash) }
-  .mast nav a[aria-current]::after { display:none }
   .project-grid,.friend-list { grid-template-columns:1fr; gap:24px }
   .project-window img { max-height:39vw }
   .window-bar { height:4.8vw }

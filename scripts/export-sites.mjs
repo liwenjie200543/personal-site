@@ -52,11 +52,8 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
  const sitemap=(await read('/sitemap.xml')).toString();
  for(const [,loc] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)){const url=new URL(loc.replaceAll('&amp;','&'));if(publicPath(url.pathname))pages.add(url.pathname+url.search);}
  await cp(join(repoRoot,'public/fonts'),join(root,'fonts'),{recursive:true});
- // The theme selects one of these CSS backgrounds before hydration.
- for(const time of ['day','night']){
-  const path='images/coast-'+time+'.webp';
-  await save(path,await readFile(join(repoRoot,'public',path)));
- }
+ // Preserve public paths used by CSS backgrounds on all exported routes.
+ await cp(join(repoRoot,'public/images'),join(root,'images'),{recursive:true});
  for(const route of pages){
   if(done.has(route))continue;if(done.size>2000)throw Error('Unbounded route crawl');done.add(route);
   await page.goto(origin+route,{timeout:60000});await page.waitForSelector('main h1');
@@ -110,6 +107,10 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
    }
    for(const anchor of doc.querySelectorAll('a[href]'))anchor.setAttribute('href',mapURL(anchor.getAttribute('href')));
    for(const button of doc.querySelectorAll('[data-copy-text]')){const text=button.dataset.copyText;if(text.startsWith(location.origin)||text.startsWith('http://localhost:3000'))button.dataset.copyText=new URL(mapURL(text),hosted).href;}
+   // Tooltip portals are not part of the static snapshot. site.js restores native hints.
+   const themeToggle=doc.querySelector('.theme-button');
+   themeToggle?.removeAttribute('aria-describedby');
+   themeToggle?.removeAttribute('data-state');
    for(const button of doc.querySelectorAll('.theme-button,.copy-control button,.menu-toggle,.search-trigger'))button.disabled=true;
    const navigation=doc.querySelector('.navigation-shell');if(navigation){navigation.dataset.ready='false';navigation.dataset.open='false';navigation.querySelector('button')?.setAttribute('aria-expanded','false');}
    doc.querySelectorAll('.image-dialog').forEach(dialog=>dialog.remove());
