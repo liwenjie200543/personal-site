@@ -9,7 +9,8 @@ export function currentNavigationIndex(links: NavigationLink[], pathname: string
     try { destination = new URL(link.url,origin) } catch { continue }
     if (destination.origin !== origin || destination.hash || destination.search) continue
     const target = destination.pathname.replace(/\/$/, '') || '/'
-    const matches = currentPath === target || (target !== '/' && currentPath.startsWith(target+'/'))
+    const isHome = target === '/' || target === '/en'
+    const matches = currentPath === target || (!isHome && currentPath.startsWith(target + '/'))
     if (matches && target.length > bestLength) {
       selected = index
       bestLength = target.length
