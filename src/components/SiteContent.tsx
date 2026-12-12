@@ -26,48 +26,6 @@ export const projectStatusLabels: Record<ProjectCardModel['status'], string> = {
   active: '进行中', completed: '已完成', archived: '已归档',
 }
 
-export async function ProjectEntry({project, heading: Heading = 'h3', eager = false}: {
-  project: ProjectCardModel
-  heading?: 'h2' | 'h3'
-  eager?: boolean
-}) {
-  const { t, href, en } = await getSiteLanguage()
-  const { cover, status, category } = project
-  const title = t(project.title)
-  const url = href('/projects/' + encodeURIComponent(project.slug))
-  return <article className="project-entry">
-    <Link className="project-visual" href={url} aria-label={title}>
-      {cover ? (
-        <div className="project-window">
-          <div className="window-bar" aria-hidden="true"><span/></div>
-          <Picture media={cover} sizes="(max-width: 740px) 76vw, min(40vw, 450px)" eager={eager}/>
-        </div>
-      ) : <div className="type-cover" aria-hidden="true"><span>{title}</span></div>}
-    </Link>
-    <div className="project-copy">
-      <div className="project-heading">
-        <Heading className="entry-heading"><Link href={url}>{title}</Link></Heading>
-        <span className="project-status" data-status={status}>{t(projectStatusLabels[status])}</span>
-      </div>
-      <p>{t(project.summary)}</p>
-      <div className="tags">
-        {category && <span className="project-category">{t(category.name)}</span>}
-        {project.stack.map(tech => <span key={tech}>{t(tech)}</span>)}
-      </div>
-      <div className="card-links">
-        <Link aria-label={en ? title + ' project details' : '查看 ' + title + ' 的作品详情'} href={url}>
-          {t('作品详情')}<SiteIcon name="arrow"/>
-        </Link>
-        {project.demoURL && <a href={project.demoURL}>{t('在线体验')}<SiteIcon name="external"/></a>}
-        {project.githubURL && (
-          <a aria-label={en ? title + ' on GitHub' : title + ' 的 GitHub 源码'} href={project.githubURL}>
-            <SiteIcon name="github"/>{t('GitHub 源码')}
-          </a>
-        )}
-      </div>
-    </div>
-  </article>
-}
 export async function PostEntry({post, heading: Heading = 'h3'}: {post:PostCardModel; heading?:'h2'|'h3'}) {
   const { t, href, en } = await getSiteLanguage()
   const cover = post.cover
