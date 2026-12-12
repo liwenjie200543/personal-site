@@ -3,6 +3,7 @@ import { profileModel, settingsModel } from '@/lib/content-adapter'
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { currentNavigationIndex } from '../../lib/navigation'
 import { siteOrigin } from '../../lib/discovery'
 import { getFooterFriends, getProfile, getSettings, mediaFile } from '../../lib/public-content'
 import { Picture } from '../../components/SiteContent'
@@ -41,15 +42,20 @@ async function SiteChrome({children}: {children:ReactNode}) {
   const { t, href, language, en } = await getSiteLanguage()
   const [settings, profile, friends] = await Promise.all([getSettings(), getProfile(), getFooterFriends()])
   const logo = settingsModel(settings).logo
+  const origin = new URL(process.env.SITE_URL!).origin
+  const home = href('/')
   const nav = (settings.navigation ?? []).map(item => ({ ...item, url: href(item.url), label: t(item.label) }))
+  if (currentNavigationIndex(nav, home, origin) === -1) {
+    nav.unshift({ label: t('首页'), url: home })
+  }
   return <>
     <a href="#main-content" className="skip">{t('跳到正文')}</a>
     <header className="mast"><div className="wrap mast-inner">
-      <Link href={href('/')} className="wordmark">
+      <Link href={home} className="wordmark">
         {logo ? <Picture media={logo} sizes="36px"/> : <PixelIcon name="sail"/>}
         {t(settings.title)}
       </Link>
-      <SiteNavigation en={en} links={nav} origin={new URL(process.env.SITE_URL!).origin}/>
+      <SiteNavigation en={en} links={nav} origin={origin}/>
       <div className="mast-tools">
         <SiteSearch en={en}/>
         <LanguageSwitch language={language}/>

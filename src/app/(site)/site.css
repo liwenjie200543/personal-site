@@ -345,7 +345,7 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
   .menu-toggle { position:absolute; right:0; top:12px; display:grid }
   .mast nav { display:flex; flex-wrap:wrap; gap:6px; padding-bottom:12px }
   .navigation-shell[data-open=false] nav { display:none }
-  .mast nav a { flex:1 0 auto; text-align:center; min-height:44px; padding-inline:10px; border-radius:8px }
+  .mast nav a { flex:1 0 auto; text-align:center; min-width:44px; min-height:44px; padding-inline:2px; border-radius:8px }
   .mast nav a[aria-current] { background:var(--wash) }
   .mast nav a[aria-current]::after { display:none }
   .project-grid,.friend-list { grid-template-columns:1fr; gap:24px }
@@ -392,6 +392,7 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 @media(max-width:359px) {
   .wrap { width:calc(100% - 32px) }
   .wordmark { font-size:1rem; gap:7px; max-width:calc(100% - 144px) }
+  .mast nav a:lang(en) { font-size:.875rem }
   .language-switch { font-size:.83rem }
   .language-switch .site-icon { display:none }
   .mast-tools { gap:0; margin-right:40px }
