@@ -3,16 +3,18 @@ import { profileModel, settingsModel } from '@/lib/content-adapter'
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { currentNavigationIndex } from '../../lib/navigation'
 import { siteOrigin } from '../../lib/discovery'
 import { getFooterFriends, getProfile, getSettings, mediaFile } from '../../lib/public-content'
 import { Picture } from '../../components/SiteContent'
 import { SiteFooter } from '../../components/SiteFooter'
-import { SiteIcon } from '../../components/SiteIcon'
+import { PixelIcon } from '../../components/PixelIcon'
 import { SiteNavigation } from '../../components/SiteNavigation'
 import { initialThemeScript } from '../../lib/theme'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { ThemeSwitch } from '../../components/SiteControls'
 import { NoScriptRecovery } from '../../components/NoScriptRecovery'
+import { SiteSearch } from '../../components/search/SiteSearch'
 import './site.css'
 
 export const dynamic = 'force-dynamic'
@@ -30,7 +32,7 @@ export default async function SiteLayout({children}: {children:ReactNode}) {
   return <html lang={language} suppressHydrationWarning>
     <head>
       <script dangerouslySetInnerHTML={{__html:initialThemeScript}}/>
-      <noscript><style>{'.theme-button,.copy-control,.menu-toggle{display:none!important}@media(max-width:740px){.navigation-shell[data-open=false] nav{display:flex}.navigation-shell[data-open=false]{height:auto}}'}</style></noscript>
+      <noscript><style>{'.theme-button,.copy-control,.menu-toggle,.site-search{display:none!important}@media(max-width:740px){.navigation-shell[data-open=false] nav{display:flex}.navigation-shell[data-open=false]{height:auto}}'}</style></noscript>
     </head>
     <body><NoScriptRecovery en={language === 'en'}/><SiteChrome>{children}</SiteChrome></body>
   </html>
@@ -40,12 +42,25 @@ async function SiteChrome({children}: {children:ReactNode}) {
   const { t, href, language, en } = await getSiteLanguage()
   const [settings, profile, friends] = await Promise.all([getSettings(), getProfile(), getFooterFriends()])
   const logo = settingsModel(settings).logo
+  const origin = new URL(process.env.SITE_URL!).origin
+  const home = href('/')
   const nav = (settings.navigation ?? []).map(item => ({ ...item, url: href(item.url), label: t(item.label) }))
+  if (currentNavigationIndex(nav, home, origin) === -1) {
+    nav.unshift({ label: t('首页'), url: home })
+  }
   return <>
     <a href="#main-content" className="skip">{t('跳到正文')}</a>
     <header className="mast"><div className="wrap mast-inner">
-      <Link href={href('/')} className="wordmark">{logo ? <Picture media={logo} sizes="31px"/> : <span className="monogram" aria-hidden="true"><SiteIcon name="mark"/></span>}{t(settings.title)}</Link>
-      <SiteNavigation en={en} links={nav} origin={new URL(process.env.SITE_URL!).origin}/><div className="mast-tools"><LanguageSwitch language={language}/><ThemeSwitch en={en}/></div>
+      <Link href={home} className="wordmark">
+        {logo ? <Picture media={logo} sizes="36px"/> : <PixelIcon name="sail"/>}
+        {t(settings.title)}
+      </Link>
+      <SiteNavigation en={en} links={nav} origin={origin}/>
+      <div className="mast-tools">
+        <SiteSearch en={en}/>
+        <LanguageSwitch language={language}/>
+        <ThemeSwitch en={en}/>
+      </div>
     </div></header>
     <div id="main-content" tabIndex={-1}>{children}</div>
     <SiteFooter settings={settingsModel(settings)} profile={profileModel(profile)} friends={friends.docs} hasMoreFriends={friends.hasNextPage}/>

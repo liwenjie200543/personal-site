@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { localizeRichText } from '@/lib/localize-rich-text'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { SiteIcon } from '@/components/SiteIcon'
 import { Picture, PostEntry, projectStatusLabels } from '@/components/SiteContent'
 import { getCMS } from '@/lib/public-content'
 import { imageModel, postCardModel } from '@/lib/content-adapter'
@@ -59,11 +60,11 @@ export default async function ProjectDetail({ params }: PageProps) {
         {project.stack?.map(tech => <span key={tech}>{t(tech)}</span>)}
       </div>
       {(project.demoURL || project.githubURL) && <div className="hero-actions">
-        {project.githubURL && <a href={project.githubURL} className="primary">{t('GitHub 源码')}</a>}
-        {project.demoURL && <a href={project.demoURL} className="secondary">{t('在线体验')}</a>}
+        {project.githubURL && <a href={project.githubURL} className="primary"><SiteIcon name="github"/>{t('GitHub 源码')}</a>}
+        {project.demoURL && <a href={project.demoURL} className="secondary">{t('在线体验')}<SiteIcon name="external"/></a>}
       </div>}
     </header>
-    {cover && <div className="case-cover"><ImageZoom src={cover.url} alt={t(cover.alt)} en={en}><Picture media={cover} sizes="(max-width: 740px) calc(100vw - 36px), min(80vw, 900px)" eager/></ImageZoom></div>}</div>
+    {cover && <div className="case-cover"><ImageZoom src={cover.url} alt={t(cover.alt)} en={en}><Picture media={cover} sizes="(max-width: 880px) 82vw, min(44vw, 530px)" eager/></ImageZoom></div>}</div>
     {project.background && <CaseSection title={t('项目背景')}><p>{t(project.background)}</p></CaseSection>}
     {project.overview && <CaseSection title={t('项目介绍')}><RichText data={localizeRichText(project.overview, t, href)} /></CaseSection>}
     {sections.map(([title, text]) => text && <CaseSection key={title} title={t(title)}><p>{t(text)}</p></CaseSection>)}

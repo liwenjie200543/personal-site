@@ -1,8 +1,9 @@
 import { getSiteLanguage } from '../lib/site-language'
 import Link from 'next/link'
 import type { ProfileModel, SettingsModel } from '../lib/content-models'
-import { Contacts } from './SiteContent'
+import { Contacts, Picture } from './SiteContent'
 import { SiteIcon } from './SiteIcon'
+import { PixelIcon } from './PixelIcon'
 
 type FooterProps = {
   settings: SettingsModel
@@ -19,7 +20,10 @@ export async function SiteFooter({ settings, profile, friends, hasMoreFriends }:
       <div className="wrap">
         <div className={'footer-grid' + (friends.length ? '' : ' footer-without-friends')}>
           <div className="footer-intro">
-            <Link className="footer-brand" href={href('/')}>{t(settings.title)}</Link>
+            <Link className="footer-brand" href={href('/')}>
+              {settings.logo ? <Picture media={settings.logo} sizes="32px"/> : <PixelIcon name="sail"/>}
+              {t(settings.title)}
+            </Link>
             <p>{t(settings.footer || profile.tagline || '作品、手记与开源记录')}</p>
           </div>
           <nav aria-label={t('页脚导航')}>
