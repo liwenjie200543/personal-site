@@ -1,34 +1,69 @@
+import { BookOpen, Code, Compass, FileText, GraduationCap, Heart, Telescope } from 'lucide-react'
+import { Contacts, Picture } from '@/components/SiteContent'
+import { profileModel } from '@/lib/content-adapter'
+import { pageMetadata } from '@/lib/page-metadata'
+import { getProfile } from '@/lib/public-content'
 import { getSiteLanguage } from '@/lib/site-language'
-import { pageMetadata } from '../../../lib/page-metadata'
-import { getProfile } from '../../../lib/public-content'
-import { profileModel } from '../../../lib/content-adapter'
-import { Contacts, Picture } from '../../../components/SiteContent'
-import { SiteIcon } from '../../../components/SiteIcon'
+import './about.css'
 
-export const generateMetadata = () => pageMetadata({path:'/about',title:'关于'})
+export const generateMetadata = () => pageMetadata({ path: '/about', title: '关于' })
 
 export default async function About() {
   const { t } = await getSiteLanguage()
   const profile = profileModel(await getProfile())
-  const avatar = profile.avatar
-  return <main className="wrap interior about-page">
-    <header className="page-title about-title">
-      <div><p className="eyeline">{t('关于')}</p><h1>{t(profile.name)}</h1>{profile.role && <p>{t(profile.role)}</p>}</div>
-      {avatar && <Picture className="portrait" media={avatar} sizes="100px"/>}
-    </header>
-    <div className="about-spread"><div className="about-story">
-      <section><h2>{t('个人简介')}</h2><p>{t(profile.bio || '个人简介待补充。')}</p></section>
-      {profile.education && <section><h2>{t('教育背景')}</h2><p>{t(profile.education)}</p></section>}
-      {profile.focus && <section><h2>{t('关注领域')}</h2><p>{t(profile.focus)}</p></section>}
-      {profile.interests && <section><h2>{t('个人兴趣')}</h2><p>{t(profile.interests)}</p></section>}
-    </div>
-    <aside className="about-aside">
-      {!!profile.directions?.length && <section><h2><SiteIcon name="layers"/>{t('技术方向')}</h2><ul>{profile.directions.map(item=><li key={item}>{t(item)}</li>)}</ul></section>}
-      {!!profile.skills?.length && <section><h2><SiteIcon name="code"/>{t('技术能力')}</h2><div className="tags">{profile.skills.map(item=><span key={item}>{t(item)}</span>)}</div></section>}
-      <section><h2><SiteIcon name="mail"/>{t('联系')}</h2><Contacts profile={profile} withIcons/>
-        {profile.resumeURL && <a href={profile.resumeURL}>{t('查看简历')}</a>}
-        {!profile.email && !profile.githubURL && !profile.linkedinURL && !profile.resumeURL && <p>{t('暂无公开联系方式。')}</p>}
-      </section>
-    </aside></div>
-  </main>
+  const { avatar, role, resumeURL, githubURL, email, linkedinURL } = profile
+  const story = [
+    { title: '个人简介', text: profile.bio || profile.tagline, icon: BookOpen },
+    { title: '教育背景', text: profile.education, icon: GraduationCap },
+    { title: '关注领域', text: profile.focus, icon: Telescope },
+    { title: '个人兴趣', text: profile.interests, icon: Heart },
+  ].filter(section => section.text.trim())
+  const technical = [
+    { title: '技术方向', items: profile.directions, icon: Compass, style: 'profile-directions' },
+    { title: '技术能力', items: profile.skills, icon: Code, style: 'profile-skills' },
+  ].filter(section => section.items.length)
+
+  return (
+    <main className="wrap interior profile-page">
+      <header className="profile-cover" aria-label={t('关于')}>
+        <div className="profile-identity">
+          {avatar && <Picture className="profile-avatar" media={avatar} sizes="(max-width: 740px) 76px, 88px" eager/>}
+          <h1>{t(profile.name)}</h1>
+          {role && <p>{t(role)}</p>}
+          {(githubURL || linkedinURL || email || resumeURL) && (
+            <div className="profile-contact" role="group" aria-label={t('联系')}>
+              {(githubURL || linkedinURL || email) && <Contacts profile={profile} withIcons/>}
+              {resumeURL && <a href={resumeURL}><FileText size={17} aria-hidden="true"/>{t('查看简历')}</a>}
+            </div>
+          )}
+        </div>
+      </header>
+      {(story.length > 0 || technical.length > 0) && (
+        <div className="profile-details">
+          {story.length > 0 && (
+            <div className="profile-story">
+              {story.map(({ title, text, icon: Icon }) => (
+                <section key={title}>
+                  <h2><Icon aria-hidden="true"/>{t(title)}</h2>
+                  <p>{t(text)}</p>
+                </section>
+              ))}
+            </div>
+          )}
+          {technical.length > 0 && (
+            <aside className="profile-technical">
+              {technical.map(({ title, items, icon: Icon, style }) => (
+                <section key={title}>
+                  <h2><Icon aria-hidden="true"/>{t(title)}</h2>
+                  <ul className={style}>
+                    {items.map((item, index) => <li key={index}>{t(item)}</li>)}
+                  </ul>
+                </section>
+              ))}
+            </aside>
+          )}
+        </div>
+      )}
+    </main>
+  )
 }
