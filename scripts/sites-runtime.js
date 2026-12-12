@@ -26,7 +26,14 @@
   const themeButton = document.querySelector('.theme-button')
   const system = matchMedia('(prefers-color-scheme: dark)')
   const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : system.matches
-  const syncTheme = () => themeButton?.setAttribute('aria-pressed', String(isDark()))
+  const searchButton = document.querySelector('.search-trigger')
+  if (searchButton) searchButton.title = text('站内搜索', 'Search this site')
+  const syncTheme = () => {
+    if (!themeButton) return
+    const dark = isDark()
+    themeButton.setAttribute('aria-pressed', String(dark))
+    themeButton.title = dark ? text('切换到浅色模式', 'Switch to light mode') : text('切换到深色模式', 'Switch to dark mode')
+  }
   if (themeButton) {
     themeButton.disabled = false
     syncTheme()
