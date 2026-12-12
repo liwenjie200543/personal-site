@@ -1,12 +1,11 @@
 const symbols = {
-  terminal: (
-    <>
-      <path d="M2 1h12v1h1v11h-1v1h-3v1H5v-1H2v-1H1V2h1z" />
-      <path fill="var(--pixel-light)" d="M2 2h12v10H2z" />
-      <path d="M3 3h10v7H3z" />
-      <path fill="white" d="M5 4h1v1H5zm1 1h1v1H6zm1 1h1v1H7zM6 7h1v1H6zM5 8h1v1H5zm4 0h3v1H9z" />
-      <path d="M10 11h3v1h-3z" />
-    </>
+  sail: (
+    <g shapeRendering="geometricPrecision">
+      <path d="M8.2.6 1.4 11l6.8-.9z" />
+      <path fill="var(--pixel-mid)" d="m9.15 2 5.2 8.7-5.2-.6z"/>
+      <path d="M.6 12.1q6.1-.4 14.8-.95l-2.6 2.75q-4.5 1.65-10.25.1z"/>
+      <circle cx="12.9" cy="3.2" r="1.45" fill="#ed8948"/>
+    </g>
   ),
   folder: (
     <>

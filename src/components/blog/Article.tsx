@@ -10,7 +10,7 @@ import type { ArticleModel } from '../../lib/content-models'
 import { readingMinutes } from '../../lib/reading-time'
 import { Picture } from '../SiteContent'
 import { CopyButton } from '../SiteControls'
-import { ArticleOutline } from './ArticleOutline'
+import { ArticleOutline, ReadingTools } from './ArticleOutline'
 import { ReadingScrollRegion } from './ReadingScrollRegion'
 import { ImageZoom } from './ImageZoom'
 import { MermaidDiagram } from './MermaidDiagram'
@@ -66,11 +66,11 @@ export async function Article({post,preview,older,newer}: Props) {
     },
     heading:({node,nodesToJSX})=>{
       const Tag = (['h2','h3','h4','h5','h6'] as const).find(tag=>tag===node.tag) || 'h2'
-      return <Tag id={ids.get(node)}>{nodesToJSX({nodes:node.children})}</Tag>
+      return <Tag id={ids.get(node)} tabIndex={-1}>{nodesToJSX({nodes:node.children})}</Tag>
     },
     blocks:{ Code:({node}: {node:{fields:{code?:string;language?:string}}})=><CodeSample code={String(node.fields.code ?? '')} language={String(node.fields.language ?? '')}/> },
   })
-  return <main className="wrap blog-article">
+  return <main className="wrap blog-article" id="article-start" tabIndex={-1}>
     <article>
       <header className="article-heading">
         <div className="eyeline"><Link href={href('/blog')}>{t('博客')}</Link>
@@ -92,6 +92,7 @@ export async function Article({post,preview,older,newer}: Props) {
         <ArticleOutline headings={headings} en={en}/>
         <div className="article-column">
           {body && <RichText className="blog-prose" data={body} converters={converters}/>}
+          {body && <ReadingTools headings={headings} en={en}/>}
           {related.length > 0 && <section className="article-links"><h2>{t('相关文章')}</h2>{related.map(p=><Link href={href('/blog/'+encodeURIComponent(p.slug))} key={p.id}>{t(p.title)}</Link>)}</section>}
           {projects.length > 0 && <section className="article-links"><h2>{t('关联项目')}</h2>{projects.map(p=><Link href={href('/projects/'+encodeURIComponent(p.slug))} key={p.id}>{t(p.title)}</Link>)}</section>}
           {(older || newer) && <nav className="article-neighbors" aria-label={t('相邻文章')}>

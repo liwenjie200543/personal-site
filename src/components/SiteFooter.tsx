@@ -21,7 +21,7 @@ export async function SiteFooter({ settings, profile, friends, hasMoreFriends }:
         <div className={'footer-grid' + (friends.length ? '' : ' footer-without-friends')}>
           <div className="footer-intro">
             <Link className="footer-brand" href={href('/')}>
-              {settings.logo ? <Picture media={settings.logo} sizes="32px"/> : <PixelIcon name="terminal"/>}
+              {settings.logo ? <Picture media={settings.logo} sizes="32px"/> : <PixelIcon name="sail"/>}
               {t(settings.title)}
             </Link>
             <p>{t(settings.footer || profile.tagline || '作品、手记与开源记录')}</p>

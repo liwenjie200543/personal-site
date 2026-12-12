@@ -25,7 +25,7 @@ type SectionProps = {
 
 function Section({ title, icon, href, link, children }: SectionProps) {
   return (
-    <section className="home-section">
+    <section className="wrap home-section">
       <div className="section-heading">
         <h2><PixelIcon name={icon}/>{title}</h2>
         {href && <Link href={href}>{link}<SiteIcon name="arrow"/></Link>}
@@ -75,7 +75,7 @@ export default async function Home() {
     ),
   }
   return (
-    <main className="wrap home">
+    <main className="home">
       {!introFirst && <h1 className="sr-only">{t('首页')}</h1>}
       {home.sections.map(section => modules[section.kind] && (
         <div key={section.kind}>{modules[section.kind]}</div>
