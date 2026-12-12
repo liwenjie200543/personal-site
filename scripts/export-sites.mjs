@@ -108,10 +108,9 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
    for(const anchor of doc.querySelectorAll('a[href]'))anchor.setAttribute('href',mapURL(anchor.getAttribute('href')));
    for(const button of doc.querySelectorAll('[data-copy-text]')){const text=button.dataset.copyText;if(text.startsWith(location.origin)||text.startsWith('http://localhost:3000'))button.dataset.copyText=new URL(mapURL(text),hosted).href;}
    // Tooltip portals are not part of the static snapshot. site.js restores native hints.
-   for(const trigger of doc.querySelectorAll('.theme-button,.search-trigger')){
-    trigger.removeAttribute('aria-describedby');
-    trigger.removeAttribute('data-state');
-   }
+   const themeToggle=doc.querySelector('.theme-button');
+   themeToggle?.removeAttribute('aria-describedby');
+   themeToggle?.removeAttribute('data-state');
    for(const button of doc.querySelectorAll('.theme-button,.copy-control button,.menu-toggle,.search-trigger'))button.disabled=true;
    const navigation=doc.querySelector('.navigation-shell');if(navigation){navigation.dataset.ready='false';navigation.dataset.open='false';navigation.querySelector('button')?.setAttribute('aria-expanded','false');}
    doc.querySelectorAll('.image-dialog').forEach(dialog=>dialog.remove());

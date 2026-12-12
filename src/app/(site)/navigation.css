@@ -1,4 +1,5 @@
-#main-content { scroll-margin-top:86px }
+/* Keep a first heading’s top margin inside the skip-link target. */
+#main-content { display:flow-root; scroll-margin-top:86px }
 @media (min-width:741px) {
   .mast nav a::after {
     content:"";

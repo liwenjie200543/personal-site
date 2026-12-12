@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { ControlHint } from '../ControlHint'
 import { attachSearch } from './search.js'
 import './search.css'
 
@@ -19,12 +18,10 @@ export function SiteSearch({ en }: { en: boolean }) {
   const label = en ? 'Search this site' : '站内搜索'
   return (
     <div className="site-search" ref={root}>
-      <ControlHint text={label}>
-        <button type="button" className="search-trigger" disabled
-          aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
-          <Magnifier/><span className="sr-only">{label}</span><kbd>Ctrl K</kbd>
-        </button>
-      </ControlHint>
+      <button type="button" className="search-trigger" disabled
+        aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title={label}>
+        <Magnifier/><span className="sr-only">{label}</span><kbd>Ctrl K</kbd>
+      </button>
       <dialog className="search-dialog" aria-label={label}>
         <div className="search-bar">
           <Magnifier/>

@@ -26,8 +26,6 @@
   const themeButton = document.querySelector('.theme-button')
   const system = matchMedia('(prefers-color-scheme: dark)')
   const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : system.matches
-  const searchButton = document.querySelector('.search-trigger')
-  if (searchButton) searchButton.title = text('站内搜索', 'Search this site')
   const syncTheme = () => {
     if (!themeButton) return
     const dark = isDark()
