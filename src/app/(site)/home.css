@@ -14,14 +14,49 @@
 @media(prefers-color-scheme:dark) {
   :root:not([data-theme=light]) .hero { --coast:url('/images/coast-night.webp') }
 }
-.hero::before {
-  content:"";
+.coast-view {
   position:absolute;
   z-index:-1;
   inset:0;
-  background:var(--coast) right 68% / cover no-repeat;
+  container-type:size;
+  overflow:hidden;
+  pointer-events:none;
   mask-image:linear-gradient(to right,#0003,#0006 30%,#000 56%);
 }
+.coast-picture {
+  position:absolute;
+  top:68%;
+  right:0;
+  translate:0 -68%;
+  width:max(100%,264.77cqh);
+  aspect-ratio:1210 / 457;
+  background:var(--coast) center / 100% 100% no-repeat;
+}
+.coast-scene {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  /* Let the painted haze soften the waterline behind the introduction. */
+  mask-image:linear-gradient(to right,transparent 16%,#0002 33%,#000 51%);
+}
+.coast-motion:not([hidden]) {
+  display:grid;
+  place-items:center;
+  position:absolute;
+  right:clamp(86px,10vw,184px);
+  bottom:14px;
+  width:42px;
+  height:42px;
+  padding:0;
+  border-radius:50%;
+  background:#08244291;
+  color:white;
+  border:1px solid #ffffff70;
+  backdrop-filter:blur(7px);
+}
+.coast-motion:is(:hover,:focus-visible) { background:#092843d9; outline-color:#fff }
+.coast-motion[data-playing=true] .play,.coast-motion[data-playing=false] .pause { display:none }
 .hero-copy { max-width:47% }
 .hero-greeting { display:flex; align-items:center; gap:13px; font-size:1rem; font-weight:600 }
 .hero-avatar { width:36px; height:36px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 3px #ffffffc0 }
@@ -53,17 +88,20 @@
 .home-section > .post-entry:last-child { padding-bottom:0 }
 
 @media(min-width:1900px) {
-  .hero::before { background-position:right 85%; mask-image:linear-gradient(to right,#0002 26%,#0005 44%,#000 62%) }
+  .coast-picture { top:85%; translate:0 -85% }
+  .coast-view { mask-image:linear-gradient(to right,#0002 26%,#0005 44%,#000 62%) }
 }
 @media(max-width:1199px) {
-  .hero::before { mask-image:linear-gradient(to right,#0001 16%,#0004 39%,#000 61%) }
+  .coast-view { mask-image:linear-gradient(to right,#0001 16%,#0004 39%,#000 61%) }
+  .coast-scene { mask-image:linear-gradient(to right,transparent 14%,#0002 26%,#000 41%) }
   .hero-links { gap:12px }
   .hero-socials::before { display:none }
   .hero-socials { gap:0 }
 }
 @media(max-width:940px) {
   .hero { padding:36px 0; min-height:410px }
-  .hero::before { background-size:116% 100%; mask-image:linear-gradient(to right,#0001 10%,#0004 42%,#000 59%) }
+  .coast-picture { width:116%; height:100% }
+  .coast-view { mask-image:linear-gradient(to right,#0001 10%,#0004 42%,#000 59%) }
   .hero-copy { max-width:51% }
   .hero-description { font-size:.95rem }
   .hero-title { margin-bottom:14px }
@@ -76,11 +114,12 @@
     --landscape:clamp(210px,63vw,340px);
     padding:36px 0 calc(var(--landscape) - 25px);
   }
-  .hero::before {
+  .coast-picture { width:max(100%,264.77cqh); height:auto; top:auto; bottom:0; translate:none }
+  .coast-scene { mask-image:none }
+  .coast-motion:not([hidden]) { bottom:10px; right:16%; width:38px; height:38px }
+  .coast-view {
     inset:auto 0 0;
     height:var(--landscape);
-    background-position:right bottom;
-    background-size:cover;
     mask-image:linear-gradient(transparent,#000 39%);
   }
   .hero-copy { max-width:100%; text-align:center }
