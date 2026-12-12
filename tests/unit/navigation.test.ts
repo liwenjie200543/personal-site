@@ -13,6 +13,15 @@ test('only the closest matching local navigation item is marked current',()=>{
   assert.equal(currentNavigationIndex(links,'/other',origin),-1)
   assert.equal(currentNavigationIndex(links,'/',origin),0)
 })
+
+test('the English home link is current only on the homepage', () => {
+  const origin = 'https://example.test'
+  const links = [{ url: '/en' }, { url: '/en/blog' }]
+  assert.equal(currentNavigationIndex(links, '/en/', origin), 0)
+  assert.equal(currentNavigationIndex(links, '/en/blog/article', origin), 1)
+  assert.equal(currentNavigationIndex(links, '/en/about', origin), -1)
+})
+
 test('only explicit valid preferences override the system appearance',()=>{
   assert.equal(themePreference('dark'),'dark')
   assert.equal(themePreference('light'),'light')
