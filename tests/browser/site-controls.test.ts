@@ -2,6 +2,31 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { chromium, expect } from '@playwright/test'
 
+test('primary navigation returns to the current language homepage', async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  for (const en of [false, true]) {
+    const page = await browser.newPage({
+      baseURL: process.env.SITE_URL, viewport: { width: en ? 320 : 811, height: 889 },
+    })
+    const path = en ? '/en' : '/'
+    await page.goto(en ? '/en/projects' : '/projects')
+    const nav = page.getByRole('navigation', { name: en ? 'Main navigation' : '主导航' })
+    const menu = page.getByRole('button', { name: en ? 'Menu' : '菜单', exact: true })
+    if (en) await menu.click()
+    const home = nav.getByRole('link', { name: en ? 'Home' : '首页', exact: true })
+    await expect(home).toHaveAttribute('href', path)
+    await expect(nav.getByRole('link').first()).toHaveText(en ? 'Home' : '首页')
+    await expect(nav.locator('[aria-current]')).toHaveAttribute('href', en ? '/en/projects' : '/projects')
+    assert.equal(await nav.evaluate(el => new Set([...el.querySelectorAll('a')].map(a => a.offsetTop)).size), 1)
+    await home.click()
+    await expect(page).toHaveURL(new URL(path, process.env.SITE_URL).href)
+    if (en) await menu.click()
+    await expect(home).toHaveAttribute('aria-current', 'page')
+    await page.close()
+  }
+})
+
 test('the current project filter remains visible in forced colors', async (t) => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
   t.after(() => browser.close())
