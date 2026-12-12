@@ -1,0 +1,47 @@
+.on-water {
+  position:absolute;
+  left:55%;
+  bottom:12%;
+  transform:translate(-50%,26%);
+  width:clamp(136px,13vw,228px);
+  visibility:hidden;
+  user-select:none;
+}
+.sailboat {
+  width:100%;
+  height:auto;
+  aspect-ratio:180 / 204;
+  display:block;
+  cursor:grab;
+  -webkit-user-select:none;
+  touch-action:pan-y pinch-zoom;
+  border-radius:48%;
+}
+.sailboat[data-ready=true] { visibility:visible }
+.on-water span {
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translate(-50%,-105%);
+  padding:3px 11px;
+  color:#fff;
+  background:#102b46df;
+  border-radius:16px;
+  font-size:.78rem;
+  white-space:nowrap;
+  pointer-events:none;
+}
+@media (hover:hover) {
+  .sailboat:hover:not(:active) + span { visibility:visible }
+}
+.sailboat:focus-visible + span { visibility:visible }
+.sailboat:active { cursor:grabbing }
+@media (max-width:1100px) {
+  .on-water { left:56%; width:13.5vw }
+}
+@media (min-width:741px) and (max-width:940px) {
+  .on-water { left:58.5% }
+}
+@media (max-width:740px) {
+  .on-water { left:27%; bottom:calc(var(--landscape) * .125); width:clamp(94px,27vw,145px) }
+}
