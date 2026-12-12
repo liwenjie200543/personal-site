@@ -32,7 +32,14 @@
   aspect-ratio:1210 / 457;
   background:var(--coast) center / 100% 100% no-repeat;
 }
-.coast-scene { position:absolute; inset:0; width:100%; height:100% }
+.coast-scene {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  /* Let the painted haze soften the waterline behind the introduction. */
+  mask-image:linear-gradient(to right,transparent 16%,#0002 33%,#000 51%);
+}
 .coast-motion:not([hidden]) {
   display:grid;
   place-items:center;
@@ -86,6 +93,7 @@
 }
 @media(max-width:1199px) {
   .coast-view { mask-image:linear-gradient(to right,#0001 16%,#0004 39%,#000 61%) }
+  .coast-scene { mask-image:linear-gradient(to right,transparent 14%,#0002 26%,#000 41%) }
   .hero-links { gap:12px }
   .hero-socials::before { display:none }
   .hero-socials { gap:0 }
@@ -107,6 +115,7 @@
     padding:36px 0 calc(var(--landscape) - 25px);
   }
   .coast-picture { width:max(100%,264.77cqh); height:auto; top:auto; bottom:0; translate:none }
+  .coast-scene { mask-image:none }
   .coast-motion:not([hidden]) { bottom:10px; right:16%; width:38px; height:38px }
   .coast-view {
     inset:auto 0 0;
