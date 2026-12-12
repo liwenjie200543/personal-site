@@ -45,7 +45,7 @@ async function SiteChrome({children}: {children:ReactNode}) {
     <a href="#main-content" className="skip">{t('跳到正文')}</a>
     <header className="mast"><div className="wrap mast-inner">
       <Link href={href('/')} className="wordmark">
-        {logo ? <Picture media={logo} sizes="36px"/> : <PixelIcon name="terminal"/>}
+        {logo ? <Picture media={logo} sizes="36px"/> : <PixelIcon name="sail"/>}
         {t(settings.title)}
       </Link>
       <SiteNavigation en={en} links={nav} origin={new URL(process.env.SITE_URL!).origin}/><div className="mast-tools"><LanguageSwitch language={language}/><ThemeSwitch en={en}/></div>
