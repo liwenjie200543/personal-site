@@ -18,9 +18,9 @@ export function SiteSearch({ en }: { en: boolean }) {
   const label = en ? 'Search this site' : '站内搜索'
   return (
     <div className="site-search" ref={root}>
-      <button type="button" className="search-trigger" disabled aria-label={label}
+      <button type="button" className="search-trigger" disabled
         aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" title={label}>
-        <Magnifier/><kbd aria-hidden="true">Ctrl K</kbd>
+        <Magnifier/><span className="sr-only">{label}</span><kbd>Ctrl K</kbd>
       </button>
       <dialog className="search-dialog" aria-label={label}>
         <div className="search-bar">
