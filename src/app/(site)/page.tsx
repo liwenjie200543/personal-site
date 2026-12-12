@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { ContributionList } from '@/components/ContributionList'
 import { GitHubCalendar } from '@/components/GitHubCalendar'
 import { PixelIcon, type PixelIconName } from '@/components/PixelIcon'
-import { PostEntry } from '@/components/SiteContent'
+import { PostRow } from '@/components/blog/PostRow'
 import { ProjectEntry } from '@/components/projects/ProjectEntry'
 import { SiteIcon } from '@/components/SiteIcon'
 import { HeroSection } from '@/components/home/HeroSection'
@@ -55,7 +55,7 @@ export default async function Home() {
     ),
     posts: posts.length > 0 && (
       <Section title={t('最新文章')} icon="note" href={href('/blog')} link={t('文章归档')}>
-        {posts.map(post => <PostEntry key={post.id} post={post}/>)}
+        {posts.map(post => <PostRow key={post.id} post={post}/>)}
       </Section>
     ),
     contributions: (profile?.githubURL || !!home.contributions?.length) && (

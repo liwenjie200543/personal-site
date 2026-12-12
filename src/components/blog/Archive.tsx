@@ -5,8 +5,9 @@ import {notFound} from 'next/navigation'
 import { pageMetadata } from '../../lib/page-metadata'
 import { getCMS } from '../../lib/public-content'
 import { archivePage, readArchive, type ArchiveFilter } from '../../lib/blog-queries'
-import { PixelIcon } from '../PixelIcon'
-import { PostEntry } from '../SiteContent'
+import { ArrowLeft, BookOpen, Rss } from 'lucide-react'
+import { CollectionCover } from '../CollectionCover'
+import { PostRow } from './PostRow'
 import { postCardModel } from '../../lib/content-adapter'
 import './blog.css'
 
@@ -33,17 +34,18 @@ export async function Archive({term, page: value}: Props) {
   const url = term ? '/blog/'+(term.collection === 'categories' ? 'category' : 'tag')+'/'+encodeURIComponent(term.slug) : '/blog'
   const pageURL = (pageNumber: number) => pageNumber === 1 ? url : url+'?page='+pageNumber
   return <main className="wrap interior blog-archive">
-    <header className="page-title collection-title">{term && <Link className="eyeline" href={href('/blog')}>{t('博客归档')}</Link>}
-      <h1><PixelIcon name="note"/>{t(filter?.term.name || '博客')}</h1>
-      <p>{result.totalDocs} {en ? (result.totalDocs === 1 ? 'article' : 'articles') : '篇文章'}</p>
-    </header>
+    <CollectionCover image="journal" title={t(filter?.term.name || '博客')}
+      parent={term && <Link href={href('/blog')}><ArrowLeft aria-hidden="true"/>{t('博客归档')}</Link>}>
+      <span><BookOpen aria-hidden="true"/>{result.totalDocs} {en ? (result.totalDocs === 1 ? 'article' : 'articles') : '篇文章'}</span>
+      <a href="/rss.xml"><Rss aria-hidden="true"/>{t('订阅 RSS')}</a>
+    </CollectionCover>
     <nav className="archive-tabs filters" aria-label={t('按分类浏览')}>
       <Link href={href('/blog')} aria-current={!term ? 'page' : undefined}>{t('全部文章')}</Link>
       {categories.docs.map(c=><Link key={c.id} href={href('/blog/category/'+encodeURIComponent(c.slug))} aria-current={term?.collection==='categories' && c.slug===term.slug ? 'page' : undefined}>{t(c.name)}</Link>)}
     </nav>
     {tags.docs.length > 0 && <nav className="tags archive-tags" aria-label={t('按标签浏览')}>{tags.docs.map(tag=><Link key={tag.id} href={href('/blog/tag/'+encodeURIComponent(tag.slug))} aria-current={term?.collection==='tags' && tag.slug===term.slug ? 'page' : undefined}>#{t(tag.name)}</Link>)}</nav>}
     <div className="archive-results">
-      {result.docs.length ? result.docs.map(postCardModel).map(post=><PostEntry key={post.id} post={post} heading="h2"/>) : <p className="empty">{t('暂无已发布文章。')}</p>}
+      {result.docs.length ? result.docs.map(postCardModel).map(post=><PostRow key={post.id} post={post} heading="h2"/>) : <p className="empty">{t('暂无已发布文章。')}</p>}
     </div>
     {result.totalPages > 1 && <nav className="blog-pages" aria-label={t('文章分页')}>
       {result.prevPage && <Link href={href(pageURL(result.prevPage))}>{t('上一页')}</Link>}

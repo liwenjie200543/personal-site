@@ -97,7 +97,7 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 
 /* Shared headings, tags and links */
 .entry-heading { min-width:0; font:780 clamp(1.3rem,2vw,1.55rem)/1.4 var(--display); letter-spacing:-.025em }
-.post-entry p,.empty,.friend-list p,.note-row p { color:var(--muted) }
+.empty,.friend-list p,.note-row p { color:var(--muted) }
 .tags,.contacts { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem .85rem }
 .tags { margin:16px 0 0; gap:.5rem }
 .tags span,.tags a { padding:.15rem .55rem; background:var(--surface); border-radius:5px; color:var(--muted); font:.78rem/1.7 var(--mono),var(--sans) }
@@ -106,13 +106,7 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 
 /* Article previews */
 .eyeline { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; color:var(--muted); font-size:.83rem }
-.post-entry { display:flex; align-items:center; justify-content:space-between; gap:1.75rem; padding:28px 0 }
-.post-entry + .post-entry { border-top:1px solid var(--rule) }
-.post-entry > div { min-width:0 }
-.post-entry .entry-heading { font-size:clamp(1.15rem,2vw,1.4rem); margin:9px 0 }
-.post-entry p { font-size:.95rem }
-.post-entry .eyeline span { color:var(--accent) }
-.post-cover { flex:none; width:min(26%,180px); aspect-ratio:1.5; object-fit:cover; border-radius:10px }
+
 
 /* Open source and updates */
 .contributions { --node:36px; list-style:none; padding:0; margin:0 }
@@ -319,8 +313,7 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
  .about-spread { grid-template-columns:1fr; gap:32px; padding-top:28px }
  .about-aside { padding:22px }
  .about-title .portrait { width:66px; height:66px; outline-offset:5px }
- .post-entry { gap:16px; padding:24px 0 }
- .post-cover { width:26% }
+
 }
 @media(max-width:359px) {
   .wrap { width:calc(100% - 32px) }

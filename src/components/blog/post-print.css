@@ -1,0 +1,19 @@
+.post-print {
+  --sky:light-dark(#d7f0f4,#426784);
+  --mist:light-dark(#9bcbd3,#3c839c);
+  --water:light-dark(#5fb5ce,#347697);
+  --blue:light-dark(#2478a2,#235882);
+  --deep:light-dark(#173e60,#0b203b);
+  --foam:light-dark(#fff9e6,#f7ecd1);
+  --sheet:light-dark(#fffdf4,#c6dbea);
+  --line:light-dark(#84a9b8,#597e97);
+  --shade:light-dark(#29628340,#07182a58);
+  --coral:light-dark(#ff865d,#f99872);
+  display:block;
+  width:100%;
+  height:auto;
+  background-color:var(--sky);
+  background-image:radial-gradient(var(--shade) .65px,transparent .85px);
+  background-size:5px 5px;
+}
+.post-print[data-manuscript] { background-color:light-dark(#ffe9c9,#4b3941) }
