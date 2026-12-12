@@ -95,8 +95,9 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
    for(const path of styles){const link=doc.createElement('link');link.rel='stylesheet';link.href=path;doc.head.append(link);}
    const diagramStyle=doc.createElement('style');diagramStyle.textContent='.diagram-dark{display:none}html[data-theme=dark] .diagram-light{display:none}html[data-theme=dark] .diagram-dark{display:block}@media(prefers-color-scheme:dark){html:not([data-theme=light]) .diagram-light{display:none}html:not([data-theme=light]) .diagram-dark{display:block}}';doc.head.append(diagramStyle);
    const theme=doc.createElement('script');theme.textContent='try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}';doc.head.append(theme);
-   const fallback=doc.createElement('noscript');fallback.innerHTML='<style>.theme-button,.copy-control,.menu-toggle{display:none!important}@media(max-width:740px){.navigation-shell[data-open=false] nav{display:flex}.navigation-shell[data-open=false]{height:auto}}</style>';doc.head.append(fallback);
+   const fallback=doc.createElement('noscript');fallback.innerHTML='<style>.theme-button,.copy-control,.menu-toggle,.site-search{display:none!important}@media(max-width:740px){.navigation-shell[data-open=false] nav{display:flex}.navigation-shell[data-open=false]{height:auto}}</style>';doc.head.append(fallback);
    const script=doc.createElement('script');script.src='/site.js';script.defer=true;doc.head.append(script);
+   const search=doc.createElement('script');search.src='/search.js';search.type='module';doc.head.append(search);
    for(const img of doc.querySelectorAll('img')){
     const value=mapping[img.getAttribute('src')];
     if(value){img.src=value.src;img.srcset=value.srcset;img.removeAttribute('data-nimg');}
@@ -104,7 +105,7 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
    }
    for(const anchor of doc.querySelectorAll('a[href]'))anchor.setAttribute('href',mapURL(anchor.getAttribute('href')));
    for(const button of doc.querySelectorAll('[data-copy-text]')){const text=button.dataset.copyText;if(text.startsWith(location.origin)||text.startsWith('http://localhost:3000'))button.dataset.copyText=new URL(mapURL(text),hosted).href;}
-   for(const button of doc.querySelectorAll('.theme-button,.copy-control button,.menu-toggle'))button.disabled=true;
+   for(const button of doc.querySelectorAll('.theme-button,.copy-control button,.menu-toggle,.search-trigger'))button.disabled=true;
    const navigation=doc.querySelector('.navigation-shell');if(navigation){navigation.dataset.ready='false';navigation.dataset.open='false';navigation.querySelector('button')?.setAttribute('aria-expanded','false');}
    doc.querySelectorAll('.image-dialog').forEach(dialog=>dialog.remove());
    doc.querySelectorAll('.blog-code pre,.lexical-table-container').forEach(region=>region.tabIndex=0);
@@ -119,6 +120,9 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
  await save('favicon.ico',await read('/favicon.ico'));
  await save('missing-page.css',await read('/missing-page.css'));
  await save('site.js',await readFile(join(repoRoot,'scripts/sites-runtime.js')));
+ await save('search.json',await read('/search.json'));
+ const search=await readFile(join(repoRoot,'src/components/search/search.js'),'utf8');
+ await save('search.js',search+'\nattachSearch(document.querySelector(".site-search"));\n');
  await save('404.html',await captureNotFound(page,origin,allStyles));
  await save('en/404.html',await captureNotFound(page,origin,allStyles,'en'));
  const report={routes:[...done],pages:done.size,images:assets.size,exportedAt:new Date().toISOString()};await save('export-report.json',JSON.stringify(report,null,2));return report;

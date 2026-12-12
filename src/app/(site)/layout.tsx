@@ -13,6 +13,7 @@ import { initialThemeScript } from '../../lib/theme'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { ThemeSwitch } from '../../components/SiteControls'
 import { NoScriptRecovery } from '../../components/NoScriptRecovery'
+import { SiteSearch } from '../../components/search/SiteSearch'
 import './site.css'
 
 export const dynamic = 'force-dynamic'
@@ -30,7 +31,7 @@ export default async function SiteLayout({children}: {children:ReactNode}) {
   return <html lang={language} suppressHydrationWarning>
     <head>
       <script dangerouslySetInnerHTML={{__html:initialThemeScript}}/>
-      <noscript><style>{'.theme-button,.copy-control,.menu-toggle{display:none!important}@media(max-width:740px){.navigation-shell[data-open=false] nav{display:flex}.navigation-shell[data-open=false]{height:auto}}'}</style></noscript>
+      <noscript><style>{'.theme-button,.copy-control,.menu-toggle,.site-search{display:none!important}@media(max-width:740px){.navigation-shell[data-open=false] nav{display:flex}.navigation-shell[data-open=false]{height:auto}}'}</style></noscript>
     </head>
     <body><NoScriptRecovery en={language === 'en'}/><SiteChrome>{children}</SiteChrome></body>
   </html>
@@ -48,7 +49,12 @@ async function SiteChrome({children}: {children:ReactNode}) {
         {logo ? <Picture media={logo} sizes="36px"/> : <PixelIcon name="sail"/>}
         {t(settings.title)}
       </Link>
-      <SiteNavigation en={en} links={nav} origin={new URL(process.env.SITE_URL!).origin}/><div className="mast-tools"><LanguageSwitch language={language}/><ThemeSwitch en={en}/></div>
+      <SiteNavigation en={en} links={nav} origin={new URL(process.env.SITE_URL!).origin}/>
+      <div className="mast-tools">
+        <SiteSearch en={en}/>
+        <LanguageSwitch language={language}/>
+        <ThemeSwitch en={en}/>
+      </div>
     </div></header>
     <div id="main-content" tabIndex={-1}>{children}</div>
     <SiteFooter settings={settingsModel(settings)} profile={profileModel(profile)} friends={friends.docs} hasMoreFriends={friends.hasNextPage}/>
