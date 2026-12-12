@@ -15,7 +15,9 @@ import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { ThemeSwitch } from '../../components/SiteControls'
 import { NoScriptRecovery } from '../../components/NoScriptRecovery'
 import { SiteSearch } from '../../components/search/SiteSearch'
+import { HintProvider } from '@/components/ControlHint'
 import './site.css'
+import './navigation.css'
 
 export const dynamic = 'force-dynamic'
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,9 +59,11 @@ async function SiteChrome({children}: {children:ReactNode}) {
       </Link>
       <SiteNavigation en={en} links={nav} origin={origin}/>
       <div className="mast-tools">
-        <SiteSearch en={en}/>
-        <LanguageSwitch language={language}/>
-        <ThemeSwitch en={en}/>
+        <HintProvider delayDuration={450}>
+          <SiteSearch en={en}/>
+          <LanguageSwitch language={language}/>
+          <ThemeSwitch en={en}/>
+        </HintProvider>
       </div>
     </div></header>
     <div id="main-content" tabIndex={-1}>{children}</div>

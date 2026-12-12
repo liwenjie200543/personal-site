@@ -52,11 +52,8 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
  const sitemap=(await read('/sitemap.xml')).toString();
  for(const [,loc] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)){const url=new URL(loc.replaceAll('&amp;','&'));if(publicPath(url.pathname))pages.add(url.pathname+url.search);}
  await cp(join(repoRoot,'public/fonts'),join(root,'fonts'),{recursive:true});
- // The theme selects one of these CSS backgrounds before hydration.
- for(const time of ['day','night']){
-  const path='images/coast-'+time+'.webp';
-  await save(path,await readFile(join(repoRoot,'public',path)));
- }
+ // Preserve public paths used by CSS backgrounds on all exported routes.
+ await cp(join(repoRoot,'public/images'),join(root,'images'),{recursive:true});
  for(const route of pages){
   if(done.has(route))continue;if(done.size>2000)throw Error('Unbounded route crawl');done.add(route);
   await page.goto(origin+route,{timeout:60000});await page.waitForSelector('main h1');
