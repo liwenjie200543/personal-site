@@ -98,10 +98,15 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
    const fallback=doc.createElement('noscript');fallback.innerHTML='<style>.theme-button,.copy-control,.menu-toggle,.site-search{display:none!important}@media(max-width:740px){.navigation-shell[data-open=false] nav{display:flex}.navigation-shell[data-open=false]{height:auto}}</style>';doc.head.append(fallback);
    const script=doc.createElement('script');script.src='/site.js';script.defer=true;doc.head.append(script);
    const search=doc.createElement('script');search.src='/search.js';search.type='module';doc.head.append(search);
-   const boat=doc.querySelector('.sailboat');
-   if(boat){
+   const scene=doc.querySelector('.coast-scene');
+   if(scene){
+    delete scene.dataset.ready;
+    const boat=doc.querySelector('.sailboat');
     delete boat.dataset.ready;
-    const model=doc.createElement('script');model.src='/sailboat.js';model.type='module';doc.head.append(model);
+    boat.parentElement.style.removeProperty('translate');
+    boat.parentElement.style.removeProperty('scale');
+    doc.querySelector('.coast-motion').hidden=true;
+    const model=doc.createElement('script');model.src='/coast.js';model.type='module';doc.head.append(model);
    }
    for(const img of doc.querySelectorAll('img')){
     const value=mapping[img.getAttribute('src')];
@@ -125,8 +130,10 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
  await save('favicon.ico',await read('/favicon.ico'));
  await save('missing-page.css',await read('/missing-page.css'));
  await save('site.js',await readFile(join(repoRoot,'scripts/sites-runtime.js')));
- const boat=await readFile(join(repoRoot,'src/components/home/sailboat-model.js'),'utf8');
- await save('sailboat.js',boat+'\nmountSailboat(document.querySelector(".sailboat"));\n');
+ for (const name of ['coast','coast-flight','coast-water','coast-paint','sailboat-model']){
+  const source=await readFile(join(repoRoot,'src/components/home',name+'.js'),'utf8');
+  await save(name+'.js',source+(name==='coast'?'\nmountCoast(document.querySelector(".hero"));\n':''));
+ }
  await save('search.json',await read('/search.json'));
  const search=await readFile(join(repoRoot,'src/components/search/search.js'),'utf8');
  await save('search.js',search+'\nattachSearch(document.querySelector(".site-search"));\n');
