@@ -92,7 +92,7 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
    for(const path of styles){const link=doc.createElement('link');link.rel='stylesheet';link.href=path;doc.head.append(link);}
    const diagramStyle=doc.createElement('style');diagramStyle.textContent='.diagram-dark{display:none}html[data-theme=dark] .diagram-light{display:none}html[data-theme=dark] .diagram-dark{display:block}@media(prefers-color-scheme:dark){html:not([data-theme=light]) .diagram-light{display:none}html:not([data-theme=light]) .diagram-dark{display:block}}';doc.head.append(diagramStyle);
    const theme=doc.createElement('script');theme.textContent='try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}';doc.head.append(theme);
-   const fallback=doc.createElement('noscript');fallback.innerHTML='<style>.theme-button,.copy-control,.menu-toggle,.site-search{display:none!important}@media(max-width:740px){.navigation-shell[data-open=false] nav{display:flex}.navigation-shell[data-open=false]{height:auto}}</style>';doc.head.append(fallback);
+   const fallback=doc.createElement('noscript');fallback.innerHTML='<style>.theme-button,.copy-control,.menu-toggle,.site-search{display:none!important}#site-navigation{display:flex}</style>';doc.head.append(fallback);
    const script=doc.createElement('script');script.src='/site.js';script.type='module';doc.head.append(script);
    const search=doc.createElement('script');search.src='/search.js';search.type='module';doc.head.append(search);
    const scene=doc.querySelector('.coast-scene');

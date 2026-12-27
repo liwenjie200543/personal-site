@@ -1,9 +1,6 @@
-.search-trigger,.search-close { display:flex; align-items:center; justify-content:center; gap:7px; min-width:40px; height:40px; border-radius:9px }
-.search-trigger:disabled { opacity:.55; cursor:wait }
-.search-trigger:hover,.search-close:hover { background:var(--wash); color:var(--accent) }
+.search-close { display:flex; align-items:center; justify-content:center; gap:7px; min-width:40px; height:40px; border-radius:9px }
+.search-close:hover { background:var(--wash); color:var(--accent) }
 .site-search kbd { display:inline-block; padding:1px 5px; border:1px solid var(--rule); border-radius:5px; color:var(--muted); background:var(--card); font:600 .72rem/1.45 var(--mono); text-align:center; white-space:nowrap }
-.search-trigger kbd { min-width:54px }
-.search-trigger { padding-inline:8px }
 html:has(.search-dialog[open]) { overflow:hidden }
 .search-dialog {
   position:fixed;
@@ -38,22 +35,12 @@ html:has(.search-dialog[open]) { overflow:hidden }
 .search-status { padding:22px; text-align:center; color:var(--muted); font-size:.93rem }
 .search-help { padding:11px 22px; display:flex; gap:22px; border-top:1px solid var(--rule); background:var(--paper); font-size:.78rem; color:var(--muted) }
 .search-help kbd { margin-right:3px }
-@media (max-width:940px) {
-  .search-trigger kbd { display:none }
-}
 @media (max-width:740px) {
   .search-dialog { margin-top:min(5dvh,32px); max-height:88dvh; max-width:calc(100% - 20px); border-radius:14px }
   .search-bar { gap:8px; padding:8px 8px 8px 16px }
   .search-bar input { font-size:1rem }
   #search-results { padding:0 6px 6px }
   .search-help { display:none }
-}
-@media (max-width:420px) {
-  .search-trigger:focus-visible { outline-offset:-2px }
-  .mast-inner .mast-tools { gap:2px; margin-right:40px }
-  .mast-tools .language-switch .site-icon { display:none }
-  .mast-inner .wordmark { max-width:calc(100% - 188px) }
-  .mast-inner .wordmark:lang(en) { max-width:calc(100% - 166px) }
 }
 @media (forced-colors:active) {
   #search-results a[aria-selected=true] { outline:2px solid Highlight; outline-offset:-2px }

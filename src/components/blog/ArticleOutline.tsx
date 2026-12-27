@@ -60,7 +60,7 @@ export function ReadingTools({ headings, en }: { headings: OutlineHeading[]; en:
     let frame = 0
     const update = () => {
       frame = 0
-      const offset = mast?.getBoundingClientRect().height ?? 0
+      const offset = Math.max(0, mast?.getBoundingClientRect().bottom ?? 0)
       const box = prose.getBoundingClientRect()
       // Measure only the scroll needed to reveal the text. A large cover can
       // delay the start, and related links or the site footer never count.

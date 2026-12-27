@@ -49,33 +49,12 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 .skip { position:fixed; top:-6rem; left:1rem; z-index:100; padding:.6rem 1rem; background:var(--paper) }
 .skip:focus { top:1rem }
 
-/* Navigation */
-.mast {
-  position:sticky;
-  top:0;
-  z-index:30;
-  border-bottom:1px solid var(--rule);
-  background:color-mix(in srgb,var(--paper) 94%,transparent);
-  backdrop-filter:blur(14px);
-}
-.mast-inner { display:flex; align-items:center; min-height:76px; gap:32px; position:relative }
 .wordmark,.footer-brand { display:inline-flex; align-items:center; gap:.65rem; font:800 1.22rem/1.4 var(--display); color:var(--ink); letter-spacing:-.025em }
 .wordmark img,.footer-brand img { width:36px; height:36px; object-fit:contain }
-.wordmark .pixel-icon { width:35px; height:35px }
-.navigation-shell { margin-left:auto }
-.mast nav { display:flex; flex-wrap:wrap; align-items:center; gap:0 clamp(20px,3vw,40px) }
-.mast nav a { display:block; position:relative; padding:9px 0; font-size:.95rem; font-weight:650 }
-.mast nav a[aria-current] { color:var(--accent) }
-.mast-tools { display:flex; align-items:center; gap:.75rem }
-.mast-tools::before { content:""; width:1px; height:20px; background:var(--rule); margin-right:.65rem }
-.language-switch { display:flex; align-items:center; gap:.48rem; min-height:40px; font-size:.875rem; font-weight:650 }
-.theme-button,.menu-toggle { display:grid; place-items:center; width:40px; height:40px; border-radius:10px }
-.theme-button:hover,.menu-toggle:hover,.hero-socials a:hover { background:var(--wash) }
-.menu-toggle { display:none }
-.theme-button[aria-pressed="true"] .theme-moon,.theme-button[aria-pressed="false"] .theme-sun { display:none }
-.theme-button:disabled,.menu-toggle:disabled,.copy-control button:disabled { opacity:.55; cursor:wait }
 
 /* Links and buttons */
+.hero-socials a:hover { background:var(--wash) }
+.copy-control button:disabled { opacity:.55; cursor:wait }
 .hero-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.85rem }
 .primary,.secondary {
   display:inline-flex;
@@ -248,26 +227,12 @@ html:has(.copy-dialog[open]) { overflow:hidden; overscroll-behavior:none; scroll
 
 @media(max-width:940px) {
   .wrap { width:calc(100% - 64px) }
-  .mast-inner,.mast nav { gap:20px }
-  .mast-tools { gap:.45rem }
   .case-intro .hero-actions { gap:8px }
 
   .footer-grid { gap:20px }
 }
 @media(max-width:740px) {
   .wrap { width:calc(100% - 40px) }
-  .mast-inner { min-height:64px; gap:0 10px; flex-wrap:wrap }
-  .wordmark { font-size:1.1rem; gap:8px; min-height:64px; max-width:calc(100% - 190px) }
-  .wordmark .pixel-icon,.wordmark img { width:32px; height:32px }
-  .mast-tools { margin-left:auto; margin-right:44px }
-  .mast-tools::before { display:none }
-  .navigation-shell { position:static; margin:0; order:3; width:100% }
-  .menu-toggle { position:absolute; right:0; top:12px; display:grid }
-  .mast nav { display:flex; flex-wrap:wrap; gap:6px; padding-bottom:12px }
-  .navigation-shell[data-open=false] nav { display:none }
-  .mast nav a { flex:1 0 auto; text-align:center; min-width:44px; min-height:44px; padding-inline:2px; border-radius:8px }
-  .mast nav a[aria-current] { background:var(--wash) }
-
   .tags { gap:.4rem }
 
  .contributions { --node:28px }
@@ -298,11 +263,6 @@ html:has(.copy-dialog[open]) { overflow:hidden; overscroll-behavior:none; scroll
 }
 @media(max-width:359px) {
   .wrap { width:calc(100% - 32px) }
-  .wordmark { font-size:1rem; gap:7px; max-width:calc(100% - 144px) }
-  .mast nav a:lang(en) { font-size:.875rem }
-  .language-switch { font-size:.83rem }
-  .language-switch .site-icon { display:none }
-  .mast-tools { gap:0; margin-right:40px }
   .primary,.secondary { padding:.55rem .9rem }
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -310,4 +270,3 @@ html:has(.copy-dialog[open]) { overflow:hidden; overscroll-behavior:none; scroll
   .section-heading .site-icon,.primary .site-icon { transition:transform .22s ease }
   .section-heading a:hover .site-icon,.primary:hover .site-icon { transform:translateX(3px) }
 }
-@media(forced-colors:active) { .mast nav a[aria-current] { text-decoration:underline } }

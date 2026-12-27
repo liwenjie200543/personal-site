@@ -34,7 +34,7 @@ export default async function SiteLayout({children}: {children:ReactNode}) {
   return <html lang={language} suppressHydrationWarning>
     <head>
       <script dangerouslySetInnerHTML={{__html:initialThemeScript}}/>
-      <noscript><style>{'.theme-button,.copy-control,.menu-toggle,.site-search{display:none!important}@media(max-width:740px){.navigation-shell[data-open=false] nav{display:flex}.navigation-shell[data-open=false]{height:auto}}'}</style></noscript>
+      <noscript><style>{'.theme-button,.copy-control,.menu-toggle,.site-search{display:none!important}#site-navigation{display:flex}'}</style></noscript>
     </head>
     <body><NoScriptRecovery en={language === 'en'}/><SiteChrome>{children}</SiteChrome></body>
   </html>
