@@ -1,3 +1,5 @@
+let activeFallback
+
 function openManualCopy(trigger) {
   const { copyText, copyTitle } = trigger.dataset
   const en = document.documentElement.lang === 'en'
@@ -23,7 +25,6 @@ function openManualCopy(trigger) {
   done.textContent = en ? 'Done' : '完成'
   form.append(done)
   dialog.append(heading, help, field, form)
-  dialog.addEventListener('close', () => dialog.remove(), { once: true })
 
   document.body.append(dialog)
   trigger.focus({ preventScroll: true })
@@ -36,17 +37,31 @@ function openManualCopy(trigger) {
 export function attachCopy(trigger) {
   const status = trigger.closest('.copy-control').querySelector('[role=status]')
   let timer
-  let dialog
+  let attempt
 
   async function copy() {
     clearTimeout(timer)
     status.textContent = ''
+    activeFallback?.abort()
+    const fallback = new AbortController()
+    activeFallback = fallback
+    attempt = fallback
+    const { signal } = fallback
+    const dismiss = () => fallback.abort()
+    const url = location.href
+    window.addEventListener('popstate', dismiss, { signal })
+    window.addEventListener('pagehide', dismiss, { signal })
     try {
       await navigator.clipboard.writeText(trigger.dataset.copyText)
     } catch {
-      if (trigger.isConnected && !dialog?.open) dialog = openManualCopy(trigger)
+      if (signal.aborted || !trigger.isConnected || location.href !== url) return dismiss()
+      const dialog = openManualCopy(trigger)
+      dialog.addEventListener('close', dismiss, { signal })
+      signal.addEventListener('abort', () => dialog.remove(), { once: true })
       return
     }
+    dismiss()
+    if (attempt !== fallback || !trigger.isConnected || location.href !== url) return
     status.textContent = status.dataset.copied
     timer = setTimeout(() => { status.textContent = '' }, 2500)
   }
@@ -55,7 +70,8 @@ export function attachCopy(trigger) {
   trigger.disabled = false
   return () => {
     clearTimeout(timer)
-    dialog?.remove()
+    attempt?.abort()
+    attempt = undefined
     trigger.removeEventListener('click', copy)
   }
 }
