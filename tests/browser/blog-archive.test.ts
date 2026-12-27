@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chromium, expect } from '@playwright/test'
+import { chromium, expect, type Locator } from '@playwright/test'
 
 test('phone category headings keep the word and its punctuation together', async t => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
@@ -34,6 +34,15 @@ test('phone category headings keep the word and its punctuation together', async
   }
 })
 
+function focusBounds(link: Locator) {
+  return link.evaluate(node => {
+    const style = getComputedStyle(node)
+    const extent = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth)
+    const box = node.getBoundingClientRect()
+    return { top: box.top - extent, bottom: box.bottom + extent }
+  })
+}
+
 test('blog archive and RSS links are easy to reach with touch and keyboard', async t => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
   t.after(() => browser.close())
@@ -48,21 +57,27 @@ test('blog archive and RSS links are easy to reach with touch and keyboard', asy
     const feed = main.getByRole('link', { name: en ? 'Subscribe via RSS' : '订阅 RSS' })
     await expect(back).toHaveAttribute('href', path)
     await expect(feed).toHaveAttribute('href', '/rss.xml')
-    for (const link of [back, feed]) {
-      const rect = await link.boundingBox()
-      assert.ok(rect && rect.width >= 44 && rect.height >= 44, `${await link.innerText()} is ${rect?.height}px high`)
+    const heading = main.getByRole('heading', { level: 1 })
+    for (const width of [375, 541]) {
+      await page.setViewportSize({ width, height: 812 })
+      const title = await heading.evaluate(async node => {
+        await document.fonts.ready
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        return { top: node.getBoundingClientRect().top, textBottom: range.getBoundingClientRect().bottom }
+      })
+      for (const link of [back, feed]) {
+        const rect = await link.boundingBox()
+        assert.ok(rect && rect.width >= 44 && rect.height >= 44, `${await link.innerText()} is ${rect?.height}px high`)
+      }
+      await back.focus()
+      await page.keyboard.press('Tab')
+      await expect(feed).toBeFocused()
+      assert.ok((await focusBounds(feed)).top > title.textBottom, `${width}px: RSS outline covers the heading`)
+      await page.keyboard.press('Shift+Tab')
+      await expect(back).toBeFocused()
+      assert.ok((await focusBounds(back)).bottom <= title.top, `${width}px: archive outline covers the heading`)
     }
-    await back.focus()
-    await page.keyboard.press('Tab')
-    await expect(feed).toBeFocused()
-    await page.keyboard.press('Shift+Tab')
-    await expect(back).toBeFocused()
-    const outlineBottom = await back.evaluate(link => {
-      const style = getComputedStyle(link)
-      return link.getBoundingClientRect().bottom + parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth)
-    })
-    const title = await main.getByRole('heading', { level: 1 }).boundingBox()
-    assert.ok(title && title.y >= outlineBottom, 'The focus outline reaches into the category title')
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(new URL(path, process.env.SITE_URL).href)
     await expect(main.getByRole('heading', { level: 1, name: en ? 'Blog' : '博客', exact: true })).toBeVisible()
