@@ -1,5 +1,7 @@
 import { getSiteLanguage } from '../lib/site-language'
 import Link from 'next/link'
+import { ArrowUp } from 'lucide-react'
+import { FooterCoast } from './FooterCoast'
 import type { ProfileModel, SettingsModel } from '../lib/content-models'
 import { Contacts, Picture } from './SiteContent'
 import { SiteIcon } from './SiteIcon'
@@ -13,10 +15,11 @@ type FooterProps = {
 }
 
 export async function SiteFooter({ settings, profile, friends, hasMoreFriends }: FooterProps) {
-  const { t, href } = await getSiteLanguage()
+  const { t, href, en } = await getSiteLanguage()
   const navigation = settings.navigation ?? []
   return (
     <footer id="site-footer" className="footer">
+      <FooterCoast/>
       <div className="wrap">
         <div className={'footer-grid' + (friends.length ? '' : ' footer-without-friends')}>
           <div className="footer-intro">
@@ -54,7 +57,10 @@ export async function SiteFooter({ settings, profile, friends, hasMoreFriends }:
             <a href="/rss.xml"><SiteIcon name="rss"/>{t('订阅 RSS')}</a>
           </section>
         </div>
-        <p className="footer-copyright"><small>© {new Date().getFullYear()} {t(profile.name)}</small></p>
+        <div className="footer-copyright">
+          <small>© {new Date().getFullYear()} {t(profile.name)}</small>
+          <a className="footer-top" href="#main-content">{en ? 'Top of page' : '回到顶部'}<ArrowUp size={28} aria-hidden="true"/></a>
+        </div>
       </div>
     </footer>
   )

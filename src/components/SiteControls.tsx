@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useId, useState } from 'react'
+import { Moon, Sun } from 'lucide-react'
+import { ControlHint } from './ControlHint'
 import { SiteIcon } from './SiteIcon'
 import { themePreference, themeStorageKey } from '../lib/theme'
 
@@ -23,12 +25,13 @@ export function ThemeSwitch({ en = false }: { en?: boolean }) {
       window.removeEventListener('storage', sync)
     }
   }, [])
-  return <button className="theme-button" aria-label={en ? 'Dark mode' : '深色模式'} aria-pressed={dark ?? false} disabled={dark === null} onClick={() => {
+  const hint = dark ? (en ? 'Switch to light mode' : '切换到浅色模式') : (en ? 'Switch to dark mode' : '切换到深色模式')
+  return <ControlHint text={hint}><button className="theme-button" aria-label={en ? 'Dark mode' : '深色模式'} aria-pressed={dark ?? false} disabled={dark === null} onClick={() => {
     const next = dark ? 'light' : 'dark'
     document.documentElement.dataset.theme = next
     try { localStorage.setItem(themeStorageKey, next) } catch {}
     setDark(!dark)
-  }}><span className="theme-moon"><SiteIcon name="moon"/></span><span className="theme-sun"><SiteIcon name="sun"/></span></button>
+  }}><span className="theme-moon"><Moon aria-hidden="true"/></span><span className="theme-sun"><Sun aria-hidden="true"/></span></button></ControlHint>
 }
 
 function openManualCopy(dialog: HTMLDialogElement | null) {
