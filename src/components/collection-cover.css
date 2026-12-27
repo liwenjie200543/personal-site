@@ -39,7 +39,7 @@
 }
 .cover-meta { flex-wrap:wrap; color:var(--muted); margin-top:16px; gap:8px 18px; font-size:.95rem; font-weight:550 }
 .cover-meta a,.cover-parent a { min-height:44px; color:var(--accent); font-weight:650 }
-.cover-parent { max-width:100%; font-size:.88rem }
+.cover-parent { max-width:100%; margin-bottom:4px; font-size:.88rem }
 .collection-cover a:hover { text-decoration:underline }
 .cover-meta svg,.cover-parent svg { width:17px; height:17px; flex:none }
 @media(max-width:740px) {
@@ -66,7 +66,7 @@
 .blog-archive .collection-cover h1:lang(zh) { letter-spacing:.01em }
 .blog-archive .collection-cover a:focus-visible { outline-offset:1px }
 .blog-archive .cover-meta,.blog-archive .cover-meta > * { max-width:100% }
-.blog-archive .cover-meta { margin-top:5px; gap:0 16px }
+.blog-archive .cover-meta { margin-top:5px; gap:2px 16px }
 @container archive (max-width:42rem) {
   .collection-cover { padding:8px 31% 9px 19px }
   .collection-cover h1 { font-size:clamp(1.65rem,8.2cqi,2.45rem) }
