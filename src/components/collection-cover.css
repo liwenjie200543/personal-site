@@ -64,6 +64,7 @@
 .blog-archive .collection-cover h1 { text-wrap:balance; padding-inline-end:.26em }
 .blog-archive .collection-cover h1::after { margin-inline-end:-.26em }
 .blog-archive .collection-cover h1:lang(zh) { letter-spacing:.01em }
+.blog-archive .collection-cover a:focus-visible { outline-offset:1px }
 .blog-archive .cover-meta,.blog-archive .cover-meta > * { max-width:100% }
 .blog-archive .cover-meta { margin-top:5px; gap:0 16px }
 @container archive (max-width:42rem) {
