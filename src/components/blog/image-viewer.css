@@ -1,0 +1,101 @@
+html:has(.image-dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+
+.image-dialog {
+  color-scheme: dark;
+  position: fixed;
+  inset: 0;
+  width: min(72rem, 94vw);
+  max-width: none;
+  max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: #f7fbff;
+  font-size: .875rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+html:has(.image-dialog[open]), .image-dialog, .image-dialog::backdrop { background: #10283e }
+
+.image-dialog[open] { display: flex; flex-direction: column }
+.image-toolbar, .image-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 8px 12px;
+  flex: none;
+}
+.image-count { padding-left: 8px; font-weight: 650; color: #b6ddf8 }
+.image-zoom { display: flex; grid-column: 2 }
+.image-toolbar > button { grid-column: 3; justify-self: end }
+.image-dialog button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 6px;
+  border-radius: 8px;
+}
+.image-dialog button[hidden] { display: none }
+.image-dialog button:disabled { opacity: .4; cursor: default }
+.image-dialog button:enabled:is(:hover, :focus-visible) { background: #b6ddf826; color: white }
+.image-dialog :focus-visible { outline-color: #b6ddf8; outline-offset: -2px }
+.image-dialog svg { width: 21px; height: 21px; stroke-width: 1.8 }
+.image-viewport {
+  display: flex;
+  container-type: size;
+  width: 100%;
+  aspect-ratio: var(--ratio, 1.78);
+  max-height: 78dvh;
+  min-height: min(32dvh, 15rem);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  touch-action: pan-y pinch-zoom;
+}
+.image-viewport[data-zoomed=true] { overflow: auto; touch-action: auto }
+.image-viewport img {
+  flex: none;
+  margin: auto;
+  width: calc(min(100cqw, 100cqh * var(--ratio)) * var(--scale));
+  max-width: none;
+  height: auto;
+  user-select: none;
+}
+.image-viewport[data-zoomed=true] img { cursor: grab }
+.image-viewport[data-zoomed=true] img:active { cursor: grabbing }
+.image-loading, .image-error { margin: auto; text-align: center }
+.image-error svg, .image-error button { margin: 6px auto }
+.image-error button { color: #b6ddf8; text-decoration: underline; text-underline-offset: .3em }
+.image-footer { grid-template-columns: 44px minmax(0, 1fr) 44px }
+.image-caption {
+  grid-column: 2;
+  max-height: min(16dvh, 6.4em);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: 8px;
+  text-align: center;
+  text-wrap: pretty;
+  color: #deecf7;
+}
+.image-footer button:last-child { grid-column: 3 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .image-dialog button { transition: background-color .15s ease }
+  .image-footer svg { transition: translate .18s ease }
+  .image-footer [data-action=prev]:hover svg { translate: -3px 0 }
+  .image-footer [data-action=next]:hover svg { translate: 3px 0 }
+}
+@media (max-width: 740px) {
+  .image-dialog { width: 100% }
+  .image-toolbar, .image-footer { padding-inline: 8px }
+}
+@media (max-height: 480px) {
+  .image-toolbar, .image-footer { padding-block: 2px }
+}
