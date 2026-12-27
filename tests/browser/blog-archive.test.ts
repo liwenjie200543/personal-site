@@ -57,6 +57,12 @@ test('blog archive and RSS links are easy to reach with touch and keyboard', asy
     await expect(feed).toBeFocused()
     await page.keyboard.press('Shift+Tab')
     await expect(back).toBeFocused()
+    const outlineBottom = await back.evaluate(link => {
+      const style = getComputedStyle(link)
+      return link.getBoundingClientRect().bottom + parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth)
+    })
+    const title = await main.getByRole('heading', { level: 1 }).boundingBox()
+    assert.ok(title && title.y >= outlineBottom, 'The focus outline reaches into the category title')
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(new URL(path, process.env.SITE_URL).href)
     await expect(main.getByRole('heading', { level: 1, name: en ? 'Blog' : '博客', exact: true })).toBeVisible()
