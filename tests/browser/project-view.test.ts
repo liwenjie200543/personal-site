@@ -135,6 +135,9 @@ test('phone visitors can choose a project category and come back from an empty l
     const { top, bottom } = link.getBoundingClientRect()
     return top >= bounds.top && bottom <= bounds.bottom
   }))
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect(trigger).toBeVisible()
+  await expect(engineering).toBeHidden()
 })
 
 test('narrow project category links work without scripts', async t => {
