@@ -166,3 +166,43 @@ test('visitor controls preserve native navigation and support keyboard and touch
     await expect(allowed.getByRole('status').filter({ hasText: '已复制' })).toBeVisible()
   }
 })
+
+for (const retry of [false, true]) {
+  const scenario = retry ? 'manual copying can reopen immediately' : 'closing a manual copy does not reclaim keyboard focus'
+  test(scenario, async t => {
+    const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+    t.after(() => browser.close())
+    const page = await browser.newPage({
+      baseURL: process.env.SITE_URL, viewport: { width: 320, height: 740 }, hasTouch: true,
+    })
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+    await page.goto('/blog/draft-to-publication')
+    const share = page.getByRole('button', { name: '复制分享链接', exact: true })
+    const code = page.getByRole('button', { name: '复制代码', exact: true })
+    const dialog = page.getByRole('dialog')
+    const field = dialog.getByRole('textbox')
+    await share.tap()
+    await expect(field).toBeFocused()
+    const original = retry ? page.url() : await page.locator('article pre').innerText()
+    await page.keyboard.press('Tab')
+    await expect(dialog.getByRole('button', { name: '完成' })).toBeFocused()
+    await share.evaluate((button: HTMLButtonElement, next) => {
+      button.addEventListener('focus', () => {
+        queueMicrotask(() => next ? next.focus() : button.click())
+      }, { once: true })
+    }, retry ? null : await code.elementHandle())
+    await page.keyboard.press('Escape')
+    await page.evaluate(() => new Promise<void>(resolve => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    }))
+    if (!retry) {
+      await expect(code).toBeFocused()
+      await page.keyboard.press('Enter')
+    }
+    await expect(field).toBeFocused()
+    await expect(field).toHaveValue(original)
+    assert.equal(await field.evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart, el.selectionEnd)), original)
+    await page.keyboard.press('Escape')
+    await expect(retry ? share : code).toBeFocused()
+  })
+}
