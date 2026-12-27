@@ -1,5 +1,5 @@
 @font-face {
-  font-family: Manrope;
+  font-family: "Manrope Standalone";
   src: url('/fonts/manrope.ttf') format('truetype');
   font-weight: 200 800;
   font-display: swap;
@@ -14,7 +14,7 @@ html:has(meta[name="site-missing-page"]) .missing-fallback[hidden] { display: bl
   color-scheme: light;
   background: light-dark(#fffaf2, #061630);
   color: light-dark(#122c46, #f2f5fc);
-  font: 1rem/1.75 Manrope, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font: 1rem/1.75 var(--sans, "Manrope Standalone", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif);
   overflow-wrap: anywhere;
   position: relative;
   isolation: isolate;
@@ -62,7 +62,7 @@ html:has(meta[name="site-missing-page"]) .missing-fallback[hidden] { display: bl
 .missing-copy h1:lang(zh) { letter-spacing: .02em }
 .missing-copy h1 + p { margin: .85rem 0 1.5rem; color: light-dark(#506276, #b8c6d9); text-wrap: balance }
 
-.missing-page nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px }
+.missing-page nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 24px }
 .missing-page a {
   display: inline-flex;
   align-items: center;
@@ -94,7 +94,7 @@ html:has(meta[name="site-missing-page"]) .missing-fallback[hidden] { display: bl
 
 @media (max-width: 500px) {
   .missing-copy h1 + p { margin: .75rem 0 1.3rem; font-size: .935rem }
-  .missing-page nav { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 0 6vw; font-size: .94rem }
+  .missing-page nav { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); column-gap: 6vw; font-size: .94rem }
   .missing-page a:first-child { grid-column: 1 / -1; justify-self: center }
 }
 @media (min-width: 1025px) and (orientation: landscape), (min-width: 750px) and (max-height: 550px) {
