@@ -1,8 +1,6 @@
 import { getSiteLanguage } from '@/lib/site-language'
 import Image from 'next/image'
-import Link from 'next/link'
-import type { ImageModel, PostCardModel, ProfileModel, ProjectCardModel } from '../lib/content-models'
-import { formatDate } from '../lib/content-format'
+import type { ImageModel, ProfileModel, ProjectCardModel } from '../lib/content-models'
 import { CopyButton } from './SiteControls'
 import { SiteIcon } from './SiteIcon'
 
@@ -24,17 +22,4 @@ export async function Contacts({profile, withIcons = false}: {profile:ProfileMod
 }
 export const projectStatusLabels: Record<ProjectCardModel['status'], string> = {
   active: '进行中', completed: '已完成', archived: '已归档',
-}
-
-export async function PostEntry({post, heading: Heading = 'h3'}: {post:PostCardModel; heading?:'h2'|'h3'}) {
-  const { t, href, en } = await getSiteLanguage()
-  const cover = post.cover
-  return <article className="post-entry">
-    <div><div className="eyeline"><time dateTime={post.publishedAt || post.createdAt}>{formatDate(post.publishedAt || post.createdAt, en)}</time>
-      {post.category && <span>{t(post.category.name)}</span>}{post.featured && <span>{t('精选')}</span>}</div>
-      <Heading className="entry-heading"><Link href={href('/blog/'+encodeURIComponent(post.slug))}>{t(post.title)}</Link></Heading>
-      <p>{t(post.summary)}</p>
-      {!!post.tags.length && <div className="tags">{post.tags.map(tag => <Link key={tag.id} href={href('/blog/tag/'+encodeURIComponent(tag.slug))}>#{t(tag.name)}</Link>)}</div>}
-    </div>{cover && <Picture className="post-cover" media={cover} sizes="min(26vw, 180px)"/>}
-  </article>
 }

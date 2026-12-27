@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react'
 import type { OutlineHeading } from '../../lib/blog-outline'
-import { PixelIcon } from '../PixelIcon'
 import { SiteIcon } from '../SiteIcon'
 
 function HeadingLinks({ headings }: { headings: OutlineHeading[] }) {
@@ -32,7 +31,7 @@ export function ArticleOutline({ headings, en = false }: { headings: OutlineHead
   return (
     <nav className="article-toc" aria-label={en ? 'Table of contents' : '文章目录'} id="article-contents" tabIndex={-1}>
       <div className={long ? 'outline-desktop' : undefined}>
-        <h2><PixelIcon name="note"/>{en ? 'On this page' : '本文目录'}</h2>
+        <h2><SiteIcon name="book"/>{en ? 'On this page' : '本文目录'}</h2>
         <HeadingLinks headings={headings} />
       </div>
       {long && (
@@ -105,7 +104,7 @@ export function ReadingTools({ headings, en }: { headings: OutlineHeading[]; en:
   return <div className="reading-tools" ref={ref}>
     <div className="reading-controls">
       {headings.length > 0 && <>
-        <button type="button" popoverTarget="reading-menu"><PixelIcon name="note"/>{contents}</button>
+        <button type="button" popoverTarget="reading-menu"><SiteIcon name="book"/>{contents}</button>
         <nav className="reading-menu" id="reading-menu" aria-label={contents} popover="auto"
           onToggle={event => revealSection(event.currentTarget)}
           onClick={event => { if ((event.target as Element).closest('a')) event.currentTarget.hidePopover() }}>
