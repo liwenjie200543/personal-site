@@ -35,3 +35,16 @@ test('the public missing-page boundary preserves Payload API and admin routing',
   assert.equal(admin.status, 200)
   assert.match(await admin.text(), /payload/i)
 })
+
+test('English 404s keep their title, recovery links and noindex across page boundaries', async () => {
+  for (const path of ['/en/lost-at-sea', '/en/blog/missing-article', '/en/projects?category=unknown-category']) {
+    const res = await fetch(new URL(path, origin), { headers: { 'User-Agent': 'Twitterbot/1.0' }, redirect: 'manual' })
+    assert.equal(res.status, 404, path)
+    const html = (await res.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    assert.match(html, /<title>Page not found(?: · [^<]*)?<\/title>/, path)
+    assert.match(html, /<meta name="robots" content="[^"]*noindex/, path)
+    assert.match(html, /<main[^>]*lang="en"/, path)
+    const nav = html.match(/<nav aria-label="Page not found navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? ''
+    assert.deepEqual(Array.from(nav.matchAll(/href="([^"]+)"/g), match => match[1]), ['/en', '/en/projects', '/en/blog'])
+  }
+})
