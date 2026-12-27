@@ -5,7 +5,7 @@ const rad = PI / 180
 const water = 151
 
 function draw(ctx, reflection, heading, time, night) {
-  const yaw = heading * rad
+  const yaw = (heading + 6 * sin(time * .57)) * rad
   const roll = .045 * sin(1.8 * time)
   const pitch = .022 * sin(1.4 * time)
   const lift = 1.6 * sin(1.55 * time)
@@ -163,60 +163,19 @@ function draw(ctx, reflection, heading, time, night) {
   }
 }
 
-// Mount only while the hero is present. The static export uses this same entry point.
-export function mountSailboat(canvas) {
-  const ctx = canvas?.getContext('2d')
+// The boat shares the coast's clock. Direct manipulation still works
+// when the user pauses the scene or requests reduced motion.
+export function mountSailboat(canvas, signal) {
+  const ctx = canvas.getContext('2d')
   const reflection = document.createElement('canvas').getContext('2d')
   if (!ctx || !reflection) return
-  const listeners = new AbortController()
-  const { signal } = listeners
-  const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const scheme = matchMedia('(prefers-color-scheme: dark)')
   const initial = 24
-  let heading = initial, seconds = 0, frame = 0, last = 0
-  let visible = false, night = false, drag = null
+  let heading = initial, seconds = 0, night = false, drag = null
+  const group = canvas.parentElement
 
   function render() {
     draw(ctx, reflection, heading, seconds, night)
   }
-
-  function animate(now) {
-    if (now - last >= 1000 / 30) {
-      seconds += Math.min(60, now - last) / 1000
-      last = now
-      render()
-    }
-    frame = requestAnimationFrame(animate)
-  }
-
-  function refresh() {
-    cancelAnimationFrame(frame)
-    if (!visible || document.hidden) return
-    night = getComputedStyle(document.documentElement).colorScheme === 'dark'
-    render()
-    if (!motion.matches && !drag) {
-      last = performance.now()
-      frame = requestAnimationFrame(animate)
-    }
-  }
-
-  const intersection = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    refresh()
-  })
-  intersection.observe(canvas)
-  const resize = new ResizeObserver(() => {
-    const scale = canvas.clientWidth / 180 * Math.min(2, devicePixelRatio)
-    canvas.width = reflection.canvas.width = Math.round(180 * scale)
-    canvas.height = reflection.canvas.height = Math.round(204 * scale)
-    refresh()
-  })
-  resize.observe(canvas)
-  const theme = new MutationObserver(refresh)
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-  scheme.addEventListener('change', refresh, { signal })
-  motion.addEventListener('change', refresh, { signal })
-  document.addEventListener('visibilitychange', refresh, { signal })
 
   function rotate(value) {
     heading = Math.round(value)
@@ -228,7 +187,6 @@ export function mountSailboat(canvas) {
     if (event.button !== 0 || drag) return
     canvas.setPointerCapture(event.pointerId)
     drag = { id: event.pointerId, x: event.clientX, angle: heading }
-    refresh()
   }, { signal })
   canvas.addEventListener('pointermove', event => {
     if (event.pointerId !== drag?.id) return
@@ -238,7 +196,6 @@ export function mountSailboat(canvas) {
   canvas.addEventListener('lostpointercapture', event => {
     if (event.pointerId !== drag?.id) return
     drag = null
-    refresh()
   }, { signal })
   canvas.addEventListener('keydown', event => {
     const keys = {
@@ -252,12 +209,22 @@ export function mountSailboat(canvas) {
   }, { signal })
 
   canvas.dataset.ready = 'true'
-  return () => {
-    delete canvas.dataset.ready
-    listeners.abort()
-    cancelAnimationFrame(frame)
-    theme.disconnect()
-    intersection.disconnect()
-    resize.disconnect()
+  return {
+    resize() {
+      const scale = canvas.clientWidth / 180 * Math.min(2, devicePixelRatio)
+      canvas.width = reflection.canvas.width = Math.round(180 * scale)
+      canvas.height = reflection.canvas.height = Math.round(204 * scale)
+    },
+    paint(scene) {
+      night = scene.night
+      seconds = scene.time
+      if (!drag) {
+        const across = 12 * sin(.49 * seconds) - 6 * scene.viewX
+        const lift = 1.6 * sin(1.74 * seconds) - scene.viewY
+        group.style.translate = across + '% ' + lift + '%'
+        group.style.scale = String(1 + .036 * sin(seconds * .35))
+      }
+      render()
+    },
   }
 }

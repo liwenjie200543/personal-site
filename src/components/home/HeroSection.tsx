@@ -3,7 +3,7 @@ import type { ProfileModel } from '../../lib/content-models'
 import { getSiteLanguage } from '../../lib/site-language'
 import { Picture } from '../SiteContent'
 import { SiteIcon } from '../SiteIcon'
-import { Sailboat } from './InteractiveSailboat'
+import { InteractiveCoast } from './InteractiveCoast'
 
 export async function HeroSection({ profile, primary }: { profile: ProfileModel; primary: boolean }) {
   const { t, href, en } = await getSiteLanguage()
@@ -42,7 +42,7 @@ export async function HeroSection({ profile, primary }: { profile: ProfileModel;
           </div>
         </div>
       </div>
-      <Sailboat en={en}/>
+      <InteractiveCoast en={en}/>
     </section>
   )
 }
