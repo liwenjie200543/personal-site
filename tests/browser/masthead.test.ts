@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { chromium, expect } from '@playwright/test'
+import { chromium, expect, webkit } from '@playwright/test'
 
-async function openPage(t: TestContext, width: number, height: number, javaScriptEnabled = true) {
-  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+async function openPage(t: TestContext, width: number, height: number, { engine = chromium, javaScriptEnabled = true } = {}) {
+  const browser = await engine.launch({ channel: engine === chromium ? process.env.PLAYWRIGHT_CHANNEL : undefined })
   t.after(() => browser.close())
   return browser.newPage({
     baseURL: process.env.SITE_URL, viewport: { width, height }, reducedMotion: 'reduce', javaScriptEnabled,
@@ -46,20 +46,27 @@ test('phone navigation gives every link and button a full touch target', async t
   }
 })
 
-test('tabbing out of the expanded menu reveals the first content link on short screens', async t => {
-  const page = await openPage(t, 320, 320)
-  await page.goto('/blog')
-  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
-  await page.getByRole('button', { name: '菜单', exact: true }).click()
-  await page.locator('.theme-button').focus()
-  await page.keyboard.press('Tab')
-  const feed = page.locator('main a[href="/rss.xml"]')
-  await expect(feed).toBeFocused()
-  await expect.poll(() => feed.evaluate(link => {
-    const { x, y, width, height } = link.getBoundingClientRect()
-    return link.contains(document.elementFromPoint(x + width / 2, y + height / 2))
-  })).toBe(true)
-})
+for (const engine of [chromium, webkit]) {
+  test(`${engine.name()} keeps focus in view when tabbing out of the menu and escaping back`, async t => {
+    const page = await openPage(t, 320, 320, { engine })
+    await page.goto('/blog')
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    const menu = page.getByRole('button', { name: '菜单', exact: true })
+    await menu.click()
+    await page.locator('.theme-button').focus()
+    await page.keyboard.press('Tab')
+    const feed = page.locator('main a[href="/rss.xml"]')
+    await expect(feed).toBeFocused()
+    await expect.poll(() => feed.evaluate(link => {
+      const { x, y, width, height } = link.getBoundingClientRect()
+      return link.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    })).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    await expect(menu).toBeFocused()
+    await expect(menu).toBeInViewport({ ratio: 1 })
+  })
+}
 
 test('short-screen reading progress reaches the top as the header scrolls away', async t => {
   const page = await openPage(t, 568, 320)
@@ -70,7 +77,7 @@ test('short-screen reading progress reaches the top as the header scrolls away',
 })
 
 test('tablet navigation remains usable with larger text and scripts disabled', async t => {
-  const page = await openPage(t, 768, 1024, false)
+  const page = await openPage(t, 768, 1024, { javaScriptEnabled: false })
   await page.goto('/en/blog')
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
