@@ -3,7 +3,10 @@ import { getSiteLanguage } from '../lib/site-language'
 import { MissingPage, MissingPageStyles } from '../components/MissingPage'
 import { initialThemeScript } from '../lib/theme'
 
-export const metadata: Metadata = { title: '页面未找到', robots: { index: false } }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getSiteLanguage()
+  return { title: t('页面未找到'), robots: { index: false } }
+}
 
 export default async function GlobalNotFound() {
   const { language, en } = await getSiteLanguage()

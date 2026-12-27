@@ -1,4 +1,5 @@
 import { getSiteLanguage } from '@/lib/site-language'
+import { cache } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Layers } from 'lucide-react'
@@ -22,22 +23,15 @@ function archiveURL(category?: string, page = 1) {
   return query.size ? '/projects?' + query : '/projects'
 }
 
-function parseQuery({ category, page: pageParam }: Query) {
+function getArchive({ category, page: pageParam }: Query) {
   if (Array.isArray(category) || Array.isArray(pageParam)) notFound()
   const page = Number(pageParam ?? 1)
   if (!Number.isSafeInteger(page) || page < 1) notFound()
 
-  return { category, page }
+  return loadArchive(category, page)
 }
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<Query> }) {
-  const { category, page } = parseQuery(await searchParams)
-  return pageMetadata({ title: '作品', path: archiveURL(category, page) })
-}
-
-export default async function Projects({ searchParams }: { searchParams: Promise<Query> }) {
-  const { t, href, en } = await getSiteLanguage()
-  const { category, page } = parseQuery(await searchParams)
+const loadArchive = cache(async (category: string | undefined, page: number) => {
   const cms = await getCMS()
   const categories = await cms.find({
     collection: 'categories', pagination: false, sort: 'name', depth: 0, overrideAccess: false,
@@ -55,6 +49,17 @@ export default async function Projects({ searchParams }: { searchParams: Promise
     },
   })
   if (page > Math.max(1, projects.totalPages)) notFound()
+  return { category, page, categories, selected, projects }
+})
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Query> }) {
+  const { category, page } = await getArchive(await searchParams)
+  return pageMetadata({ title: '作品', path: archiveURL(category, page) })
+}
+
+export default async function Projects({ searchParams }: { searchParams: Promise<Query> }) {
+  const { t, href, en } = await getSiteLanguage()
+  const { category, page, categories, selected, projects } = await getArchive(await searchParams)
 
   return <main className="wrap interior project-index">
     <CollectionCover image="harbour" title={t('作品')}>

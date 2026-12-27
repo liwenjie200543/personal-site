@@ -14,11 +14,11 @@ export async function captureDiagramThemes(page) {
  return result;
 }
 
-export async function captureNotFound(page,origin,styles,language='zh-CN') {
+export async function captureNotFound(page,origin,language='zh-CN') {
  await page.goto(origin+(language==='en'?'/en':'')+'/missing-redesign-page');
- const missing=await page.evaluate(()=>({body:document.querySelector('main')?.outerHTML||'',bodyClass:document.body.className,styles:[...document.querySelectorAll('style')].map(s=>s.outerHTML).join(''),title:document.title,language:document.documentElement.lang}));
+ const missing=await page.evaluate(()=>({body:document.querySelector('main.missing-page')?.outerHTML||'',bodyClass:document.body.className,title:document.title,language:document.documentElement.lang}));
  if(!missing.body)throw Error('Missing 404 content');
- return '<!doctype html><html lang="'+missing.language+'"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+missing.title+'</title>'+[...styles,'/missing-page.css'].map(path=>'<link rel="stylesheet" href="'+path+'">').join('')+missing.styles+'<script>try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script></head><body class="'+missing.bodyClass+'">'+missing.body+'</body></html>';
+ return '<!doctype html><html lang="'+missing.language+'"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+missing.title+'</title><link rel="stylesheet" href="/missing-page.css"><script>try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script></head><body class="'+missing.bodyClass+'">'+missing.body+'</body></html>';
 }
 
 export function staticRoute(input) {
@@ -32,7 +32,7 @@ export function staticRoute(input) {
 // Called inside the existing ego-browser task. Only public HTML/feeds are read.
 // outDir is a fresh artifact directory, never a CMS source or database directory.
 export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeExecutable='node'}) {
- const root=resolve(outDir),assets=new Map(),done=new Set(),allStyles=new Set(),pages=new Set(['/','/en','/projects','/en/projects','/blog','/en/blog','/about','/en/about','/friends','/en/friends']);
+ const root=resolve(outDir),assets=new Map(),done=new Set(),pages=new Set(['/','/en','/projects','/en/projects','/blog','/en/blog','/about','/en/about','/friends','/en/friends']);
  const hash=value=>createHash('sha256').update(value).digest('hex').slice(0,16);
  const publicPath=path=>/^\/(?:en(?:\/|$))?(?:projects(?:\/|$)|blog(?:\/|$)|about\/?$|friends\/?$|$)/.test(path);
  async function save(path,bytes){const target=resolve(root,path.replace(/^[/\\]+/,''));if(!target.startsWith(root+sep))throw Error('Output outside export directory');await mkdir(dirname(target),{recursive:true});await writeFile(target,bytes);}
@@ -74,7 +74,7 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
    const local=await image(ref);if(local)mapping[ref]=local;
    else if(publicPath(url.pathname))pages.add(url.pathname+url.search);
   }
-  for(const ref of base.sheets){const css=(await read(ref)).toString().replace(/\/\*[#@] sourceMappingURL=.*?\*\//gs,'');const path='/assets/'+hash(css)+'.css';await save(path,css);styles.push(path);allStyles.add(path);}
+  for(const ref of base.sheets){const css=(await read(ref)).toString().replace(/\/\*[#@] sourceMappingURL=.*?\*\//gs,'');const path='/assets/'+hash(css)+'.css';await save(path,css);styles.push(path);}
   const diagramThemes=base.diagrams ? await captureDiagramThemes(page) : {};
   const routeMap=Object.fromEntries([...pages].map(route=>[route,staticRoute(route)]));
   const html=await page.evaluate(({mapping,styles,hosted,routeMap,diagramThemes})=>{
@@ -144,7 +144,7 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
  await save('search.js',search+'\nattachSearch(document.querySelector(".site-search"));\n');
  const viewer=await readFile(join(repoRoot,'src/components/blog/image-viewer.js'),'utf8');
  await save('image-viewer.js',viewer+'\nattachViewer(document.querySelector(".image-dialog"));\n');
- await save('404.html',await captureNotFound(page,origin,allStyles));
- await save('en/404.html',await captureNotFound(page,origin,allStyles,'en'));
+ await save('404.html',await captureNotFound(page,origin));
+ await save('en/404.html',await captureNotFound(page,origin,'en'));
  const report={routes:[...done],pages:done.size,images:assets.size,exportedAt:new Date().toISOString()};await save('export-report.json',JSON.stringify(report,null,2));return report;
 }
