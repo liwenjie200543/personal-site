@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { languageHref } from '../lib/language'
 
 const destinations = [
@@ -6,21 +7,28 @@ const destinations = [
   { href: '/blog', label: '阅读博客', english: 'Read the blog' },
 ]
 
-export function MissingPageStyles({ precedence }: { precedence?: string }) {
+export function MissingPageStyles() {
   // The same stylesheet must be available inside the standalone no-script response.
   // eslint-disable-next-line @next/next/no-css-tags
-  return <link rel="stylesheet" href="/missing-page.css" precedence={precedence} />
+  return <link rel="stylesheet" href="/missing-page.css" />
 }
 
 export function MissingPage({ en = false }: { en?: boolean }) {
+  const language = en ? 'en' : 'zh-CN'
+  const title = en ? 'Page not found' : '页面未找到'
   return (
-    <main className="missing-page" lang={en ? 'en' : 'zh-CN'} aria-label={en ? 'Page not found' : '页面未找到'}>
-      <p className="missing-code" aria-label={en ? 'Error 404' : '错误代码 404'}>404</p>
+    <main className="missing-page" lang={language} aria-label={title}>
       <div className="missing-copy">
-        <h1>{en ? 'Page not found' : '页面未找到'}</h1>
+        <p className="missing-code">404</p>
+        <h1>{title}</h1>
         <p>{en ? 'Check the address or continue exploring below.' : '请检查地址是否正确，或从这里继续浏览。'}</p>
         <nav aria-label={en ? 'Page not found navigation' : '缺页导航'}>
-          {destinations.map(({ href, label, english }) => <a key={href} href={en ? languageHref(href, 'en') : href}>{en ? english : label}</a>)}
+          {destinations.map(({ href, label, english }) => (
+            <a key={href} href={languageHref(href, language)}>
+              {href === '/' && <ArrowLeft aria-hidden="true" />}
+              {en ? english : label}
+            </a>
+          ))}
         </nav>
       </div>
     </main>
