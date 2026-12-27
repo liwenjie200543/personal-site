@@ -129,7 +129,7 @@
     let frame = 0
     const update = () => {
       frame = 0
-      const offset = mast?.getBoundingClientRect().height ?? 0
+      const offset = Math.max(0, mast?.getBoundingClientRect().bottom ?? 0)
       const box = prose.getBoundingClientRect()
       const remaining = box.bottom - innerHeight
       const distance = Math.min(box.height, scrollY + remaining)
