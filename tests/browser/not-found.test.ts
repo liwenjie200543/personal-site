@@ -60,6 +60,24 @@ test('English recovery works in dark mode and keeps the blog in English', async 
   }
 })
 
+test('missing project links never appear as undersized targets while their stylesheet loads', async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ baseURL: process.env.SITE_URL, viewport: { width: 375, height: 812 } })
+  const links = page.getByRole('navigation', { name: 'Page not found navigation' }).getByRole('link')
+  const heights = () => links.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height))
+  let pending: number[] = []
+  await page.route('**/missing-page.css', async route => {
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+    pending = await heights()
+    await route.continue()
+  })
+  await Promise.all([page.waitForResponse('**/missing-page.css'), page.goto('/en/projects/missing-project')])
+  assert.ok(pending.every(height => height >= 44), JSON.stringify(pending))
+  await expect(links).toHaveCount(3)
+  assert.ok((await heights()).every(height => height >= 44))
+})
+
 test('reading the public site does not fetch the error page stylesheet', async t => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
   t.after(() => browser.close())
