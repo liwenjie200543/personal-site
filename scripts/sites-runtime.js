@@ -91,42 +91,6 @@
   syncLanguage()
   addEventListener('hashchange', syncLanguage)
 
-  const button = (label, action) => {
-    const element = document.createElement('button')
-    element.type = 'button'; element.textContent = label
-    element.addEventListener('click', action)
-    return element
-  }
-  document.querySelectorAll('[data-copy-text]').forEach(trigger => {
-    trigger.disabled = false
-    let timer
-    trigger.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(trigger.dataset.copyText)
-        const status = trigger.closest('.copy-control').querySelector('[role=status]')
-        clearTimeout(timer)
-        status.textContent = text('已复制', 'Copied')
-        timer = setTimeout(() => { status.textContent = '' }, 2500)
-      } catch {
-        const dialog = document.createElement('dialog')
-        dialog.className = 'copy-dialog'
-        dialog.setAttribute('aria-label', text('手动复制', 'Copy manually'))
-        const heading = document.createElement('h2')
-        heading.textContent = text('手动复制', 'Copy manually')
-        const help = document.createElement('p')
-        help.textContent = text('原文已选中。按 Ctrl+C（Mac 用 ⌘C）复制，手机上可长按选中文字。', 'The text is selected. Press Ctrl+C (⌘C on Mac), or touch and hold to copy.')
-        const field = document.createElement('textarea')
-        field.readOnly = true; field.rows = trigger.dataset.copyText.includes('\n') ? 6 : 3
-        field.value = trigger.dataset.copyText
-        field.setAttribute('aria-label', text('待复制的原文', 'Text to copy'))
-        const close = button(text('完成', 'Done'), () => dialog.close())
-        close.className = 'copy-dismiss'
-        dialog.append(heading, help, field, close)
-        dialog.addEventListener('close', () => { dialog.remove(); trigger.focus() })
-        document.body.append(dialog); dialog.showModal(); field.focus(); field.select()
-      }
-    })
-  })
   document.querySelectorAll('.calendar-scroll img').forEach(image => {
     const failure = () => {
       const message = document.createElement('p'); message.setAttribute('role', 'status')
