@@ -68,3 +68,14 @@ test('English public routes render translated content, links and metadata withou
     assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'), path)
   }
 })
+
+test('English aliases are limited to public pages and preserve repeated query values', async () => {
+  for (const path of [
+    '/en/admin', '/en/api/categories', '/en/preview/posts/1', '/en/about/missing',
+    '/en/projects?category=life&category=practice',
+  ]) {
+    const response = await fetch(new URL(path, origin), { redirect: 'manual' })
+    assert.equal(response.status, 404, path)
+    await response.body.cancel()
+  }
+})

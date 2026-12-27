@@ -12,6 +12,20 @@
     location.replace(legacy.pathname.replace(/\/$/, '') + '/page/' + legacy.searchParams.get('page') + legacy.hash)
     return
   }
+  const filters = document.querySelector('.project-filters')
+  const filterButton = filters?.querySelector('button')
+  const filterMenu = filters?.querySelector('[popover]')
+  if (filterButton && filterMenu?.hidePopover) {
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === 0) filterMenu.hidePopover()
+    })
+    observer.observe(filterButton)
+  }
+  filters?.addEventListener('focusout', event => {
+    if (event.relatedTarget && !filters.contains(event.relatedTarget)) {
+      filterMenu?.hidePopover?.()
+    }
+  })
   document.querySelectorAll('.project-view input').forEach(input => {
     try {
       if (localStorage.getItem(input.name) === input.value) input.checked = true

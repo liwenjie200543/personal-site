@@ -7,6 +7,7 @@ import { ProjectEntry } from '@/components/projects/ProjectEntry'
 import { SiteIcon } from '@/components/SiteIcon'
 import { projectCardModel } from '@/lib/content-adapter'
 import { getCMS } from '@/lib/public-content'
+import { ProjectFilters } from './ProjectFilters'
 import { ProjectViewSwitch } from './ProjectViewSwitch'
 import './project-index.css'
 
@@ -60,11 +61,11 @@ export default async function Projects({ searchParams }: { searchParams: Promise
       <span><Layers aria-hidden="true"/>{projects.totalDocs} {en ? (projects.totalDocs === 1 ? 'project' : 'projects') : '件作品'}</span>
     </CollectionCover>
     <div className="project-toolbar">
-      <nav className="project-filters filters" aria-label={t('作品分类')}>
+      <ProjectFilters label={t('作品分类')} current={t(selected?.name ?? '全部作品')}>
         <Link href={href('/projects')} aria-current={!selected ? 'page' : undefined}>{t('全部')}</Link>
         {categories.docs.map(item => <Link key={item.id} href={href(archiveURL(item.slug))}
           aria-current={item.id === selected?.id ? 'page' : undefined}>{t(item.name)}</Link>)}
-      </nav>
+      </ProjectFilters>
       {projects.totalDocs > 0 && <ProjectViewSwitch en={en}/>}
     </div>
     <section className="project-grid" aria-label={t('作品列表')}>

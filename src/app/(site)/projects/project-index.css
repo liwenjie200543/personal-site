@@ -7,12 +7,15 @@
   border-bottom:1px solid var(--rule);
 }
 
+.project-filters button,.project-filters [popover] { display:none }
 .project-toolbar .filters { margin:0; min-width:0; gap:0 clamp(20px,3vw,34px) }
 .project-toolbar .filters:last-child { grid-column:1/-1 }
 .project-toolbar .filters a {
   position:relative;
   max-width:100%;
+  min-width:24px;
   min-height:62px;
+  overflow-wrap:anywhere;
   padding:5px 0;
   border-radius:0;
   font-size:.95rem;
@@ -72,7 +75,85 @@
 
   .project-toolbar .filters { gap:0 clamp(10px,3vw,20px) }
   .project-toolbar .filters a { min-height:46px; font-size:.85rem }
-  .project-view label { width:34px; height:32px }
+  .project-view label { width:46px; height:46px }
+
+  @supports selector(:popover-open) {
+    .project-toolbar { border-bottom:0 }
+    .project-filters button {
+      display:flex;
+      align-items:center;
+      gap:6px;
+      min-height:44px;
+      min-width:0;
+      border-radius:7px;
+      outline-offset:2px;
+      text-align:left;
+      font-size:.95rem;
+      font-weight:700;
+      line-height:1.45;
+    }
+    .project-filters button span {
+      display:-webkit-box;
+      -webkit-box-orient:vertical;
+      -webkit-line-clamp:2;
+      text-wrap:balance;
+      overflow:hidden;
+      overflow-wrap:anywhere;
+    }
+    .project-filters button svg { flex:none; color:var(--accent) }
+    .project-filters button svg:last-child { color:var(--muted) }
+    .project-filters:has(:popover-open) button svg:last-child { transform:rotate(180deg) }
+    @media (prefers-reduced-motion:no-preference) {
+      .project-filters button svg:last-child { transition:transform .16s ease }
+    }
+    .project-toolbar .filters > a { display:none }
+    .project-filters :popover-open {
+      display:grid;
+      position:fixed;
+      inset:auto auto calc(16px + env(safe-area-inset-bottom)) 16px;
+      width:max-content;
+      min-width:min(13rem,100vw - 40px);
+      max-width:min(22rem,100vw - 40px);
+      max-height:60dvh;
+      margin:0;
+      padding:7px;
+      border:1px solid var(--rule);
+      border-radius:12px;
+      color:var(--ink);
+      background:var(--paper);
+      box-shadow:0 8px 28px #122c461a;
+      overflow-y:auto;
+      overscroll-behavior:contain;
+    }
+    @supports (position-area:bottom span-right) {
+      .project-filters :popover-open {
+        inset:auto;
+        position-area:bottom span-right;
+        position-try-fallbacks:flip-block;
+        position-try-order:most-height;
+        place-self:start;
+        margin-top:4px;
+        max-height:min(60dvh,100% - 16px);
+      }
+    }
+    .project-toolbar .filters a {
+      width:100%;
+      gap:12px;
+      padding:8px 14px;
+      border-radius:8px;
+      line-height:1.45;
+      font-size:.95rem;
+    }
+    .project-toolbar .filters a:hover { background:var(--surface) }
+    .project-toolbar .filters a:focus-visible { outline-offset:-2px }
+    .project-toolbar .filters a[aria-current=page] { background:var(--wash); color:var(--accent) }
+    .project-toolbar .filters a::after { content:none }
+    .project-toolbar .filters a[aria-current=page]::before {
+      content:"✓" / "";
+      order:1;
+      margin-inline-start:auto;
+    }
+  }
 }
 
 .project-grid .project-empty {
