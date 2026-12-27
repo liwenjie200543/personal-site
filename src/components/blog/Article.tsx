@@ -15,6 +15,7 @@ import { ArticleOutline, ReadingTools } from './ArticleOutline'
 import { PostPrint } from './PostPrint'
 import { ReadingScrollRegion } from './ReadingScrollRegion'
 import { ImageZoom } from './ImageZoom'
+import { ImageViewer } from './ImageViewer'
 import { MermaidDiagram } from './MermaidDiagram'
 import './blog.css'
 
@@ -105,5 +106,6 @@ export async function Article({post,preview,older,newer}: Props) {
         </div>
       </div>
     </article>
+    <ImageViewer en={en}/>
   </main>
 }

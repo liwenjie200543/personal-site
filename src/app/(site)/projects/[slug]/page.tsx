@@ -11,6 +11,7 @@ import { ProjectTides } from '@/components/projects/ProjectTides'
 import { getCMS } from '@/lib/public-content'
 import { imageModel, postCardModel } from '@/lib/content-adapter'
 import { ImageZoom } from '@/components/blog/ImageZoom'
+import { ImageViewer } from '@/components/blog/ImageViewer'
 import { pageMetadata } from '@/lib/page-metadata'
 import { readProject, readProjectArticles } from '@/lib/project-queries'
 import '../projects.css'
@@ -107,5 +108,6 @@ export default async function ProjectDetail({ params }: PageProps) {
     {!!articles.length && <CaseSection title={t('相关文章')}>
       {articles.map(postCardModel).map(post => <PostRow key={post.id} post={post} />)}
     </CaseSection>}
+    {(cover || screenshots.length > 0) && <ImageViewer en={en}/>}
   </main>
 }

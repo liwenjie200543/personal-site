@@ -113,37 +113,6 @@
       }
     })
   })
-  document.querySelectorAll('.zoom-link').forEach(trigger => {
-    trigger.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-      event.preventDefault()
-      const dialog = document.createElement('dialog')
-      dialog.className = 'image-dialog'
-      dialog.setAttribute('aria-label', text('图片查看器', 'Image viewer'))
-      const toolbar = document.createElement('div'); toolbar.className = 'image-toolbar'
-      const image = document.createElement('img'); image.src = trigger.href; image.alt = trigger.querySelector('img')?.alt || ''
-      const status = document.createElement('span'); status.setAttribute('aria-live', 'polite')
-      let scale = 1
-      const update = () => {
-        image.style.width = scale * 100 + '%'; image.style.maxWidth = 'none'
-        status.textContent = scale * 100 + '%'; less.disabled = scale === 1; more.disabled = scale === 3
-      }
-      const less = button('−', () => { scale = Math.max(1, scale - .5); update() })
-      less.setAttribute('aria-label', text('缩小', 'Zoom out'))
-      const more = button('+', () => { scale = Math.min(3, scale + .5); update() })
-      more.setAttribute('aria-label', text('放大', 'Zoom in'))
-      const close = button(text('关闭', 'Close'), () => dialog.close()); close.className = 'image-close'
-      toolbar.append(less, status, more, close)
-      const viewport = document.createElement('div'); viewport.className = 'image-viewport'; viewport.tabIndex = 0
-      viewport.setAttribute('role', 'region'); viewport.setAttribute('aria-label', text('图片，可滚动查看', 'Image, scroll to explore'))
-      viewport.append(image)
-      const caption = document.createElement('p'); caption.className = 'image-caption'; caption.textContent = image.alt
-      dialog.append(toolbar, viewport, caption)
-      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close() })
-      dialog.addEventListener('close', () => { dialog.remove(); trigger.focus() })
-      document.body.append(dialog); update(); dialog.showModal()
-    })
-  })
   document.querySelectorAll('.calendar-scroll img').forEach(image => {
     const failure = () => {
       const message = document.createElement('p'); message.setAttribute('role', 'status')

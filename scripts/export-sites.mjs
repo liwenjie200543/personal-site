@@ -118,7 +118,9 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
    themeToggle?.removeAttribute('data-state');
    for(const button of doc.querySelectorAll('.theme-button,.copy-control button,.menu-toggle,.search-trigger'))button.disabled=true;
    const navigation=doc.querySelector('.navigation-shell');if(navigation){navigation.dataset.ready='false';navigation.dataset.open='false';navigation.querySelector('button')?.setAttribute('aria-expanded','false');}
-   doc.querySelectorAll('.image-dialog').forEach(dialog=>dialog.remove());
+   if(doc.querySelector('.zoom-link')){
+    const viewer=doc.createElement('script');viewer.src='/image-viewer.js';viewer.type='module';doc.head.append(viewer);
+   }
    doc.querySelectorAll('.blog-code pre,.lexical-table-container').forEach(region=>region.tabIndex=0);
    doc.querySelectorAll('.mermaid-canvas').forEach((canvas,i)=>{if(diagramThemes.light?.[i])canvas.innerHTML='<div class="diagram-light">'+diagramThemes.light[i]+'</div><div class="diagram-dark">'+diagramThemes.dark[i]+'</div>';});
    return '<!doctype html>'+doc.documentElement.outerHTML;
@@ -138,6 +140,8 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
  await save('search.json',await read('/search.json'));
  const search=await readFile(join(repoRoot,'src/components/search/search.js'),'utf8');
  await save('search.js',search+'\nattachSearch(document.querySelector(".site-search"));\n');
+ const viewer=await readFile(join(repoRoot,'src/components/blog/image-viewer.js'),'utf8');
+ await save('image-viewer.js',viewer+'\nattachViewer(document.querySelector(".image-dialog"));\n');
  await save('404.html',await captureNotFound(page,origin,allStyles));
  await save('en/404.html',await captureNotFound(page,origin,allStyles,'en'));
  const report={routes:[...done],pages:done.size,images:assets.size,exportedAt:new Date().toISOString()};await save('export-report.json',JSON.stringify(report,null,2));return report;
