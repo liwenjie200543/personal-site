@@ -209,18 +209,61 @@ for (const retry of [false, true]) {
   })
 }
 
-test('leaving an article dismisses its manual copy dialog', async t => {
+test('leaving an article dismisses manual copies from the article and footer', async t => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
   t.after(() => browser.close())
   const page = await browser.newPage({ baseURL: process.env.SITE_URL, viewport: { width: 375, height: 812 } })
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
   await page.goto('/blog')
   await expect(page.getByRole('button', { name: '深色模式' })).toBeEnabled()
-  await page.locator('a[href="/blog/draft-to-publication"]').click()
-  await page.getByRole('button', { name: '复制代码', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: '手动复制代码' })).toBeVisible()
-  await page.goBack()
-  await expect(page).toHaveURL(/\/blog$/)
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: '博客', exact: true })).toBeVisible()
+  for (const label of ['复制代码', '复制邮箱']) {
+    await page.locator('a[href="/blog/draft-to-publication"]').click()
+    await expect(page.getByRole('button', { name: '复制代码', exact: true })).toBeEnabled()
+    await page.getByRole('button', { name: label, exact: true }).click()
+    await expect(page.getByRole('dialog', { name: '手动' + label })).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/blog$/)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: '博客', exact: true })).toBeVisible()
+  }
 })
+
+for (const action of ['another copy', 'going back']) {
+  test('a late clipboard denial cannot open a dialog after ' + action, async t => {
+    const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+    t.after(() => browser.close())
+    const page = await browser.newPage({ baseURL: process.env.SITE_URL })
+    await page.goto('/blog')
+    await expect(page.getByRole('button', { name: '深色模式' })).toBeEnabled()
+    await page.locator('a[href="/blog/draft-to-publication"]').click()
+    const code = page.getByRole('button', { name: '复制代码', exact: true })
+    await expect(code).toBeEnabled()
+    await page.evaluate(() => {
+      let first = true
+      Object.defineProperty(navigator, 'clipboard', { value: {
+        async writeText() {
+          if (first) {
+            first = false
+            await new Promise<void>(resolve => addEventListener('deny-copy', () => resolve(), { once: true }))
+          }
+          throw new DOMException('Denied', 'NotAllowedError')
+        },
+      } })
+    })
+    await page.getByRole('button', { name: '复制邮箱', exact: true }).click()
+    if (action === 'going back') {
+      await page.goBack()
+      await expect(page.getByRole('heading', { name: '博客', exact: true })).toBeVisible()
+    } else {
+      await code.click()
+      await expect(page.getByRole('dialog', { name: '手动复制代码' })).toBeVisible()
+    }
+    await page.evaluate(() => dispatchEvent(new Event('deny-copy')))
+    if (action === 'another copy') {
+      await expect(page.getByRole('textbox')).toHaveValue(await page.locator('article pre').innerText())
+      await page.keyboard.press('Escape')
+      await expect(code).toBeFocused()
+    }
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+}
