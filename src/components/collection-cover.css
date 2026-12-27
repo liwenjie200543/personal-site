@@ -38,8 +38,8 @@
   gap:8px;
 }
 .cover-meta { flex-wrap:wrap; color:var(--muted); margin-top:16px; gap:8px 18px; font-size:.95rem; font-weight:550 }
-.cover-meta a,.cover-parent a { color:var(--accent); font-weight:650 }
-.cover-parent { margin-bottom:14px; font-size:.88rem }
+.cover-meta a,.cover-parent a { min-height:44px; color:var(--accent); font-weight:650 }
+.cover-parent { max-width:100%; margin-bottom:4px; font-size:.88rem }
 .collection-cover a:hover { text-decoration:underline }
 .cover-meta svg,.cover-parent svg { width:17px; height:17px; flex:none }
 @media(max-width:740px) {
@@ -58,8 +58,31 @@
 @media(max-width:540px) {
   .collection-cover { padding-right:50% }
   .cover-meta { flex-direction:column; align-items:flex-start; gap:6px }
-  .cover-meta a { min-height:28px }
-  .cover-parent { font-size:.8rem; margin-bottom:8px }
+}
+.blog-archive { container:archive / inline-size }
+:where(.blog-archive) .collection-cover { padding-block:clamp(10px,1.8vw,23px) }
+.blog-archive .collection-cover h1 { text-wrap:balance; padding-inline-end:.26em }
+.blog-archive .collection-cover h1::after { margin-inline-end:-.26em }
+.blog-archive .collection-cover h1:lang(zh) { letter-spacing:.01em }
+.blog-archive .collection-cover a:focus-visible { outline-offset:1px }
+.blog-archive .cover-meta,.blog-archive .cover-meta > * { max-width:100% }
+.blog-archive .cover-meta { margin-top:10px; gap:2px 16px }
+@container archive (max-width:42rem) {
+  .collection-cover { padding:6px 31% 6px 19px }
+  .collection-cover h1 { font-size:clamp(1.65rem,8.2cqi,2.45rem) }
+  .cover-painting {
+    left:39%;
+    background-position:65% center;
+    mask-image:linear-gradient(to right,transparent,#0001 35%,#000 86%);
+  }
+  .cover-parent { font-size:.84rem }
+  .cover-meta { font-size:.86rem }
+  .cover-meta > * { gap:6px }
+}
+@container archive (max-width:17rem) {
+  .collection-cover { padding-inline:0; background:none; box-shadow:none; border-radius:0; overflow:visible }
+  .cover-painting { display:none }
+  .collection-cover h1 { font-size:1.5rem }
 }
 @media(forced-colors:active) {
   .cover-painting { display:none }
