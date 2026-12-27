@@ -155,9 +155,11 @@ test('visitor controls preserve native navigation and support keyboard and touch
   const allowed = await browser.newPage({ baseURL, permissions: ['clipboard-read', 'clipboard-write'] })
   await allowed.goto(article)
   const share = allowed.getByRole('button', { name: '复制分享链接', exact: true })
+  await expect(share).toBeEnabled()
   for (const sentinel of ['first write', 'second write']) {
     await allowed.evaluate((value) => navigator.clipboard.writeText(value), sentinel)
     await share.focus()
+    await expect(share).toBeFocused()
     await allowed.keyboard.press('Enter')
     await expect
       .poll(() => allowed.evaluate(() => navigator.clipboard.readText()))
@@ -206,3 +208,19 @@ for (const retry of [false, true]) {
     await expect(retry ? share : code).toBeFocused()
   })
 }
+
+test('leaving an article dismisses its manual copy dialog', async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ baseURL: process.env.SITE_URL, viewport: { width: 375, height: 812 } })
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await page.goto('/blog')
+  await expect(page.getByRole('button', { name: '深色模式' })).toBeEnabled()
+  await page.locator('a[href="/blog/draft-to-publication"]').click()
+  await page.getByRole('button', { name: '复制代码', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: '手动复制代码' })).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/blog$/)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: '博客', exact: true })).toBeVisible()
+})
