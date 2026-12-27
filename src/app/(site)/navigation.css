@@ -12,6 +12,7 @@
 }
 @media (max-height:540px) {
   .mast { position:static }
+  body:has(.menu-toggle[aria-expanded=true]) { overflow-anchor:none }
 }
 .mast-inner {
   container:mast / inline-size;
