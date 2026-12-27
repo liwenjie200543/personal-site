@@ -9,10 +9,10 @@ const destinations = [
   { href: '/blog', label: '阅读博客', english: 'Read the blog' },
 ]
 
-export function MissingPageStyles() {
+export function MissingPageStyles({ precedence }: { precedence?: string }) {
   // The same stylesheet must be available inside the standalone no-script response.
   // eslint-disable-next-line @next/next/no-css-tags
-  return <link rel="stylesheet" href="/missing-page.css" />
+  return <link rel="stylesheet" href="/missing-page.css" precedence={precedence} />
 }
 
 export function MissingPage({ en = false }: { en?: boolean }) {

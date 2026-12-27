@@ -8,5 +8,5 @@ export async function generateMetadata() {
 
 export default async function NotFound() {
   const { en } = await getSiteLanguage()
-  return <><MissingPageStyles /><MissingPage en={en} /></>
+  return <><MissingPageStyles precedence="site" /><MissingPage en={en} /></>
 }
