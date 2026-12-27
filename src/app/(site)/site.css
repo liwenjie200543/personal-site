@@ -204,13 +204,47 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 .footer-contact > a { margin-top:.3rem }
 .copy-control { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:.4em }
 .copy-control [role=status] { font-size:.85em }
-.copy-dialog { position:fixed; inset:0; margin:auto; width:min(32rem,calc(100% - 2rem)); max-height:85vh; overflow:auto; padding:1.4rem; border:1px solid var(--rule); border-radius:12px; background:var(--surface); color:var(--ink); text-align:start; font-size:1rem; line-height:1.6 }
+html:has(.copy-dialog[open]) { overflow:hidden; overscroll-behavior:none; scrollbar-gutter:stable }
+.copy-dialog {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  width:min(30rem,calc(100% - 2rem));
+  max-height:calc(100dvh - 2rem);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:clamp(1rem,4vw,1.5rem);
+  border:1px solid var(--rule);
+  border-radius:16px;
+  background:var(--paper);
+  color:var(--ink);
+}
 .copy-dialog::backdrop { background:#0e182a90 }
-.copy-dialog h2 { margin:0 0 .5rem; font-size:1.3rem }
-.copy-dialog p { margin:0 0 .8rem }
-.copy-dialog textarea { display:block; width:100%; padding:.6rem; border:1px solid var(--rule); background:var(--paper); color:var(--ink); font:1rem/1.5 var(--mono); resize:vertical }
+.copy-dialog h2 { margin-bottom:.6rem; font-size:1.35rem }
+.copy-dialog p { font-size:.9375rem; line-height:1.65; margin-bottom:1rem; color:var(--muted) }
+.copy-dialog textarea {
+  display:block;
+  width:100%;
+  field-sizing:content;
+  min-height:4.75rem;
+  max-height:min(40dvh,20rem);
+  padding:.75rem;
+  border:1px solid var(--rule);
+  border-radius:8px;
+  outline-offset:1px;
+  background:var(--surface);
+  color:var(--ink);
+  font:1rem/1.5 var(--mono);
+  resize:vertical;
+}
 .copy-dialog form { margin-top:.85rem; text-align:end }
-.copy-dismiss { padding:.4rem .9rem; border-radius:6px; color:var(--inverse); background:var(--button) }
+.copy-dismiss { min-height:44px; padding:0 1.3rem; border-radius:10px; color:var(--inverse); background:var(--button); font-weight:680 }
+.copy-dismiss:hover { color:var(--inverse); background:color-mix(in srgb,var(--button) 85%,var(--ink)) }
+@media(max-height:480px) {
+  .copy-dialog { padding:1rem }
+  .copy-dialog h2,.copy-dialog p { margin-bottom:.5rem }
+  .copy-dialog textarea { max-height:32dvh }
+}
 
 @media(max-width:940px) {
   .wrap { width:calc(100% - 64px) }
