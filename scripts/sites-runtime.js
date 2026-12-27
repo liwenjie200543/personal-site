@@ -12,6 +12,12 @@
     location.replace(legacy.pathname.replace(/\/$/, '') + '/page/' + legacy.searchParams.get('page') + legacy.hash)
     return
   }
+  const filters = document.querySelector('.project-filters')
+  filters?.addEventListener('focusout', event => {
+    if (event.relatedTarget && !filters.contains(event.relatedTarget)) {
+      filters.querySelector('[popover]')?.hidePopover?.()
+    }
+  })
   document.querySelectorAll('.project-view input').forEach(input => {
     try {
       if (localStorage.getItem(input.name) === input.value) input.checked = true
