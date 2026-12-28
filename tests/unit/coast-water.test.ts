@@ -6,7 +6,6 @@ test('the sea keeps moving at a lower resolution only after sustained slow trans
   let now = 0
   t.mock.method(performance, 'now', () => now)
 
-  // Stand in for the GPU so a slow CI machine cannot influence the measured costs.
   const surface = Object.assign(new EventTarget(), { width: 0, height: 0 })
   const gl = new Proxy({
     canvas: surface,

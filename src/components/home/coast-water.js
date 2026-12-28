@@ -155,7 +155,7 @@ function createMesh(gl) {
   gl.generateMipmap(gl.TEXTURE_2D)
   gl.enable(gl.DEPTH_TEST)
   const fullWidth = 1740
-  let maxWidth = fullWidth, slowCopies
+  let maxWidth = fullWidth, netOverruns
   let outputWidth, outputHeight
   return {
     render(ctx, scene) {
@@ -165,7 +165,7 @@ function createMesh(gl) {
         outputWidth = ctx.canvas.width
         outputHeight = ctx.canvas.height
         maxWidth = fullWidth
-        slowCopies = undefined
+        netOverruns = undefined
       }
       const w = Math.min(outputWidth, maxWidth)
       const h = Math.round(w * 143 / width)
@@ -190,11 +190,10 @@ function createMesh(gl) {
       ctx.drawImage(canvas, 0, 2, w, h - 2, left, 314, width, 143)
       const elapsed = performance.now() - start
       ctx.restore()
-      // Ignore buffer setup. Each copy within a 30 Hz frame cancels one overrun.
-      if (resized || slowCopies === undefined) slowCopies = 0
-      else if (elapsed > 1000 / 30) slowCopies++
-      else slowCopies = Math.max(0, slowCopies - 1)
-      if (slowCopies === 5) {
+      if (resized || netOverruns === undefined) netOverruns = 0
+      else if (elapsed > 1000 / 30) netOverruns++
+      else netOverruns = Math.max(0, netOverruns - 1)
+      if (netOverruns === 5) {
         if (maxWidth === fullWidth && w > 1) maxWidth = Math.round(w / 2)
         else this.dispose()
       }
