@@ -5,6 +5,7 @@ precision highp float;
 uniform float time;
 uniform vec2 eye;
 uniform vec2 crop;
+uniform float columns;
 out vec3 world;
 out vec3 normal;
 out float height;
@@ -24,7 +25,7 @@ void main() {
   int row = gl_VertexID % 2 + gl_InstanceID;
   float t = float(row) / 104.0;
   float z = 1320.0 / (0.45 + 173.0 * t * t);
-  float x = crop.x + (float(col) / 196.0 * 1.10 - 0.05) * crop.y;
+  float x = crop.x + (float(col) / columns * 1.10 - 0.05) * crop.y;
   vec2 p = vec2((x - 605.0) * z / 660.0 + eye.x, eye.y - z);
   vec3 wave = vec3(0);
   vec2 slope = vec2(0);
@@ -141,7 +142,7 @@ function createMesh(gl) {
   gl.useProgram(program)
   const location = name => gl.getUniformLocation(program, name)
   const clock = location('time'), eye = location('eye'), crop = location('crop')
-  const night = location('night'), ripple = location('touch')
+  const night = location('night'), ripple = location('touch'), columns = location('columns')
   const texture = gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D, texture)
   const noise = new Uint8Array(256 * 256 * 2)
@@ -154,32 +155,58 @@ function createMesh(gl) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, 256, 256, 0, gl.RG, gl.UNSIGNED_BYTE, noise)
   gl.generateMipmap(gl.TEXTURE_2D)
   gl.enable(gl.DEPTH_TEST)
+  const fullWidth = 1740
+  const fullColumns = 196
+  let maxWidth = fullWidth, netOverruns
+  let outputWidth, outputHeight
   return {
     render(ctx, scene) {
-      if (gl.isContextLost()) return false
+      if (!maxWidth || gl.isContextLost()) return false
       const { time, viewX, viewY, left, width, touch } = scene
-      const w = Math.min(ctx.canvas.width, 1740)
+      if (outputWidth !== ctx.canvas.width || outputHeight !== ctx.canvas.height) {
+        outputWidth = ctx.canvas.width
+        outputHeight = ctx.canvas.height
+        maxWidth = fullWidth
+        netOverruns = undefined
+      }
+      const w = Math.min(outputWidth, maxWidth)
       const h = Math.round(w * 143 / width)
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w
-        canvas.height = h
+      if (!w || h <= 2 || !Number.isFinite(h)) return false
+      const resized = canvas.width !== w || canvas.height !== h
+      if (resized) {
+        if (canvas.width !== w) canvas.width = w
+        if (canvas.height !== h) canvas.height = h
         gl.viewport(0, 0, w, h)
       }
+      const columnCount = maxWidth === fullWidth ? fullColumns : fullColumns / 2
       gl.uniform1f(clock, time)
       gl.uniform2f(eye, viewX * .72, viewY * .38)
       gl.uniform2f(crop, left, width)
+      gl.uniform1f(columns, columnCount)
       gl.uniform1i(night, scene.night)
       gl.uniform3f(ripple, touch.x, touch.z, time - touch.time)
       gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT)
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 394, 104)
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (columnCount + 1) * 2, 104)
       // Discard the fractional row beyond the far edge of the mesh.
       ctx.save()
       ctx.globalAlpha = .86
+      const start = performance.now()
       ctx.drawImage(canvas, 0, 2, w, h - 2, left, 314, width, 143)
+      const elapsed = performance.now() - start
       ctx.restore()
+      if (resized || netOverruns === undefined) netOverruns = 0
+      else if (elapsed > 1000 / 30) netOverruns++
+      else netOverruns = Math.max(0, netOverruns - 1)
+      if (netOverruns === 5) {
+        if (maxWidth === fullWidth && w > 1) maxWidth = Math.round(w / 2)
+        else this.dispose()
+      }
       return true
     },
     dispose() {
+      if (!maxWidth) return
+      maxWidth = 0
+      gl.useProgram(null)
       gl.deleteTexture(texture)
       gl.deleteProgram(program)
     },
