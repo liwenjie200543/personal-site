@@ -7,10 +7,14 @@ test('the sea keeps moving at a lower resolution only after sustained slow trans
   t.mock.method(performance, 'now', () => now)
 
   const surface = Object.assign(new EventTarget(), { width: 0, height: 0 })
+  let mesh = { vertices: 0, rows: 0 }
   const gl = new Proxy({
     canvas: surface,
     getProgramParameter: () => true,
     isContextLost: () => false,
+    drawArraysInstanced(_mode: number, _first: number, vertices: number, rows: number) {
+      mesh = { vertices, rows }
+    },
   }, {
     get: (target, key) => Reflect.get(target, key) ?? (() => undefined),
   })
@@ -41,9 +45,12 @@ test('the sea keeps moving at a lower resolution only after sustained slow trans
   }
 
   for (const cost of [130, 3, 2, 60, 4, 5, 70, 2]) assert.equal(paint(cost), 1440)
+  const full = mesh
   let detail = 1440
   for (let i = 0; i < 12 && detail === 1440; i++) detail = paint(50)
   assert.ok(detail > 0 && detail < 1440, 'reduce the water buffer and keep drawing waves')
+  assert.ok(mesh.vertices > 0 && mesh.vertices < full.vertices, 'submit fewer vertices per wave row')
+  assert.equal(mesh.rows, full.rows)
   for (let i = 0; i < 24; i++) assert.equal(paint(5), detail)
 
   canvas.width = 390
@@ -54,6 +61,7 @@ test('the sea keeps moving at a lower resolution only after sustained slow trans
   assert.ok(phoneDetail > 0 && phoneDetail < 390)
   canvas.width = 1440
   assert.equal(paint(5), 1440, 'avoid stretching the phone buffer across a larger viewport')
+  assert.deepEqual(mesh, full)
 
   for (let i = 0; i < 28; i++) paint(55)
   assert.equal(paint(5), 0, 'stop copying when even the smaller surface blocks the animation')
