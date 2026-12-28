@@ -154,15 +154,26 @@ function createMesh(gl) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, 256, 256, 0, gl.RG, gl.UNSIGNED_BYTE, noise)
   gl.generateMipmap(gl.TEXTURE_2D)
   gl.enable(gl.DEPTH_TEST)
+  const fullWidth = 1740
+  let maxWidth = fullWidth, slowCopies
+  let outputWidth, outputHeight
   return {
     render(ctx, scene) {
-      if (gl.isContextLost()) return false
+      if (!maxWidth || gl.isContextLost()) return false
       const { time, viewX, viewY, left, width, touch } = scene
-      const w = Math.min(ctx.canvas.width, 1740)
+      if (outputWidth !== ctx.canvas.width || outputHeight !== ctx.canvas.height) {
+        outputWidth = ctx.canvas.width
+        outputHeight = ctx.canvas.height
+        maxWidth = fullWidth
+        slowCopies = undefined
+      }
+      const w = Math.min(outputWidth, maxWidth)
       const h = Math.round(w * 143 / width)
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w
-        canvas.height = h
+      if (!w || h <= 2 || !Number.isFinite(h)) return false
+      const resized = canvas.width !== w || canvas.height !== h
+      if (resized) {
+        if (canvas.width !== w) canvas.width = w
+        if (canvas.height !== h) canvas.height = h
         gl.viewport(0, 0, w, h)
       }
       gl.uniform1f(clock, time)
@@ -175,11 +186,24 @@ function createMesh(gl) {
       // Discard the fractional row beyond the far edge of the mesh.
       ctx.save()
       ctx.globalAlpha = .86
+      const start = performance.now()
       ctx.drawImage(canvas, 0, 2, w, h - 2, left, 314, width, 143)
+      const elapsed = performance.now() - start
       ctx.restore()
+      // Ignore buffer setup. Each copy within a 30 Hz frame cancels one overrun.
+      if (resized || slowCopies === undefined) slowCopies = 0
+      else if (elapsed > 1000 / 30) slowCopies++
+      else slowCopies = Math.max(0, slowCopies - 1)
+      if (slowCopies === 5) {
+        if (maxWidth === fullWidth && w > 1) maxWidth = Math.round(w / 2)
+        else this.dispose()
+      }
       return true
     },
     dispose() {
+      if (!maxWidth) return
+      maxWidth = 0
+      gl.useProgram(null)
       gl.deleteTexture(texture)
       gl.deleteProgram(program)
     },
