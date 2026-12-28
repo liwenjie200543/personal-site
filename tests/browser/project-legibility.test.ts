@@ -75,3 +75,25 @@ test('phone visitors get a full touch target for project details and source link
     }
   }
 })
+
+test('tabbing through a compact project keeps the focus outline on screen', async t => {
+  const page = await openPage(t)
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/projects')
+  await page.evaluate(async () => {
+    document.documentElement.style.fontSize = '200%'
+    await document.fonts.ready
+  })
+  await page.getByRole('radio', { name: '紧凑列表' }).check()
+  const first = page.locator('.project-entry').first()
+  await first.locator('.project-visual').focus()
+  for (const link of await first.locator('.project-copy a').all()) {
+    await page.keyboard.press('Tab')
+    const visible = await link.evaluate(node => {
+      const style = getComputedStyle(node)
+      const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+      return node.matches(':focus-visible') && node.getBoundingClientRect().bottom + ring <= innerHeight + 1
+    })
+    assert.ok(visible, 'The focus outline should fit below ' + await link.innerText())
+  }
+})
