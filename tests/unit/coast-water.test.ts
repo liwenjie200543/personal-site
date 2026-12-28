@@ -26,10 +26,11 @@ test('the sea keeps moving at a lower resolution only after sustained slow trans
   assert.ok(ocean)
   const scene = { time: 0, viewX: 0, viewY: 0, left: 0, width: 1210, night: false, touch: { x: 0, z: 0, time: -10 } }
 
+  const canvas = { width: 1440 }
   const paint = (cost: number) => {
     let copiedWidth = 0
     ocean.render({
-      canvas: { width: 1440 },
+      canvas,
       save() {},
       restore() {},
       drawImage(source: HTMLCanvasElement) {
@@ -46,7 +47,16 @@ test('the sea keeps moving at a lower resolution only after sustained slow trans
   assert.ok(detail > 0 && detail < 1440, 'reduce the water buffer and keep drawing waves')
   for (let i = 0; i < 24; i++) assert.equal(paint(5), detail)
 
-  for (let i = 0; i < 20; i++) paint(55)
+  canvas.width = 390
+  assert.equal(paint(120), 390)
+  assert.equal(paint(4), 390)
+  let phoneDetail = 390
+  for (let i = 0; i < 12 && phoneDetail === 390; i++) phoneDetail = paint(50)
+  assert.ok(phoneDetail > 0 && phoneDetail < 390)
+  canvas.width = 1440
+  assert.equal(paint(5), 1440, 'avoid stretching the phone buffer across a larger viewport')
+
+  for (let i = 0; i < 28; i++) paint(55)
   assert.equal(paint(5), 0, 'stop copying when even the smaller surface blocks the animation')
   ocean.dispose()
 })
