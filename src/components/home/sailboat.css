@@ -1,9 +1,9 @@
 .on-water {
   position:absolute;
-  left:55%;
-  bottom:12%;
+  left:57.5%;
+  bottom:min(4.6vw,84px);
   transform:translate(-50%,26%);
-  width:clamp(136px,13vw,228px);
+  width:clamp(90px,11.5vw,228px);
   visibility:hidden;
   user-select:none;
 }
@@ -51,14 +51,4 @@
 }
 @media (max-height:540px) {
   .sailboat { scroll-margin-top:calc(2.5rem + 16px) }
-}
-@media (max-width:1100px) {
-  .on-water { left:56%; width:13.5vw }
-}
-@media (min-width:741px) and (max-width:940px) {
-  .on-water { left:58.5% }
-}
-@media (max-width:740px) {
-  .on-water { left:27%; bottom:calc(var(--landscape) * .125); width:clamp(94px,27vw,145px) }
-  .sailboat-hint { transform:translate(max(-50%,-17vw),calc(-100% - 8px)) }
 }

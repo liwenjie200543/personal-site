@@ -2,14 +2,18 @@
 .hero {
   --coast:url('/images/coast-day.webp');
   --sky:light-dark(#fbf8f0,#081630);
+  --coast-limit:47vw;
+  --landscape:clamp(210px,63vw,max(340px,32vw));
+  container:hero / inline-size;
   position:relative;
   display:grid;
   align-items:center;
   isolation:isolate;
   background:var(--sky);
-  padding:clamp(44px,4.6vw,76px) 0;
+  padding-inline:max(0px,50% - 600px);
   min-height:clamp(450px,36vw,630px);
 }
+.hero > .wrap { padding-block:clamp(44px,4.6vw,76px) }
 :root[data-theme=dark] .hero { --coast:url('/images/coast-night.webp') }
 @media(prefers-color-scheme:dark) {
   :root:not([data-theme=light]) .hero { --coast:url('/images/coast-night.webp') }
@@ -17,11 +21,14 @@
 .coast-view {
   position:absolute;
   z-index:-1;
-  inset:0;
+  inset:auto 0 0;
+  height:min(100%,var(--coast-limit));
   container-type:size;
   overflow:hidden;
   pointer-events:none;
-  mask-image:linear-gradient(to right,#0003,#0006 30%,#000 56%);
+  --haze:linear-gradient(to right,#0003,#0006 30%,#000 56%);
+  mask-image:var(--haze),linear-gradient(to top,#000 calc(var(--coast-limit) - 64px),transparent var(--coast-limit));
+  mask-composite:intersect;
 }
 .coast-picture {
   position:absolute;
@@ -40,6 +47,7 @@
   /* Let the painted haze soften the waterline behind the introduction. */
   mask-image:linear-gradient(to right,transparent 16%,#0002 33%,#000 51%);
 }
+.sailboat,.coast-motion { scroll-margin-bottom:16px }
 .coast-motion:not([hidden]) {
   display:grid;
   place-items:center;
@@ -67,7 +75,7 @@
   word-spacing:.03em;
 }
 .hero-title span { color:light-dark(#ce612f,#ffb376); margin-left:.025em }
-.hero-role { font-weight:700; font-size:clamp(1.15rem,1.75vw,1.46rem); line-height:1.5; letter-spacing:-.01em }
+.hero-role { font-weight:700; font-size:clamp(1.15rem,1.75vw,1.46rem); line-height:1.5; letter-spacing:-.01em; text-wrap:balance }
 .hero-description { max-width:26em; margin-top:13px; color:light-dark(#344e65,#cfdfef); font-size:1.02rem; line-height:1.95; text-wrap:pretty }
 .hero-links,.hero-socials,.hero-socials a { display:flex; align-items:center; flex-wrap:wrap }
 .hero-links { gap:12px 20px; margin-top:30px }
@@ -75,33 +83,34 @@
 .hero-links .secondary:hover { background:var(--card) }
 .hero-socials { gap:4px; font-size:.9rem }
 .hero-socials::before { content:""; width:1px; height:24px; background:currentColor; opacity:.2; margin-right:10px }
-.hero-socials a { justify-content:center; gap:6px; min-width:42px; min-height:42px; border-radius:8px }
+.hero-socials a { justify-content:center; gap:6px; min-width:44px; min-height:44px; border-radius:8px }
 .hero-socials .site-icon { width:22px; height:22px }
 
 .home-section { padding:42px 0 50px }
 .home > div:has(.home-section) + div .home-section { border-top:1px solid var(--rule) }
-.section-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:26px }
-.section-heading h2 { display:flex; align-items:center; gap:13px }
-.section-heading > a { flex:none; font-size:.925rem; font-weight:600; color:var(--accent); padding:6px 0 }
+.section-heading { display:flex; align-items:center; flex-wrap:wrap; gap:4px 1rem; margin-bottom:26px }
+.section-heading h2 { display:flex; align-items:center; gap:13px; max-width:100% }
+.section-heading > a { margin-inline-start:auto; min-height:44px; font-size:.925rem; font-weight:600; color:var(--accent); padding:6px 0 }
 .section-heading > a:hover { text-decoration:underline }
 .section-heading + .post-entry { padding-top:0 }
 .home-section > .post-entry:last-child { padding-bottom:0 }
 
 @media(min-width:1900px) {
   .coast-picture { top:85%; translate:0 -85% }
-  .coast-view { mask-image:linear-gradient(to right,#0002 26%,#0005 44%,#000 62%) }
+  .coast-view { --haze:linear-gradient(to right,#0002 26%,#0005 44%,#000 62%) }
 }
 @media(max-width:1199px) {
-  .coast-view { mask-image:linear-gradient(to right,#0001 16%,#0004 39%,#000 61%) }
+  .coast-view { --haze:linear-gradient(to right,#0001 16%,#0004 39%,#000 61%) }
   .coast-scene { mask-image:linear-gradient(to right,transparent 14%,#0002 26%,#000 41%) }
-  .hero-links { gap:12px }
+  .hero-links { column-gap:8px }
   .hero-socials::before { display:none }
   .hero-socials { gap:0 }
 }
 @media(max-width:940px) {
-  .hero { padding:36px 0; min-height:410px }
-  .coast-picture { width:116%; height:100% }
-  .coast-view { mask-image:linear-gradient(to right,#0001 10%,#0004 42%,#000 59%) }
+  .hero { min-height:410px }
+  .hero > .wrap { padding-block:36px }
+  .hero .on-water { left:60% }
+  .coast-view { --haze:linear-gradient(to right,#0001 10%,#0004 42%,#000 59%) }
   .hero-copy { max-width:51% }
   .hero-description { font-size:.95rem }
   .hero-title { margin-bottom:14px }
@@ -109,16 +118,14 @@
   .hero-actions { gap:.6rem }
   .hero-actions a { padding:.6rem .9rem }
 }
-@media(max-width:740px) {
-  .hero {
-    --landscape:clamp(210px,63vw,340px);
-    padding:36px 0 max(calc(var(--landscape) - 25px),calc(132px + 2.25rem));
-  }
-  .coast-picture { width:max(100%,264.77cqh); height:auto; top:auto; bottom:0; translate:none }
+@container hero (max-width:46.25rem) {
+  .hero > .wrap { padding-block:36px max(calc(var(--landscape) - 25px),calc(150px + 2.25rem)) }
+  .hero .on-water { left:25%; bottom:calc(var(--landscape) * .16); width:clamp(90px,27vw,max(145px,12vw)) }
+  .hero .sailboat-hint { transform:translate(max(-50%,-15vw),calc(-100% - 8px)) }
+  .coast-picture { top:auto; bottom:0; translate:none }
   .coast-scene { mask-image:none }
   .coast-motion:not([hidden]) { bottom:10px; right:16% }
   .coast-view {
-    inset:auto 0 0;
     height:var(--landscape);
     mask-image:linear-gradient(transparent,#000 39%);
   }
@@ -126,14 +133,16 @@
   .hero-greeting,.hero-links,.hero-actions,.hero-socials { justify-content:center }
   .hero-greeting { font-size:.95rem; gap:10px }
   .hero-avatar { width:30px; height:30px }
-  .hero-title { font-size:clamp(3.7rem,16.8vw,5rem); margin:10px 0 14px }
+  .hero-title { font-size:clamp(2.75rem,16.8vw,4.75rem); margin:10px 0 14px }
   .hero-description { margin:10px auto 0; font-size:.95rem; line-height:1.85; text-wrap:balance }
   .hero-links { margin-top:20px; gap:10px }
   .hero-actions a { font-size:.87rem; min-height:44px; padding:.5rem .82rem; gap:.4rem }
-  .hero-socials a { min-width:40px }
+  .hero-socials::before { display:none }
   .hero-socials .site-icon { width:20px; height:20px }
+}
+@media(max-width:740px) {
   .home-section { padding:30px 0 38px }
-  .section-heading { margin-bottom:18px; gap:.65rem }
+  .section-heading { margin-bottom:18px; column-gap:.65rem }
   .section-heading h2 { gap:10px; font-size:1.35rem }
   .section-heading .pixel-icon { width:24px; height:24px }
   .section-heading > a { font-size:.85rem }
@@ -148,7 +157,6 @@
   :lang(en) .section-heading h2 { font-size:1.08rem; gap:7px }
   :lang(en) .section-heading > a { font-size:.78rem; gap:4px }
   .hero-links { gap:6px }
-  .hero-links .hero-socials a { min-width:36px }
 }
 @media(prefers-reduced-motion:no-preference) {
   .hero-copy { animation:arrive .44s ease-out both }
