@@ -15,27 +15,43 @@
   cursor:grab;
   -webkit-user-select:none;
   touch-action:pan-y pinch-zoom;
+  scroll-margin-top:calc(2.5rem + 128px);
   border-radius:48%;
 }
 .sailboat[data-ready=true] { visibility:visible }
-.on-water span {
+.sailboat[data-dragging] { cursor:grabbing }
+.sailboat:focus-visible { outline-offset:-2px }
+.sailboat-hint {
   position:absolute;
   top:0;
   left:50%;
-  transform:translate(-50%,-105%);
-  padding:3px 11px;
+  transform:translate(max(-50%,-3vw),calc(-100% - 9px));
+  width:max-content;
+  padding:4px 9px;
   color:#fff;
-  background:#102b46df;
-  border-radius:16px;
-  font-size:.78rem;
+  background:#102b46ed;
+  border:1px solid #ffffff4d;
+  border-radius:.9em;
+  font-size:.8rem;
+  line-height:1.2;
+  text-align:center;
   white-space:nowrap;
   pointer-events:none;
 }
-@media (hover:hover) {
-  .sailboat:hover:not(:active) + span { visibility:visible }
+.sailboat-hint b { display:none; justify-content:center; gap:.25em; color:#ffd587 }
+.sailboat-degrees { min-width:3.1em; font-variant-numeric:tabular-nums; color:#fff }
+.sailboat-hint small { display:none; font-size:.94em; color:#c9e1f2 }
+.sailboat:is([data-hover]:hover,:focus-visible,[data-dragging]) + .sailboat-hint { visibility:visible }
+.sailboat:is(:focus-visible,[data-dragging]) + .sailboat-hint > span { display:none }
+.sailboat:is(:focus-visible,[data-dragging]) + .sailboat-hint b { display:flex }
+.sailboat:focus-visible:not([data-dragging]) + .sailboat-hint small { display:block }
+@media (forced-colors:active) {
+  .sailboat-hint { border-color:CanvasText }
+  .sailboat:focus-visible { outline-color:Highlight }
 }
-.sailboat:focus-visible + span { visibility:visible }
-.sailboat:active { cursor:grabbing }
+@media (max-height:540px) {
+  .sailboat { scroll-margin-top:calc(2.5rem + 16px) }
+}
 @media (max-width:1100px) {
   .on-water { left:56%; width:13.5vw }
 }
@@ -44,4 +60,5 @@
 }
 @media (max-width:740px) {
   .on-water { left:27%; bottom:calc(var(--landscape) * .125); width:clamp(94px,27vw,145px) }
+  .sailboat-hint { transform:translate(max(-50%,-17vw),calc(-100% - 8px)) }
 }
