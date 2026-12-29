@@ -20,7 +20,7 @@ export async function HeroSection({ profile, primary }: { profile: ProfileModel;
             <p>{en ? 'Hi, I’m' : knownName ? '你好，我是李文杰' : '你好，我是'}</p>
           </div>
           <Heading className="hero-title">
-            {knownName ? 'Li Wenjie' : t(profile.name)}<span aria-hidden="true">.</span>
+            {!en && knownName ? 'Li Wenjie' : t(profile.name)}<span aria-hidden="true">.</span>
           </Heading>
           {profile.role && <p className="hero-role">{t(profile.role)}</p>}
           {(profile.tagline || profile.bio) && (
