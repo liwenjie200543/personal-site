@@ -83,6 +83,25 @@ test('touch turns the boat without covering the mobile links', async t => {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 })
 
+test('tabbing to the boat keeps its heading in view on a short landscape screen', async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({
+    baseURL: process.env.SITE_URL, viewport: { width: 844, height: 390 }, reducedMotion: 'reduce',
+  })
+  await page.goto('/en')
+  const boat = page.getByRole('slider', { name: 'Sailboat heading' })
+  await expect(boat).toBeVisible()
+  await page.evaluate(async () => {
+    document.documentElement.style.fontSize = '200%'
+    await document.fonts.ready
+  })
+  await page.locator('.hero-links a').last().focus()
+  await page.keyboard.press('Tab')
+  await expect(boat).toBeFocused()
+  await expect(page.locator('.on-water > [aria-hidden=true]')).toBeInViewport({ ratio: 1 })
+})
+
 test('the boat keeps drifting during a turn', async t => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
   t.after(() => browser.close())
