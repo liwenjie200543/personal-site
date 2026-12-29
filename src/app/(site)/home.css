@@ -46,8 +46,8 @@
   position:absolute;
   right:clamp(86px,10vw,184px);
   bottom:14px;
-  width:42px;
-  height:42px;
+  width:44px;
+  height:44px;
   padding:0;
   border-radius:50%;
   background:#08244291;
@@ -112,11 +112,11 @@
 @media(max-width:740px) {
   .hero {
     --landscape:clamp(210px,63vw,340px);
-    padding:36px 0 calc(var(--landscape) - 25px);
+    padding:36px 0 max(calc(var(--landscape) - 25px),calc(132px + 2.25rem));
   }
   .coast-picture { width:max(100%,264.77cqh); height:auto; top:auto; bottom:0; translate:none }
   .coast-scene { mask-image:none }
-  .coast-motion:not([hidden]) { bottom:10px; right:16%; width:38px; height:38px }
+  .coast-motion:not([hidden]) { bottom:10px; right:16% }
   .coast-view {
     inset:auto 0 0;
     height:var(--landscape);

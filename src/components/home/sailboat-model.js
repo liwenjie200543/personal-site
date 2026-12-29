@@ -3,6 +3,7 @@
 const { sin, cos, PI } = Math
 const rad = PI / 180
 const water = 151
+export const initialHeading = 24
 
 function draw(ctx, reflection, heading, time, night) {
   const yaw = (heading + 6 * sin(time * .57)) * rad
@@ -169,9 +170,10 @@ export function mountSailboat(canvas, signal) {
   const ctx = canvas.getContext('2d')
   const reflection = document.createElement('canvas').getContext('2d')
   if (!ctx || !reflection) return
-  const initial = 24
-  let heading = initial, seconds = 0, night = false, drag = null
   const group = canvas.parentElement
+  const degrees = group.querySelector('.sailboat-degrees')
+  let heading = Number(canvas.getAttribute('aria-valuenow'))
+  let seconds = 0, night = false, drag = null
 
   function render() {
     draw(ctx, reflection, heading, seconds, night)
@@ -179,29 +181,44 @@ export function mountSailboat(canvas, signal) {
 
   function rotate(value) {
     heading = Math.round(value)
+    const text = heading + '°'
     canvas.setAttribute('aria-valuenow', String(heading))
-    canvas.setAttribute('aria-valuetext', heading + '°')
+    canvas.setAttribute('aria-valuetext', text)
+    degrees.textContent = text
     render()
   }
+
+  function endDrag(event) {
+    if (!drag || (event.pointerId !== undefined && event.pointerId !== drag.id)) return
+    if (canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id)
+    drag = null
+    delete canvas.dataset.dragging
+  }
+
+  canvas.addEventListener('pointerenter', event => {
+    canvas.toggleAttribute('data-hover', event.pointerType !== 'touch')
+  }, { signal })
   canvas.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || drag) return
+    if (!event.isPrimary || event.button !== 0 || drag) return
     canvas.setPointerCapture(event.pointerId)
     drag = { id: event.pointerId, x: event.clientX, angle: heading }
+    canvas.dataset.dragging = 'true'
   }, { signal })
   canvas.addEventListener('pointermove', event => {
     if (event.pointerId !== drag?.id) return
     const delta = (event.clientX - drag.x) * 270 / canvas.clientWidth
     rotate(((drag.angle + delta) % 360 + 360) % 360)
   }, { signal })
-  canvas.addEventListener('lostpointercapture', event => {
-    if (event.pointerId !== drag?.id) return
-    drag = null
-  }, { signal })
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
+    canvas.addEventListener(type, endDrag, { signal })
+  }
+  window.addEventListener('blur', endDrag, { signal })
+  signal.addEventListener('abort', endDrag, { once: true })
   canvas.addEventListener('keydown', event => {
     const keys = {
       ArrowLeft: heading - 12, ArrowDown: heading - 12,
       ArrowRight: heading + 12, ArrowUp: heading + 12,
-      Home: 0, End: 360, Enter: initial,
+      Home: 0, End: 360, Enter: initialHeading,
     }
     if (!Object.hasOwn(keys, event.key)) return
     event.preventDefault()
@@ -218,12 +235,10 @@ export function mountSailboat(canvas, signal) {
     paint(scene) {
       night = scene.night
       seconds = scene.time
-      if (!drag) {
-        const across = 12 * sin(.49 * seconds) - 6 * scene.viewX
-        const lift = 1.6 * sin(1.74 * seconds) - scene.viewY
-        group.style.translate = across + '% ' + lift + '%'
-        group.style.scale = String(1 + .036 * sin(seconds * .35))
-      }
+      const across = 12 * sin(.49 * seconds) - 6 * scene.viewX
+      const lift = 1.6 * sin(1.74 * seconds) - scene.viewY
+      group.style.translate = across + '% ' + lift + '%'
+      group.style.scale = String(1 + .036 * sin(seconds * .35))
       render()
     },
   }

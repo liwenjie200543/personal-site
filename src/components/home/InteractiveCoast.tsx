@@ -2,7 +2,10 @@
 
 import { useEffect, useId, useRef } from 'react'
 import { mountCoast } from './coast.js'
+import { initialHeading } from './sailboat-model.js'
 import './sailboat.css'
+
+const initialDegrees = initialHeading + '°'
 
 export function InteractiveCoast({ en }: { en: boolean }) {
   const instructions = useId()
@@ -17,10 +20,14 @@ export function InteractiveCoast({ en }: { en: boolean }) {
     <div className="on-water">
       <canvas className="sailboat" width={180} height={204}
         role="slider" tabIndex={0} aria-valuemin={0} aria-valuemax={360}
-        aria-valuenow={24} aria-valuetext="24°"
+        aria-valuenow={initialHeading} aria-valuetext={initialDegrees}
         aria-label={en ? 'Sailboat heading' : '帆船朝向'}
         aria-describedby={instructions}/>
-      <span aria-hidden="true">↔ {en ? 'Drag to turn' : '左右拖动转向'}</span>
+      <span className="sailboat-hint" aria-hidden="true">
+        <span>↔ {en ? 'Drag to turn' : '左右拖动转向'}</span>
+        <b>← <span className="sailboat-degrees">{initialDegrees}</span> →</b>
+        <small>{en ? 'Enter resets' : '回车复位'}</small>
+      </span>
       <p id={instructions} hidden>{en ? 'Drag or use arrow keys to turn. Enter resets.' : '左右拖动或使用方向键转向，回车复位。'}</p>
     </div>
     <button className="coast-motion" type="button" hidden
