@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { chromium, expect } from '@playwright/test'
+
+test('the home page keeps the introduction and artwork legible as text grows', async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ baseURL: process.env.SITE_URL, reducedMotion: 'reduce' })
+  await page.goto('/en/about')
+  const name = await page.locator('h1').innerText()
+  await page.goto('/en')
+
+  await t.test('the English introduction uses the name on the about page', async () => {
+    await expect(page.locator('.hero-title')).toHaveAccessibleName(name)
+  })
+
+  await t.test('contact icons offer finger-sized targets on a small phone', async () => {
+    await page.setViewportSize({ width: 320, height: 760 })
+    const actions = page.locator('.hero-socials a')
+    await expect(actions.first()).toBeVisible()
+    const sizes = await actions.evaluateAll(links => links.map(link => Math.min(link.clientWidth, link.clientHeight)))
+    for (const size of sizes) assert.ok(size >= 44, `contact target is only ${size}px`)
+  })
+
+  await t.test('enlarged text leaves the painted scene in proportion on tablets', async () => {
+    for (const [width, size] of [[768, 100], [741, 200], [940, 155], [941, 200]]) {
+      await page.setViewportSize({ width, height: 900 })
+      const { ratio, overflow } = await page.locator('.coast-picture').evaluate(async (picture, size) => {
+        const root = document.documentElement
+        root.style.fontSize = size + '%'
+        await document.fonts.ready
+        const bounds = picture.getBoundingClientRect()
+        return { ratio: bounds.width / bounds.height, overflow: root.scrollWidth - root.clientWidth }
+      }, size)
+      assert.ok(Math.abs(ratio - 1210 / 457) < .01, `${width}px, ${size}% type, aspect ratio ${ratio}`)
+      assert.equal(overflow, 0)
+    }
+  })
+
+  await t.test('section titles leave room for the archive links in both languages', async () => {
+    await page.setViewportSize({ width: 320, height: 760 })
+    for (const path of ['/en', '/']) {
+      await page.goto(path)
+      const groups = page.locator('.section-heading:has(a)')
+      await expect(groups.first()).toBeVisible()
+      const sizes = await groups.evaluateAll(async groups => {
+        document.documentElement.style.fontSize = '200%'
+        await document.fonts.ready
+        return groups.map(group => {
+          const title = group.querySelector('h2')!
+          const link = group.querySelector('a')!.getBoundingClientRect()
+          const bounds = title.getBoundingClientRect()
+          return {
+            lines: Math.round(bounds.height / parseFloat(getComputedStyle(title).lineHeight)),
+            height: link.height,
+            overlaps: link.top < bounds.bottom && link.left < bounds.right,
+          }
+        })
+      })
+      for (const { lines, height, overlaps } of sizes) {
+        assert.ok(lines <= 2, `${path} heading took ${lines} lines`)
+        assert.ok(!overlaps, `${path} archive link overlaps the heading`)
+        assert.ok(height >= 44, `${path} archive target is ${height}px high`)
+      }
+    }
+  })
+})
