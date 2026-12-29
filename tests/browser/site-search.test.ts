@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
-import { chromium, expect } from '@playwright/test'
+import { test, type TestContext } from 'node:test'
+import { chromium, expect, type Page } from '@playwright/test'
 
 test('site search is on demand, keyboard accessible and language aware', async t => {
   const baseURL = process.env.SITE_URL
@@ -66,17 +66,27 @@ test('site search is on demand, keyboard accessible and language aware', async t
   await expect(noScript.locator('#site-navigation')).toBeVisible()
 })
 
-test('late results keep the page selected with the keyboard', async t => {
-  const baseURL = process.env.SITE_URL
-  assert.ok(baseURL)
+async function openPage(t: TestContext) {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
   t.after(() => browser.close())
-  const page = await browser.newPage({ baseURL, reducedMotion: 'reduce' })
+  return browser.newPage({ baseURL: process.env.SITE_URL, reducedMotion: 'reduce' })
+}
+
+async function holdIndex(page: Page, status: 200 | 503 = 200) {
   const gate = Promise.withResolvers<void>()
   await page.route('**/search.json', async route => {
     await gate.promise
-    await route.continue()
-  })
+    if (status === 503) await route.fulfill({ status })
+    else await route.continue()
+  }, { times: 1 })
+  return gate.resolve
+}
+
+test('late results keep the page selected with the keyboard', async t => {
+  const baseURL = process.env.SITE_URL
+  assert.ok(baseURL)
+  const page = await openPage(t)
+  const release = await holdIndex(page)
   await page.goto('/en/about')
   const trigger = page.getByRole('button', { name: 'Search this site' })
   const input = page.getByRole('combobox')
@@ -88,7 +98,7 @@ test('late results keep the page selected with the keyboard', async t => {
     await input.press('ArrowDown')
     await expect(page.getByRole('option', { selected: true })).toHaveAttribute('href', '/en/blog')
   } finally {
-    gate.resolve()
+    release()
   }
   await expect(page.getByRole('group', { name: 'Articles' })).toBeVisible()
   await input.press('Enter')
@@ -96,9 +106,7 @@ test('late results keep the page selected with the keyboard', async t => {
 })
 
 test('titles are searchable with grouped, fullwidth and compact numbers', async t => {
-  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
-  t.after(() => browser.close())
-  const page = await browser.newPage({ baseURL: process.env.SITE_URL, reducedMotion: 'reduce' })
+  const page = await openPage(t)
   await page.goto('/en/projects')
   await page.getByRole('button', { name: 'Search this site' }).click()
   const search = page.getByRole('dialog', { name: 'Search this site' })
@@ -113,14 +121,8 @@ test('titles are searchable with grouped, fullwidth and compact numbers', async 
 })
 
 test('failed search keeps the current page option and can reload without closing', async t => {
-  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
-  t.after(() => browser.close())
-  const page = await browser.newPage({ baseURL: process.env.SITE_URL, reducedMotion: 'reduce' })
-  const gate = Promise.withResolvers<void>()
-  await page.route('**/search.json', async route => {
-    await gate.promise
-    await route.fulfill({ status: 503 })
-  }, { times: 1 })
+  const page = await openPage(t)
+  const release = await holdIndex(page, 503)
   await page.goto('/en/about')
   const trigger = page.getByRole('button', { name: 'Search this site' })
   const input = page.getByRole('combobox')
@@ -131,7 +133,7 @@ test('failed search keeps the current page option and can reload without closing
     await input.press('ArrowUp')
     await expect(selected).toHaveAttribute('href', '/en/friends')
   } finally {
-    gate.resolve()
+    release()
   }
   await expect(dialog.getByRole('status')).toContainText('Unable to load')
   await expect(selected).toHaveAttribute('href', '/en/friends')
@@ -142,4 +144,35 @@ test('failed search keeps the current page option and can reload without closing
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
   await expect(page.getByRole('combobox', { includeHidden: true })).not.toHaveAttribute('aria-activedescendant')
+})
+
+test('a page link pressed before the index arrives still opens on release', async t => {
+  const page = await openPage(t)
+  const release = await holdIndex(page)
+  await page.goto('/en/about')
+  try {
+    await page.getByRole('button', { name: 'Search this site' }).click()
+    await page.getByRole('option', { name: 'Blog', exact: true }).hover()
+    await page.mouse.down()
+  } finally {
+    release()
+  }
+  await expect(page.getByRole('group', { name: 'Articles' })).toBeVisible()
+  await page.mouse.up()
+  await expect(page).toHaveURL(/\/en\/blog\/?$/)
+})
+
+test('wrapping back to the first result also brings the page heading into view', async t => {
+  const page = await openPage(t)
+  await page.setViewportSize({ width: 375, height: 475 })
+  await page.goto('/en/about')
+  await page.getByRole('button', { name: 'Search this site' }).click()
+  const input = page.getByRole('combobox')
+  await expect(page.getByRole('group', { name: 'Articles' })).toBeVisible()
+  await input.press('ArrowUp')
+  await expect(page.getByRole('option').last()).toHaveAttribute('aria-selected', 'true')
+  await input.press('ArrowDown')
+  const pages = page.getByRole('group', { name: 'Pages' })
+  await expect(pages.getByRole('option', { selected: true })).toHaveAttribute('href', '/en')
+  await expect(pages.getByText(/^Pages/)).toBeInViewport({ ratio: 1 })
 })
