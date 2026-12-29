@@ -65,3 +65,81 @@ test('site search is on demand, keyboard accessible and language aware', async t
   await expect(noScript.locator('.search-trigger')).toBeHidden()
   await expect(noScript.locator('#site-navigation')).toBeVisible()
 })
+
+test('late results keep the page selected with the keyboard', async t => {
+  const baseURL = process.env.SITE_URL
+  assert.ok(baseURL)
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ baseURL, reducedMotion: 'reduce' })
+  const gate = Promise.withResolvers<void>()
+  await page.route('**/search.json', async route => {
+    await gate.promise
+    await route.continue()
+  })
+  await page.goto('/en/about')
+  const trigger = page.getByRole('button', { name: 'Search this site' })
+  const input = page.getByRole('combobox')
+  try {
+    await expect(trigger).toBeEnabled()
+    await page.keyboard.press('Control+k')
+    await expect(input).toBeFocused()
+    await input.press('ArrowDown')
+    await input.press('ArrowDown')
+    await expect(page.getByRole('option', { selected: true })).toHaveAttribute('href', '/en/blog')
+  } finally {
+    gate.resolve()
+  }
+  await expect(page.getByRole('group', { name: 'Articles' })).toBeVisible()
+  await input.press('Enter')
+  await expect(page).toHaveURL(new URL('/en/blog', baseURL).href)
+})
+
+test('titles are searchable with grouped, fullwidth and compact numbers', async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ baseURL: process.env.SITE_URL, reducedMotion: 'reduce' })
+  await page.goto('/en/projects')
+  await page.getByRole('button', { name: 'Search this site' }).click()
+  const search = page.getByRole('dialog', { name: 'Search this site' })
+  const input = search.getByRole('combobox')
+  for (const query of ['1,920 cover', '1920 cover', '１９２０ cover', '354 像素', '354像素']) {
+    await input.fill(query)
+    await expect(search.getByRole('option', { selected: true }), query).toHaveAttribute('href', '/en/blog/responsive-cover-sizes')
+  }
+  await input.fill('no-match-here-82841162')
+  await expect(search.getByRole('option')).toHaveCount(0)
+  await expect(input).not.toHaveAttribute('aria-activedescendant')
+})
+
+test('failed search keeps the current page option and can reload without closing', async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ baseURL: process.env.SITE_URL, reducedMotion: 'reduce' })
+  const gate = Promise.withResolvers<void>()
+  await page.route('**/search.json', async route => {
+    await gate.promise
+    await route.fulfill({ status: 503 })
+  }, { times: 1 })
+  await page.goto('/en/about')
+  const trigger = page.getByRole('button', { name: 'Search this site' })
+  const input = page.getByRole('combobox')
+  const dialog = page.getByRole('dialog', { name: 'Search this site' })
+  const selected = dialog.getByRole('option', { selected: true })
+  try {
+    await trigger.click()
+    await input.press('ArrowUp')
+    await expect(selected).toHaveAttribute('href', '/en/friends')
+  } finally {
+    gate.resolve()
+  }
+  await expect(dialog.getByRole('status')).toContainText('Unable to load')
+  await expect(selected).toHaveAttribute('href', '/en/friends')
+  await dialog.getByRole('button', { name: /retry|try again/i }).click()
+  await expect(dialog.getByRole('group', { name: 'Projects' })).toBeVisible()
+  await expect(selected).toHaveAttribute('href', '/en/friends')
+  await expect(input).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await expect(page.getByRole('combobox', { includeHidden: true })).not.toHaveAttribute('aria-activedescendant')
+})
