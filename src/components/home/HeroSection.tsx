@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { ProfileModel } from '../../lib/content-models'
+import { profileName } from '../../lib/profile-name'
 import { getSiteLanguage } from '../../lib/site-language'
 import { Picture } from '../SiteContent'
 import { SiteIcon } from '../SiteIcon'
@@ -8,7 +9,7 @@ import { InteractiveCoast } from './InteractiveCoast'
 export async function HeroSection({ profile, primary }: { profile: ProfileModel; primary: boolean }) {
   const { t, href, en } = await getSiteLanguage()
   const Heading = primary ? 'h1' : 'h2'
-  const knownName = ['Wenjie Li', 'Li Wenjie', '李文杰'].includes(profile.name)
+  const { heading, greeting } = profileName(profile.name, { en, t })
   const email = en ? 'Email' : '邮箱'
 
   return (
@@ -17,10 +18,10 @@ export async function HeroSection({ profile, primary }: { profile: ProfileModel;
         <div className="hero-copy">
           <div className="hero-greeting">
             {profile.avatar && <Picture className="hero-avatar" media={profile.avatar} sizes="36px" eager={primary}/>}
-            <p>{en ? 'Hi, I’m' : knownName ? '你好，我是李文杰' : '你好，我是'}</p>
+            <p>{greeting}</p>
           </div>
           <Heading className="hero-title">
-            {!en && knownName ? 'Li Wenjie' : t(profile.name)}<span aria-hidden="true">.</span>
+            {heading}<span aria-hidden="true">.</span>
           </Heading>
           {profile.role && <p className="hero-role">{t(profile.role)}</p>}
           {(profile.tagline || profile.bio) && (

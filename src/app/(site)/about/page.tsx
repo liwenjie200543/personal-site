@@ -2,6 +2,7 @@ import { BookOpen, Code, Compass, FileText, GraduationCap, Heart, Telescope } fr
 import { Contacts, Picture } from '@/components/SiteContent'
 import { profileModel } from '@/lib/content-adapter'
 import { pageMetadata } from '@/lib/page-metadata'
+import { profileName } from '@/lib/profile-name'
 import { getProfile } from '@/lib/public-content'
 import { getSiteLanguage } from '@/lib/site-language'
 import './about.css'
@@ -9,8 +10,9 @@ import './about.css'
 export const generateMetadata = () => pageMetadata({ path: '/about', title: '关于' })
 
 export default async function About() {
-  const { t } = await getSiteLanguage()
+  const { t, en } = await getSiteLanguage()
   const profile = profileModel(await getProfile())
+  const { heading } = profileName(profile.name, { en, t })
   const { avatar, role, resumeURL, githubURL, email, linkedinURL } = profile
   const story = [
     { title: '个人简介', text: profile.bio || profile.tagline, icon: BookOpen },
@@ -28,7 +30,7 @@ export default async function About() {
       <header className="profile-cover" aria-label={t('关于')}>
         <div className="profile-identity">
           {avatar && <Picture className="profile-avatar" media={avatar} sizes="(max-width: 740px) 76px, 88px" eager/>}
-          <h1>{t(profile.name)}</h1>
+          <h1>{heading}</h1>
           {role && <p>{t(role)}</p>}
           {(githubURL || linkedinURL || email || resumeURL) && (
             <div className="profile-contact" role="group" aria-label={t('联系')}>
