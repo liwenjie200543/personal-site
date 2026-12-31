@@ -113,6 +113,37 @@ test(
       }
     })
 
+    await t.test('the mobile menu keeps focus in the drawer and the dashboard in place', async () => {
+      const mobile = await editorContext.newPage()
+      try {
+        await mobile.setViewportSize({ width: 375, height: 812 })
+        await mobile.goto('/admin')
+        await mobile.locator('.nav--nav-hydrated').waitFor({ state: 'attached' })
+        const open = mobile.getByRole('button', { name: 'Open Menu', exact: true })
+        await expect(open).toBeInViewport({ ratio: 1 })
+        await mobile.keyboard.press('Tab')
+        await expect(open).toBeFocused()
+        const target = await open.boundingBox()
+        assert.ok(target && target.width >= 44 && target.height >= 44)
+        await open.click()
+        const close = mobile.getByRole('button', { name: 'Close Menu', exact: true })
+        await expect(close).toBeFocused()
+        await expect(close).toBeInViewport({ ratio: 1 })
+        await mobile.keyboard.press('Tab')
+        const group = mobile.getByRole('button', { name: 'Collections', exact: true })
+        await expect(group).toBeFocused()
+        await expect(group).toBeInViewport({ ratio: 1 })
+        const layout = await mobile.getByRole('banner', { includeHidden: true }).evaluate(header => {
+          const { x, width } = header.getBoundingClientRect()
+          const { scrollWidth, clientWidth } = document.documentElement
+          return { x, width, overflow: scrollWidth - clientWidth }
+        })
+        expect(layout).toEqual({ x: 0, width: 375, overflow: 0 })
+      } finally {
+        await mobile.close()
+      }
+    })
+
     await t.test('autosave a new article, preview it privately and publish it', async () => {
       await editor.goto('/admin/collections/posts/create')
       await editor.locator('input[name=title]').fill('阅读验收 ' + token)
