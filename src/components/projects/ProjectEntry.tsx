@@ -15,6 +15,7 @@ export async function ProjectEntry({ project, heading: Heading = 'h3', eager = f
   const { t, href, en } = await getSiteLanguage()
   const { cover, status, category, stack } = project
   const title = t(project.title)
+  const sourceLabel = t('GitHub 源码')
   const url = href('/projects/' + encodeURIComponent(project.slug))
 
   return (
@@ -47,8 +48,8 @@ export async function ProjectEntry({ project, heading: Heading = 'h3', eager = f
           </Link>
           {project.demoURL && <a href={project.demoURL}>{t('在线体验')}<SiteIcon name="external"/></a>}
           {project.githubURL && (
-            <a aria-label={en ? title + ' on GitHub' : title + ' 的 GitHub 源码'} href={project.githubURL}>
-              <SiteIcon name="github"/>{t('GitHub 源码')}
+            <a aria-label={en ? sourceLabel + ' for ' + title : title + ' 的 ' + sourceLabel} href={project.githubURL}>
+              <SiteIcon name="github"/>{sourceLabel}
             </a>
           )}
         </div>
