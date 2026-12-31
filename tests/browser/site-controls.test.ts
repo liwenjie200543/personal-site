@@ -169,6 +169,49 @@ test('visitor controls preserve native navigation and support keyboard and touch
   }
 })
 
+test('email copying works by touch on the postcard and keeps the footer still on Enter', async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({
+    baseURL: process.env.SITE_URL, viewport: { width: 375, height: 812 }, hasTouch: true, reducedMotion: 'reduce',
+  })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText(value: string) { document.body.dataset.copied = value },
+    } })
+  })
+  await page.goto('/en/friends')
+  const postcard = page.getByRole('main')
+  const copy = postcard.getByRole('button', { name: 'Copy email' })
+  await expect(copy).toBeEnabled()
+  await copy.tap({ timeout: 5000 })
+  await expect(postcard.getByRole('status')).toHaveText('Copied')
+  const copied = await page.locator('body').getAttribute('data-copied')
+  await page.locator('body').evaluate(body => body.removeAttribute('data-copied'))
+
+  const footer = page.getByRole('contentinfo')
+  const button = footer.getByRole('button', { name: 'Copy email' })
+  await expect(button).toBeEnabled()
+  await button.focus()
+  const mail = footer.locator('a[href^="mailto:"]')
+  const href = await mail.getAttribute('href')
+  assert.ok(href)
+  const email = decodeURIComponent(href.slice(7).split('?')[0])
+  assert.equal(copied, email)
+  const address = await mail.boundingBox()
+  const start = await button.boundingBox()
+  assert.ok(address && start)
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  await page.keyboard.press('Enter')
+  await expect(footer.getByRole('status')).toContainText('Copied')
+  await expect(page.locator('body')).toHaveAttribute('data-copied', email)
+  await expect(button).toBeFocused()
+  assert.deepEqual(await mail.boundingBox(), address)
+  assert.deepEqual(await button.boundingBox(), start)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), height)
+  assert.ok(Math.min(start.width, start.height) >= 44)
+})
+
 for (const retry of [false, true]) {
   const scenario = retry ? 'manual copying can reopen immediately' : 'closing a manual copy does not reclaim keyboard focus'
   test(scenario, async t => {

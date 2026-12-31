@@ -33,8 +33,16 @@
 .postcard-copy > p { color:var(--muted); font-size:.94rem; display:flex; align-items:center; gap:.55rem }
 .postcard-contact { margin-top:8px; max-width:100%; font-size:.96rem }
 .postcard-contact > div { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; margin-top:19px }
-.postcard-contact .text-button { min-height:40px }
-.postcard-contact .copy-control { align-items:center }
+.postcard-contact .copy-control { display:grid; place-items:center }
+.postcard-contact .text-button { grid-area:1/1; min-height:44px; min-width:44px }
+.postcard-contact [role=status] { grid-area:1/1; pointer-events:none; color:var(--accent); font-size:.875rem; font-weight:650 }
+.postcard-contact .text-button:has(+ [role=status]:not(:empty)) {
+  color:transparent;
+  text-decoration:none;
+  transition:none;
+  forced-color-adjust:none;
+  outline-color:Highlight;
+}
 .friend-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:32px }
 .friend-list li {
   position:relative;

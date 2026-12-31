@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Moon, Sun } from 'lucide-react'
+import { Check, Moon, Sun } from 'lucide-react'
 import { ControlHint } from './ControlHint'
 import { SiteIcon } from './SiteIcon'
 import { attachCopy } from './copy.js'
@@ -40,8 +40,8 @@ export function CopyButton({ text, label, iconOnly = false, en = false }: { text
     <button type="button" ref={attachCopy} disabled className={iconOnly ? 'copy-icon' : 'text-button'}
       data-copy-text={text} data-copy-title={en ? label + ' manually' : '手动' + label}
       aria-label={iconOnly ? label : undefined} title={iconOnly ? label : undefined}>
-      {iconOnly ? <SiteIcon name="copy"/> : label}
+      {iconOnly ? <><SiteIcon name="copy"/><Check aria-hidden="true"/></> : label}
     </button>
-    <span role="status" data-copied={en ? 'Copied' : '已复制'}/>
+    <span role="status" className={iconOnly ? 'sr-only' : undefined} data-copied={en ? 'Copied' : '已复制'}/>
   </span>
 }
