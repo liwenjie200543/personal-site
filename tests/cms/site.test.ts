@@ -114,6 +114,73 @@ test(
       }
     })
 
+    await t.test('a phone author can read the full slug error after saving an invalid project', async () => {
+      const mobile = await editorContext.newPage()
+      const gate = Promise.withResolvers<void>()
+      try {
+        mobile.setDefaultTimeout(timeout)
+        await mobile.setViewportSize({ width: 390, height: 844 })
+        const createPath = '/admin/collections/projects/create'
+        await mobile.goto(createPath)
+        const title = mobile.locator('[data-form-ready="true"] input[name=title]')
+        await title.waitFor()
+        let refreshOK: boolean | undefined
+        await mobile.route(createPath, async route => {
+          const request = route.request()
+          if (refreshOK !== undefined || request.method() !== 'POST' || !request.postData()?.includes('"form-state"')) {
+            return route.continue()
+          }
+          const response = await route.fetch()
+          refreshOK = response.ok()
+          await gate.promise
+          await route.fulfill({ response })
+        })
+        await title.fill('Mobile project')
+        await mobile.locator('textarea[name=summary]').fill('A project with a space in its slug.')
+        const slugInput = mobile.locator('input[name=slug]')
+        await slugInput.fill('invalid slug')
+        await expect.poll(() => refreshOK).toBe(true)
+        const [response] = await Promise.all([
+          mobile.waitForResponse(res =>
+            res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/projects',
+          ),
+          save(mobile),
+        ])
+        expect(response.status()).toBe(400)
+        const [error] = (await response.json()).errors[0].data.errors
+        expect(error.path).toBe('slug')
+        expect(error.message).toMatch(/\S/)
+        const field = mobile.locator('.field-type:has(#field-slug)')
+        const message = field.getByText(error.message, { exact: true })
+        await expect(message).toBeVisible()
+
+        const releasedAt = await mobile.evaluate(() => performance.now())
+        gate.resolve()
+        await mobile.waitForFunction(
+          mark => performance.getEntriesByName(location.href, 'resource').some(entry =>
+            entry instanceof PerformanceResourceTiming && entry.initiatorType === 'fetch' && entry.responseEnd >= mark,
+          ),
+          releasedAt,
+        )
+        await mobile.evaluate(() => new Promise<void>(resolve => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        }))
+        await expect(message).toBeVisible()
+        await expect(message).toBeInViewport({ ratio: 1 })
+        const overflow = await message.evaluate(el => ({
+          x: el.scrollWidth - el.clientWidth,
+          y: el.scrollHeight - el.clientHeight,
+        }))
+        expect(overflow).toEqual({ x: 0, y: 0 })
+        await slugInput.fill('valid-slug')
+        await expect(message).toBeHidden()
+      } finally {
+        gate.resolve()
+        await mobile.unrouteAll({ behavior: 'wait' })
+        await mobile.close()
+      }
+    })
+
     await t.test('the mobile menu keeps focus in the drawer and the dashboard in place', async () => {
       const mobile = await editorContext.newPage()
       try {

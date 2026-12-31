@@ -1,0 +1,16 @@
+.field-error.tooltip {
+  display:block;
+  position:static;
+  transform:none;
+  max-width:none;
+  padding:0;
+  margin-bottom:6px;
+  background:transparent;
+  color:var(--theme-error-700);
+  font-size:max(14px,1rem);
+  line-height:1.45;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.field-error.tooltip::after { content:none }
+.field-error .tooltip-content { overflow:visible }
