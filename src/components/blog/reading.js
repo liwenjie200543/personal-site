@@ -47,7 +47,8 @@ export function attachReading(tools) {
       Math.abs(active.getBoundingClientRect().top - parseFloat(getComputedStyle(active).scrollMarginTop)) < 1
       ? active : null
 
-    tools.toggleAttribute('data-reading', window.scrollY > 100 && box.bottom > offset)
+    tools.toggleAttribute('data-reading',
+      window.scrollY > 100 && box.bottom > offset && main.getBoundingClientRect().bottom >= window.innerHeight)
     if (meter.ariaValueNow !== String(percent)) {
       meter.ariaValueNow = String(percent)
       meter.textContent = percent + '%'
