@@ -1,5 +1,6 @@
 import config from '@payload-config'
 import '@payloadcms/next/css'
+import '@/components/admin/field-errors.css'
 import '@/components/admin/navigation.css'
 import '@/components/admin/document-actions.css'
 import { RootLayout, handleServerFunctions } from '@payloadcms/next/layouts'
