@@ -116,13 +116,30 @@ test(
 
     await t.test('a phone author can read the full slug error after saving an invalid project', async () => {
       const mobile = await editorContext.newPage()
+      const gate = Promise.withResolvers<void>()
       try {
         mobile.setDefaultTimeout(timeout)
         await mobile.setViewportSize({ width: 390, height: 844 })
-        await mobile.goto('/admin/collections/projects/create')
+        const createPath = '/admin/collections/projects/create'
+        await mobile.goto(createPath)
         await mobile.locator('[data-form-ready="true"] input[name=title]').fill('Mobile project')
-        await mobile.locator('input[name=slug]').fill('invalid slug')
         await mobile.locator('textarea[name=summary]').fill('A project with a space in its slug.')
+        const slugInput = mobile.locator('input[name=slug]')
+        const invalidSlug = 'invalid slug'
+        let refreshReady = false
+        await mobile.route(createPath, async route => {
+          const request = route.request()
+          const body = request.postData()
+          if (refreshReady || request.method() !== 'POST' || !body?.includes('"form-state"') || !body.includes(invalidSlug)) {
+            return route.continue()
+          }
+          const response = await route.fetch()
+          refreshReady = true
+          await gate.promise
+          await route.fulfill({ response })
+        })
+        await slugInput.fill(invalidSlug)
+        await expect.poll(() => refreshReady).toBe(true)
         const [response] = await Promise.all([
           mobile.waitForResponse(res =>
             res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/projects',
@@ -136,13 +153,29 @@ test(
         const field = mobile.locator('.field-type:has(#field-slug)')
         const message = field.getByText(error.message, { exact: true })
         await expect(message).toBeVisible()
+
+        const refreshed = mobile.waitForResponse(res =>
+          res.request().method() === 'POST' && new URL(res.url()).pathname === createPath,
+        )
+        gate.resolve()
+        const refresh = await refreshed
+        expect(refresh.ok()).toBe(true)
+        await refresh.finished()
+        await mobile.evaluate(() => new Promise<void>(resolve => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        }))
+        await expect(message).toBeVisible()
         await expect(message).toBeInViewport({ ratio: 1 })
         const overflow = await message.evaluate(el => ({
           x: el.scrollWidth - el.clientWidth,
           y: el.scrollHeight - el.clientHeight,
         }))
         expect(overflow).toEqual({ x: 0, y: 0 })
+        await slugInput.fill('valid-slug')
+        await expect(message).toBeHidden()
       } finally {
+        gate.resolve()
+        await mobile.unrouteAll({ behavior: 'wait' })
         await mobile.close()
       }
     })
