@@ -149,8 +149,10 @@ test(
       await editor.goto('/admin/collections/posts/create')
       await editor.locator('input[name=title]').fill('阅读验收 ' + token)
       await editor.locator('input[name=slug]').fill(slug)
-      await editor.locator('textarea[name=summary]').fill('浏览器验收摘要')
-      await editor.locator('[contenteditable=true][role=textbox]').fill('这段文字来自 Lexical 编辑器。')
+      const summary = editor.locator('textarea[name=summary]')
+      const body = editor.locator('[contenteditable=true][role=textbox]')
+      await summary.fill('浏览器验收摘要')
+      await body.fill('这段文字来自 Lexical 编辑器。')
       await editor.locator('#field-category input[role=combobox]').click()
       await editor.getByRole('option', { name: '技术实践', exact: true }).click()
       const draftQuery = () =>
@@ -166,13 +168,40 @@ test(
       expect((await visitor.request.get('/blog/' + slug)).status()).toBe(404)
       const previewLink = editor.getByRole('link', { name: 'Preview', exact: true })
       await expect(previewLink).toHaveAttribute('href', previewPath)
-      const [preview] = await Promise.all([
-        editor.waitForEvent('popup'),
-        previewLink.click(),
-      ])
-      await expect(preview.locator('.blog-prose')).toContainText('这段文字来自 Lexical 编辑器。')
-      await preview.close()
-      await editor.getByRole('button', { name: 'Publish changes', exact: true }).click()
+      const publish = editor.getByRole('button', { name: 'Publish changes', exact: true })
+      const actions = editor.locator('.doc-controls__popup').getByRole('button')
+      const desktop = editor.viewportSize()!
+      const largeType = await editor.addStyleTag({ content: 'html { font-size: 200% !important }' })
+      try {
+        await editor.setViewportSize({ width: 320, height: 680 })
+        await body.evaluate(el => el.scrollIntoView({ block: 'center' }))
+        for (const control of [previewLink, publish, actions]) {
+          await expect(control).toBeInViewport({ ratio: 1 })
+          const target = await control.evaluate(el => {
+            const { left, right, top, width, height } = el.getBoundingClientRect()
+            const reachable = [left + 2, left + width / 2, right - 2].every(x =>
+              el.contains(document.elementFromPoint(x, top + height / 2)),
+            )
+            return { width, height, reachable, overflow: el.scrollWidth - el.clientWidth }
+          })
+          expect(Math.min(target.width, target.height), control.toString()).toBeGreaterThanOrEqual(44)
+          expect(target.overflow, control.toString()).toBeLessThanOrEqual(1)
+          expect(target.reachable, control.toString()).toBe(true)
+        }
+        assert.ok(await summary.evaluate(el => {
+          const { fontSize, lineHeight } = getComputedStyle(el)
+          return lineHeight === 'normal' || parseFloat(lineHeight) >= parseFloat(fontSize)
+        }), 'summary lines must not overlap')
+        const [preview] = await Promise.all([editor.waitForEvent('popup'), previewLink.click()])
+        await expect(preview.locator('.blog-prose')).toContainText('这段文字来自 Lexical 编辑器。')
+        await preview.close()
+        await publish.click()
+      } finally {
+        await largeType.evaluate(style => {
+          style.parentNode?.removeChild(style)
+        })
+        await editor.setViewportSize(desktop)
+      }
       await poll(
         async () =>
           (
