@@ -22,6 +22,21 @@ test('the home page keeps the introduction and artwork legible as text grows', a
     for (const size of sizes) assert.ok(size >= 44, `contact target is only ${size}px`)
   })
 
+  await t.test('the default English name fits on one line at 200% text', { skip: name !== 'Wenjie Li' }, async () => {
+    const heading = page.getByRole('heading', { name, exact: true })
+    for (const width of [375, 390]) {
+      await page.setViewportSize({ width, height: 812 })
+      const { lines, overflow } = await heading.evaluate(async title => {
+        document.documentElement.style.fontSize = '200%'
+        await document.fonts.ready
+        const lines = Math.round(title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight))
+        return { lines, overflow: title.scrollWidth - title.clientWidth }
+      })
+      assert.equal(lines, 1, `${width}px, ${name} took ${lines} lines`)
+      assert.equal(overflow, 0, `${width}px, ${name} overflowed by ${overflow}px`)
+    }
+  })
+
   await t.test('enlarged text leaves the painted scene in proportion on tablets', async () => {
     for (const [width, size] of [[768, 100], [741, 200], [940, 155], [941, 200]]) {
       await page.setViewportSize({ width, height: 900 })
