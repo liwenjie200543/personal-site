@@ -39,6 +39,30 @@ test('primary navigation returns to the current language homepage', async t => {
   }
 })
 
+test('pages load only the active painting until the visitor switches themes', async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const scenes = { '/en/projects': 'harbour', '/en/blog': 'journal', '/en/friends': 'postbox' }
+  for (const [path, scene] of Object.entries(scenes)) {
+    const day = `/images/${scene}.webp`
+    const night = `/images/${scene}-night.webp`
+    for (const [colorScheme, first, next] of [['dark', night, day], ['light', day, night]] as const) {
+      const page = await browser.newPage({ baseURL: process.env.SITE_URL, colorScheme })
+      const loaded = new Map<string, boolean>()
+      page.on('request', request => loaded.set(new URL(request.url()).pathname, false))
+      page.on('response', response => loaded.set(new URL(response.url()).pathname, response.ok()))
+      await page.goto(path)
+      const theme = page.getByRole('button', { name: 'Dark mode' })
+      await expect(theme).toBeEnabled()
+      assert.equal(loaded.get(first), true, `${path} should load ${first}`)
+      assert.equal(loaded.has(next), false, `${path} requested ${next} before the switch`)
+      await theme.click()
+      await expect.poll(() => loaded.get(next), { message: `${path} should load ${next}` }).toBe(true)
+      await page.close()
+    }
+  }
+})
+
 test('the current project filter remains visible in forced colors', async (t) => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
   t.after(() => browser.close())
