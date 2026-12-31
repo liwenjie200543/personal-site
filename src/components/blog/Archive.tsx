@@ -8,12 +8,18 @@ import { getCMS } from '../../lib/public-content'
 import { archivePage, readArchive, type ArchiveFilter } from '../../lib/blog-queries'
 import { ArrowLeft, BookOpen, Rss } from 'lucide-react'
 import { CollectionCover } from '../CollectionCover'
+import { SiteIcon } from '../SiteIcon'
 import { PostRow } from './PostRow'
 import { postCardModel } from '../../lib/content-adapter'
 import './blog.css'
 
 type Collection = 'categories' | 'tags'
 type Props = { term?: { collection: Collection; slug: string }; page?: string | string[] }
+
+const emptyMessages = {
+  category: '这个分类下还没有文章。',
+  tags: '这个标签下还没有文章。',
+}
 
 function getArchive({ term, page: value }: Props) {
   const page = archivePage(value)
@@ -64,7 +70,21 @@ export async function Archive(props: Props) {
     </nav>
     {tags.docs.length > 0 && <nav className="tags archive-tags" aria-label={t('按标签浏览')}>{tags.docs.map(tag=><Link key={tag.id} href={href('/blog/tag/'+encodeURIComponent(tag.slug))} aria-current={term?.collection==='tags' && tag.slug===term.slug ? 'page' : undefined}>#{t(tag.name)}</Link>)}</nav>}
     <div className="archive-results">
-      {result.docs.length ? result.docs.map(postCardModel).map(post=><PostRow key={post.id} post={post} heading="h2"/>) : <p className="empty">{t('暂无已发布文章。')}</p>}
+      {result.docs.length ? result.docs.map(postCardModel).map(post=><PostRow key={post.id} post={post} heading="h2"/>) : (
+        <div className="archive-empty">
+          <svg aria-hidden="true" viewBox="0 0 144 64" width="144" height="64" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path fill="var(--pixel-mid)" d="M46 14q15 0 25 9v22Q59 36 42 36z"/>
+            <path fill="currentColor" d="M73 23q10-9 25-9l4 22q-17 0-29 9z"/>
+            <path stroke="var(--paper)" strokeWidth="1.5" d="M51 22q8 1 14 5m-15 0q9 1 15 5"/>
+            <path fill="#ed8948" d="M86 16q3-1 6-1l1 15-4-3-3 4z"/>
+            <path stroke="currentColor" strokeWidth="2" d="M39 22l-4 19q21-1 37 8 16-9 37-8l-4-19"/>
+            <path stroke="currentColor" strokeWidth="1.5" d="M76 7q7-1 11 3 3-6 10-6m9 9q4 0 6 3 2-4 7-4"/>
+            <path stroke="var(--pixel-mid)" d="M6 51c24-7 35 3 50 1s23 5 37 0 27 2 45-3M37 58c12-3 22 4 35 1s22 1 35-1"/>
+          </svg>
+          <p>{t(filter ? emptyMessages[filter.field] : '暂无已发布文章。')}</p>
+          {filter && <Link href={href('/blog')}>{t('查看全部文章')}<SiteIcon name="arrow"/></Link>}
+        </div>
+      )}
     </div>
     {result.totalPages > 1 && <nav className="blog-pages" aria-label={t('文章分页')}>
       {result.prevPage && <Link href={href(pageURL(result.prevPage))}>{t('上一页')}</Link>}
