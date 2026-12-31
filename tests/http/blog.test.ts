@@ -31,6 +31,18 @@ test('published archive, taxonomies, article navigation and authenticated previe
     file:{data:image,name:prefix+'.png',size:image.length,mimetype:'image/png'}})
   const get=(path:string, headers?:Record<string,string>)=>fetch(new URL(path,origin),{headers})
   try {
+    for(const [url,message,label,href] of [
+      ['/blog/category/'+prefix,'这个分类下还没有文章。','查看全部文章','/blog'],
+      ['/en/blog/tag/'+prefix,'No articles with this tag yet.','View all articles','/en/blog'],
+    ]){
+      const response=await get(url)
+      assert.equal(response.status,200,url)
+      assert.match(response.headers.get('content-type') || '',/^text\/html\b/i,url)
+      const html=(await response.text()).replace(/<(script|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,'')
+      assert.ok(html.replace(/<[^>]+>/g,'').includes(message),url+' '+message)
+      const links=Array.from(html.matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi))
+      assert.ok(links.some(([,target,text])=>target===href && text.replace(/<[^>]+>/g,'').trim()===label),url+' '+label)
+    }
     for(const suffix of ['older','draft','newer']) {
       const published=suffix!=='draft'
       const created=await cms.create({collection:'posts',draft:!published,data:{
