@@ -226,12 +226,15 @@ test(
       await editor.goto('/admin/collections/posts/' + post.id)
       const more = editor.getByRole('button', { name: 'More options', exact: true })
       await expect(more).toBeEnabled()
+      await expect(more).toHaveAttribute('aria-expanded', 'false')
       await more.press('Enter')
       const create = editor.getByRole('link', { name: 'Create New', exact: true })
       await expect(create).toBeFocused()
+      await expect(more).toHaveAttribute('aria-expanded', 'true')
       await editor.keyboard.press('Escape')
       await expect(create).toBeHidden()
       await expect(more).toBeFocused()
+      await expect(more).toHaveAttribute('aria-expanded', 'false')
     })
 
     await t.test('update the profile, create a friend, and verify mobile navigation', async () => {
