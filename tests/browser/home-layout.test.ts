@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chromium, expect } from '@playwright/test'
+import { chromium, expect, type Request } from '@playwright/test'
 
 test('the home page keeps the introduction and artwork legible as text grows', async t => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
@@ -84,5 +84,34 @@ test('the home page keeps the introduction and artwork legible as text grows', a
       return { width: paragraph.getBoundingClientRect().width, viewport: root.clientWidth }
     })
     assert.ok(width >= viewport * 2 / 3, `the story uses only ${width}px of ${viewport}px`)
+  })
+
+  await t.test('a first mobile visit downloads at most 64 KiB of self-hosted fonts', async () => {
+    const phone = await browser.newPage({
+      baseURL: process.env.SITE_URL, viewport: { width: 375, height: 812 }, isMobile: true,
+    })
+    const fonts: Request[] = []
+    phone.on('request', request => {
+      if (request.resourceType() === 'font') fonts.push(request)
+    })
+    await phone.goto('/en')
+    const failed = await phone.evaluate(async () => {
+      const faces = await document.fonts.ready
+      return [...faces].filter(face => face.status === 'error').map(face => face.family)
+    })
+
+    const origin = new URL(phone.url()).origin
+    let encodedBytes = 0
+    for (const font of fonts) {
+      const url = font.url()
+      assert.equal(new URL(url).origin, origin, `external font ${url}`)
+      const response = await font.response()
+      const failure = font.failure()?.errorText
+      assert.ok(!failure && response?.ok(), `font ${url} failed with ${failure ?? response?.status()}`)
+      encodedBytes += (await font.sizes()).responseBodySize
+    }
+    assert.deepEqual(failed, [], 'the browser could not load these fonts')
+    assert.ok(encodedBytes > 0, 'the first visit downloaded no font data')
+    assert.ok(encodedBytes <= 64 * 1024, `the first visit downloaded ${encodedBytes} bytes of fonts`)
   })
 })
