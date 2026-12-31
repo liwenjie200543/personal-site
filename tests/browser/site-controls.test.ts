@@ -169,11 +169,11 @@ test('visitor controls preserve native navigation and support keyboard and touch
   }
 })
 
-test('copy confirmation keeps the footer email and the focused button in place', async t => {
+test('email copying works by touch on the postcard and keeps the footer still on Enter', async t => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
   t.after(() => browser.close())
   const page = await browser.newPage({
-    baseURL: process.env.SITE_URL, viewport: { width: 375, height: 812 }, reducedMotion: 'reduce',
+    baseURL: process.env.SITE_URL, viewport: { width: 375, height: 812 }, hasTouch: true, reducedMotion: 'reduce',
   })
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: {
@@ -181,6 +181,14 @@ test('copy confirmation keeps the footer email and the focused button in place',
     } })
   })
   await page.goto('/en/friends')
+  const postcard = page.getByRole('main')
+  const copy = postcard.getByRole('button', { name: 'Copy email' })
+  await expect(copy).toBeEnabled()
+  await copy.tap({ timeout: 5000 })
+  await expect(postcard.getByRole('status')).toHaveText('Copied')
+  const copied = await page.locator('body').getAttribute('data-copied')
+  await page.locator('body').evaluate(body => body.removeAttribute('data-copied'))
+
   const footer = page.getByRole('contentinfo')
   const button = footer.getByRole('button', { name: 'Copy email' })
   await expect(button).toBeEnabled()
@@ -189,6 +197,7 @@ test('copy confirmation keeps the footer email and the focused button in place',
   const href = await mail.getAttribute('href')
   assert.ok(href)
   const email = decodeURIComponent(href.slice(7).split('?')[0])
+  assert.equal(copied, email)
   const address = await mail.boundingBox()
   const start = await button.boundingBox()
   assert.ok(address && start)
