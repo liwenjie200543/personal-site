@@ -1,5 +1,6 @@
 .friends-page { padding-top:clamp(28px,3.5vw,48px) }
 .postcard {
+  --postbox:url('/images/postbox.webp');
   position:relative;
   isolation:isolate;
   border:1px solid light-dark(#ebdfcc,#33465d);
@@ -8,13 +9,16 @@
   overflow:hidden;
   border-radius:22px;
 }
+:root[data-theme=dark] .postcard { --postbox:url('/images/postbox-night.webp') }
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme=light]) .postcard { --postbox:url('/images/postbox-night.webp') }
+}
 .postcard::before {
   content:"";
   position:absolute;
   z-index:-1;
   inset:0 0 0 37%;
-  --shade:light-dark(transparent,#07193138);
-  background:linear-gradient(var(--shade),var(--shade)),url('/images/postbox.webp') 62% center / cover;
+  background:var(--postbox) 62% center / cover;
   mask-image:linear-gradient(to right,transparent,#0003 13%,#000 43%);
 }
 .postcard-copy {
