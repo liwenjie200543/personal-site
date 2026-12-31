@@ -7,6 +7,7 @@ import { test } from 'node:test'
 import { getPayload } from 'payload'
 import sharp from 'sharp'
 import { paragraphs } from '../../src/lib/paragraphs'
+import { withHomeTransaction } from './home-transaction'
 
 test('publishing, relationships, global editing, friend visibility and media persist in PostgreSQL', async () => {
   const url = new URL(process.env.DATABASE_URL ?? '')
@@ -33,9 +34,11 @@ test('publishing, relationships, global editing, friend visibility and media per
     assert.equal((await cms.findByID({collection:'posts',id:draft.id,...edit,draft:true})).title,'待审版')
     const friend = await cms.create({collection:'friends',...edit,data:{name:prefix,url:'https://example.org',visible:false}})
     assert.equal((await cms.find({collection:'friends',...anonymous,where:{id:{equals:friend.id}}})).totalDocs,0)
-    await cms.updateGlobal({slug:'home-page',...edit,data:{projects:[project.id]}})
-    const home = await cms.findGlobal({slug:'home-page',...anonymous,depth:0})
-    assert.deepEqual(home.projects,[project.id])
+    await withHomeTransaction(cms, async homeCMS => {
+      await homeCMS.updateGlobal({slug:'home-page',...edit,data:{projects:[project.id]}})
+      const home = await homeCMS.findGlobal({slug:'home-page',...anonymous,depth:0})
+      assert.deepEqual(home.projects,[project.id])
+    })
     await assert.rejects(cms.updateGlobal({slug:'profile',...anonymous,data:{name:'anonymous'}}),{status:403})
     const data = await sharp({create:{width:8,height:8,channels:3,background:'#107481'}}).png().toBuffer()
     const media = await cms.create({collection:'media',...edit,data:{alt:'示例上传'},file:{data,name:prefix+'.png',mimetype:'image/png',size:data.length}})
