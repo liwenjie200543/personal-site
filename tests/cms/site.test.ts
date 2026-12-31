@@ -33,6 +33,7 @@ test(
     const password = randomUUID()
     const admin = await cms.create({ collection: 'users', data: { email, password } })
     const profile = await cms.findGlobal({ slug: 'profile', depth: 0 })
+    const displayName = ['Wenjie Li', 'Li Wenjie', '李文杰'].includes(profile.name) ? 'Li Wenjie' : profile.name
     const home = await cms.findGlobal({ slug: 'home-page', depth: 0 })
     t.after(async () => {
       try {
@@ -219,7 +220,7 @@ test(
         'https://example.org/',
       )
       await visitor.goto('/about')
-      await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(profile.name)
+      await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(displayName)
       await expect(visitor.getByRole('contentinfo').getByRole('link', friendLink)).toHaveAttribute(
         'href',
         'https://example.org/',
@@ -251,7 +252,6 @@ test(
         await cms.updateGlobal({ slug: 'home-page', data: { sections } })
         await visitor.goto('/')
         const introFirst = sections[0]?.kind === 'intro' && sections[0].visible
-        const displayName = ['Wenjie Li', 'Li Wenjie', '李文杰'].includes(profile.name) ? 'Li Wenjie' : profile.name
         const name = introFirst ? displayName : '首页'
         await expect(title).toHaveCount(1)
         await expect(title).toHaveAccessibleName(name)
