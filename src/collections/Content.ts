@@ -23,6 +23,7 @@ export const Tags = taxonomy('tags', '标签')
 export const Posts: CollectionConfig = {
   slug: 'posts', labels: { singular: '文章', plural: '文章' },
   admin: { useAsTitle: 'title', defaultColumns: ['title', '_status', 'publishedAt'],
+    components: { edit: { editMenuItems: ['/components/admin/PostMenuAccessibility#PostMenuAccessibility'] } },
     preview: doc => doc.id ? '/preview/posts/' + encodeURIComponent(String(doc.id)) : null },
   access: { ...publicRead, read: ({ req }) => req.user ? true : { _status: { equals: 'published' } }, readVersions: ({ req }) => Boolean(req.user) },
   versions: { drafts: { autosave: { interval: 1800 } }, maxPerDoc: 30 },
