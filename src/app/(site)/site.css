@@ -169,28 +169,20 @@ button,a,input,textarea,summary { -webkit-tap-highlight-color:transparent }
 .empty,.project-empty { padding:40px 24px; border:1px dashed var(--rule); border-radius:10px; color:var(--muted); text-align:center }
 
 /* Footer, contact controls and media */
-.footer { border-top:1px solid var(--rule); background:var(--surface); color:var(--muted); font-size:.875rem }
-.footer-grid { display:grid; grid-template-columns:1.3fr .8fr .8fr 1.2fr; gap:32px; padding:48px 0 }
-.footer-without-friends { grid-template-columns:1.5fr .8fr 1.2fr }
-.footer h2 { display:block; font:700 .95rem/1.5 var(--display); color:var(--ink); margin-bottom:14px }
-.footer-brand { margin-bottom:14px; font-size:1.15rem }
-.footer-copyright { border-top:1px solid var(--rule); padding-block:24px; text-align:center }
-.footer-copyright small { font-size:.85rem }
-.footer-intro p { max-width:28em; line-height:1.9 }
-.footer-list { list-style:none; margin:0; padding:0; display:grid; gap:5px }
-.footer a:hover { text-decoration:underline }
-.footer-list a,.footer-contact a { display:inline-flex; align-items:center; gap:.5rem; min-height:30px }
-.footer .contacts { display:grid; gap:5px }
-.footer .contact-email { display:flex; align-items:center; flex-wrap:wrap; gap:.25rem }
-.contacts { font-size:.9rem }
-.contacts a { text-decoration:underline }
-.contact-email { display:contents }
-.copy-icon { display:grid; place-items:center; width:28px; height:28px; border-radius:4px }
+.contact-email { display:flex; align-items:center; gap:6px; min-width:0; max-width:100% }
+.contact-email .copy-control { flex:none }
+.copy-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:8px }
+.copy-icon .lucide-check { display:none }
+.copy-icon:has(+ [role=status]:not(:empty)) {
+  color:var(--accent);
+  background:var(--wash);
+  .site-icon { display:none }
+  .lucide-check { display:block }
+}
 .text-button { color:var(--accent); font-size:.875rem; text-decoration:underline }
 .zoom-link { display:block; position:relative; cursor:zoom-in; border-radius:8px }
 .zoom-hint { position:absolute; right:12px; bottom:12px; background:var(--paper); color:var(--ink); border:1px solid var(--rule); border-radius:5px; padding:2px 8px; font-size:.75rem; line-height:1.8 }
 .copy-icon:hover { background:var(--wash) }
-.footer-contact > a { margin-top:.3rem }
 .copy-control { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:.4em }
 .copy-control [role=status] { font-size:.85em }
 html:has(.copy-dialog[open]) { overflow:hidden; overscroll-behavior:none; scrollbar-gutter:stable }
@@ -238,8 +230,6 @@ html:has(.copy-dialog[open]) { overflow:hidden; overscroll-behavior:none; scroll
 @media(max-width:940px) {
   .wrap { width:calc(100% - 64px) }
   .case-intro .hero-actions { gap:8px }
-
-  .footer-grid { gap:20px }
 }
 @media(max-width:740px) {
   .wrap { width:calc(100% - 40px) }
@@ -253,13 +243,6 @@ html:has(.copy-dialog[open]) { overflow:hidden; overscroll-behavior:none; scroll
  .filters { gap:6px; margin-bottom:20px }
  .filters a { font-size:.82rem; min-height:38px; padding:5px 9px }
  .interior { padding-bottom:48px }
- .footer-grid,.footer-without-friends { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; padding:32px 0 }
- .footer-intro,.footer-contact { grid-column:1/-1 }
- .footer-without-friends nav { grid-column:1/-1 }
- .footer-without-friends .footer-list { display:flex; flex-wrap:wrap; gap:6px 22px }
- .footer-without-friends .footer-contact .contacts { display:flex; gap:8px 18px }
- .footer h2 { margin-bottom:8px }
-
 }
 @media(max-width:359px) {
   .wrap { width:calc(100% - 32px) }

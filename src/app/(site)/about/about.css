@@ -69,22 +69,8 @@
   font-weight:600;
 }
 .profile-contact .contacts { display:contents }
-.profile-contact a,.profile-contact .contact-email { display:inline-flex; align-items:center; gap:7px; min-width:0 }
-.profile-contact a { min-height:38px; text-decoration:none }
+.profile-contact a { display:inline-flex; align-items:center; gap:7px; min-width:44px; min-height:44px }
 .profile-contact a:hover { text-decoration:underline }
-.profile-contact .contact-email { gap:4px; max-width:100% }
-.profile-contact .copy-control { position:relative; flex:none; gap:0 }
-.profile-contact .copy-icon { width:34px; height:34px; border-radius:7px }
-.profile-contact [role=status]:not(:empty) {
-  position:absolute;
-  bottom:100%;
-  right:0;
-  padding:4px 10px;
-  background:var(--ink);
-  color:var(--paper);
-  border-radius:6px;
-  white-space:nowrap;
-}
 
 .profile-details {
   display:grid;
