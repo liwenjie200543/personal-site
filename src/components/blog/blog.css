@@ -137,7 +137,7 @@
 :is(.article-toc,.reading-menu) li a::before { content:counter(list-item,decimal-leading-zero) / ""; font:.8rem/1.65 var(--mono) }
 :is(.article-toc,.reading-menu) li:not([data-level="2"],[data-level="1"]) a { padding-left:1.6rem }
 :is(.article-toc,.reading-menu) li a:hover { background:var(--surface) }
-:is(.article-toc,.reading-menu) li a[aria-current] { border-color:var(--accent); color:var(--accent); font-weight:700; background:var(--wash) }
+:is(.article-toc,.reading-menu) li a[aria-current] { border-color:var(--accent); color:var(--accent); background:var(--wash); box-shadow:inset 2px 0 var(--accent) }
 :is(.article-toc,.reading-menu) li a:focus-visible { outline-offset:-2px }
 .blog-article :is(.article-toc,[id^="section-"],a,button,summary,[tabindex="0"]) {
   scroll-margin-block:calc(var(--anchor-offset) + var(--reading-gap)) 16px;

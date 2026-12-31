@@ -84,13 +84,16 @@ test('a copy confirmation leaves the code example in place at large type', async
     await document.fonts.ready
   })
   const position = () => example.evaluate(el => Math.round(el.getBoundingClientRect().top + scrollY))
+  const before = await position()
   for (const name of ['Copy share link', 'Copy code']) {
     const control = page.getByRole('button', { name, exact: true })
     await expect(control).toBeEnabled()
     await control.focus()
-    const before = await position()
     await page.keyboard.press('Enter')
     await expect(page.locator('.copy-control').filter({ has: control }).getByRole('status')).toHaveText('Copied')
+    if (name === 'Copy code') {
+      await expect(page.locator('#article-contents [aria-current]')).toHaveAttribute('href', '#section-3')
+    }
     assert.equal(await position(), before, name)
   }
 })
