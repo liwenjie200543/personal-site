@@ -110,3 +110,32 @@ test('a link to a section leaves the heading visible with a magnified, script-fr
   await page.getByRole('link', { name: 'Back to top' }).click()
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
 })
+
+test('a reader keeps the chosen section visible after turning the phone', async t => {
+  const page = await openReader(t, 844, 390)
+  await page.goto('/en' + article)
+  const selected = page.locator('#article-contents [aria-current]')
+  const heading = page.locator('#section-2')
+  await expect(selected).toHaveAttribute('href', '#section-1')
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('#article-contents a[href="#section-2"]').press('Enter')
+  await expect(heading).toBeFocused()
+  await expect(selected).toHaveAttribute('href', '#section-2')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => heading.evaluate(el => {
+    const title = el.getBoundingClientRect()
+    const mast = document.querySelector('.mast')!.getBoundingClientRect()
+    const tools = document.querySelector('.reading-controls')!.getBoundingClientRect()
+    return title.top >= mast.bottom && (title.top >= tools.bottom || title.bottom <= tools.top)
+  })).toBe(true)
+  await expect(heading).toBeInViewport({ ratio: 1 })
+  await expect(heading).toBeFocused()
+  await expect(selected).toHaveAttribute('href', '#section-2')
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect(heading).not.toBeInViewport()
+  await expect(selected).not.toHaveAttribute('href', '#section-2')
+})
