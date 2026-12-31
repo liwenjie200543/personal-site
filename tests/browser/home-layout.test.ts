@@ -64,4 +64,25 @@ test('the home page keeps the introduction and artwork legible as text grows', a
       }
     }
   })
+
+  await t.test('the Chinese introduction uses the name on the about page', async () => {
+    const heading = page.getByRole('heading', { level: 1 })
+    await page.goto('/about')
+    const aboutName = await heading.innerText()
+    await expect(heading).toHaveAccessibleName(aboutName)
+    await page.goto('/')
+    await expect(heading).toHaveAccessibleName(aboutName)
+  })
+
+  await t.test('enlarged text gives the about story most of the tablet width', async () => {
+    await page.setViewportSize({ width: 768, height: 900 })
+    await page.goto('/en/about')
+    const { width, viewport } = await page.locator('main section p').first().evaluate(async paragraph => {
+      const root = document.documentElement
+      root.style.fontSize = '200%'
+      await document.fonts.ready
+      return { width: paragraph.getBoundingClientRect().width, viewport: root.clientWidth }
+    })
+    assert.ok(width >= viewport * 2 / 3, `the story uses only ${width}px of ${viewport}px`)
+  })
 })
