@@ -77,7 +77,7 @@
   .create-first-user > form > :is(.emailAndUsername,.field-type) { margin-bottom:var(--field-gap) }
   .login__form { margin-top:var(--field-gap) }
   .login__form__inputWrap { gap:var(--field-gap); margin-bottom:0 }
-  label.field-label { color:inherit; font-size:14px; font-weight:650 }
+  label.field-label { color:inherit; font-size:14px; font-weight:650; line-height:1.45 }
   form input,button[type=submit] { min-height:var(--control-height); font-size:16px; border-radius:9px }
   .field-type:not(.error) input:enabled {
     border-color:light-dark(#8296a8,#637896);
