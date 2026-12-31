@@ -36,7 +36,7 @@ async function expectStill(page: Page) {
   assert.ok(next.boat === start.boat, 'the sailboat should stay still')
 }
 
-test('one control pauses and resumes the coast and sailboat, respecting reduced motion', async t => {
+test('the coast and sailboat stay paused across languages and respect reduced motion on reload', async t => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
   t.after(() => browser.close())
   const baseURL = process.env.SITE_URL
@@ -61,6 +61,23 @@ test('one control pauses and resumes the coast and sailboat, respecting reduced 
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-label', pause)
     await expectMotion(page)
+
+    if (!reduced) {
+      await toggle.click()
+      await expect(toggle).toHaveAccessibleName(play)
+      await page.getByRole('link', { name: 'English', exact: true }).click()
+      await expect(coast).toHaveAttribute('data-ready', 'true')
+      await expect(toggle).toHaveAccessibleName('Play scene animation')
+      await expectStill(page)
+      await toggle.click()
+      await expect(toggle).toHaveAccessibleName('Pause scene animation')
+      await expectMotion(page)
+      await toggle.click()
+    }
+    await page.reload()
+    await expect(coast).toHaveAttribute('data-ready', 'true')
+    await expect(toggle).toHaveAccessibleName('Play scene animation')
+    await expectStill(page)
     await page.close()
   }
 

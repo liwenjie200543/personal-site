@@ -12,13 +12,15 @@ export function mountCoast(hero) {
   const listeners = new AbortController()
   const { signal } = listeners
   const boat = mountSailboat(hero.querySelector('.sailboat'), signal)
+  const pauseKey = 'coast-paused'
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const scheme = matchMedia('(prefers-color-scheme: dark)')
   const scene = {
     time: 0, viewX: 0, viewY: 0, night: false, left: 0, width: 1210,
     touch: { x: 0, z: 0, time: -10 },
   }
-  let frame = 0, last = 0, visible = false, playing = !motion.matches
+  let frame = 0, last = 0, visible = false
+  let manuallyPaused = false, playing = false
   let source, sky, ocean, targetX = 0, targetY = 0
 
   function paint() {
@@ -54,7 +56,7 @@ export function mountCoast(hero) {
     }
   }
 
-  function play(enabled) {
+  function play(enabled = !manuallyPaused && !motion.matches) {
     playing = enabled
     toggle.dataset.playing = String(playing)
     const description = playing ? toggle.dataset.pause : toggle.dataset.play
@@ -62,6 +64,14 @@ export function mountCoast(hero) {
     toggle.title = description
     toggle.hidden = false
     refresh()
+  }
+
+  function restoreMotion(event) {
+    try {
+      if (event && event.storageArea !== localStorage) return
+      manuallyPaused = localStorage.getItem(pauseKey) === '1'
+    } catch {}
+    play()
   }
 
   function theme() {
@@ -135,13 +145,26 @@ export function mountCoast(hero) {
   hero.addEventListener('pointermove', steer, { signal, passive: true })
   hero.addEventListener('pointerdown', steer, { signal, passive: true })
   hero.addEventListener('pointerleave', () => { targetX = targetY = 0 }, { signal })
-  toggle.addEventListener('click', () => play(!playing), { signal })
-  motion.addEventListener('change', () => play(!motion.matches), { signal })
+  toggle.addEventListener('click', () => {
+    manuallyPaused = playing
+    play(!manuallyPaused)
+    try {
+      if (manuallyPaused) localStorage.setItem(pauseKey, '1')
+      else localStorage.removeItem(pauseKey)
+    } catch {}
+  }, { signal })
+  motion.addEventListener('change', () => play(), { signal })
+  window.addEventListener('storage', event => {
+    if (event.key === pauseKey || (event.key === null && manuallyPaused)) restoreMotion(event)
+  }, { signal })
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreMotion()
+  }, { signal })
   scheme.addEventListener('change', theme, { signal })
   document.addEventListener('visibilitychange', refresh, { signal })
   resize()
   theme()
-  play(playing)
+  restoreMotion()
 
   return () => {
     listeners.abort()
