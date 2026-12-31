@@ -97,7 +97,7 @@
 .project-status::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor }
 .project-status[data-status=active]::before { background:light-dark(#15846f,#69d6b9); box-shadow:0 0 0 3px #29a5871f }
 .project-status[data-status=completed]::before { background:var(--accent) }
-.project-copy > p { flex:1; margin-top:.65rem; color:var(--muted); font-size:.96rem; line-height:1.85; text-wrap:pretty }
+.project-copy > p { flex:1; margin-top:.65rem; color:var(--muted); font-size:.96rem; line-height:1.85; text-wrap:balance }
 .tags.project-tags { display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; margin-top:16px }
 .tags.project-tags span {
   max-width:100%;

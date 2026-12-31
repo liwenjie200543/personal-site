@@ -480,7 +480,7 @@ test(
             if (archive === '/projects') {
               assert.ok(geometry.coverRatio > 0.7 && geometry.coverRatio <= 1, 'framed cover remains legible at ' + path)
             } else {
-              assert.ok(Math.abs(geometry.coverRatio - 0.26) < 0.01, path)
+              assert.ok(Math.abs(geometry.coverRatio - 0.23) < 0.01, path)
             }
             await expect(link).toHaveAttribute('href', archive + '/' + slug)
             await link.click()

@@ -29,7 +29,7 @@
   letter-spacing:-.05em;
   overflow-wrap:anywhere;
 }
-.case-intro .page-title > p { font-size:1.04rem; line-height:1.9; text-wrap:pretty }
+.case-intro .page-title > p { font-size:1.04rem; line-height:1.9; text-wrap:balance }
 .case-intro .case-meta { margin-top:20px }
 .case-intro .hero-actions { margin-top:26px; gap:10px 16px }
 .case-intro .hero-actions a { font-size:.92rem; font-weight:650 }

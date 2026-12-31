@@ -34,6 +34,31 @@ test('phone category headings keep the word and its punctuation together', async
   }
 })
 
+test('blog titles avoid short final lines on phones and tablets', async t => {
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ baseURL: process.env.SITE_URL, reducedMotion: 'reduce' })
+
+  for (const path of ['/en/blog', '/blog']) {
+    await page.goto(path)
+    for (const width of [375, 768]) {
+      await t.test(`${path} at ${width}px`, async () => {
+        await page.setViewportSize({ width, height: 812 })
+        for (const slug of ['responsive-cover-sizes', 'draft-to-publication']) {
+          const title = page.getByRole('heading').locator(`a[href="${path}/${slug}"]`)
+          const widths = await title.evaluate(async link => {
+            await document.fonts.ready
+            return Array.from(link.getClientRects(), rect => rect.width)
+          })
+          const last = widths.at(-1) ?? 0
+          assert.ok(last > 0 && last >= Math.max(...widths) / 2, `${slug} line widths were ${widths.join(', ')}`)
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      })
+    }
+  }
+})
+
 function focusBounds(link: Locator) {
   return link.evaluate(node => {
     const style = getComputedStyle(node)
