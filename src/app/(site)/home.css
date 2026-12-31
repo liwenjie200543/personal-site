@@ -70,11 +70,11 @@
 .hero-avatar { width:36px; height:36px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 3px #ffffffc0 }
 .hero-title {
   margin:12px 0 18px -.035em;
-  font:normal clamp(4rem,7.35vw,6.6rem)/1.02 Georgia, "Times New Roman", serif;
-  letter-spacing:-.065em;
+  font:normal clamp(4rem,7.35vw,6.6rem)/1.02 var(--signature), serif;
+  letter-spacing:-.03em;
   word-spacing:.03em;
 }
-.hero-title span { color:light-dark(#ce612f,#ffb376); margin-left:.025em }
+.hero-title span { font-family:Georgia, "Times New Roman", serif; color:light-dark(#ce612f,#ffb376); margin-left:.025em }
 .hero-role { font-weight:700; font-size:clamp(1.15rem,1.75vw,1.46rem); line-height:1.5; letter-spacing:-.01em; text-wrap:balance }
 .hero-description { max-width:26em; margin-top:13px; color:light-dark(#344e65,#cfdfef); font-size:1.02rem; line-height:1.95; text-wrap:pretty }
 .hero-links,.hero-socials,.hero-socials a { display:flex; align-items:center; flex-wrap:wrap }

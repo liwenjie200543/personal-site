@@ -25,8 +25,8 @@
 .case-byline a:hover,.gallery-jump:hover { text-decoration:underline }
 .case-intro .page-title h1 {
   margin:20px 0 16px;
-  font:normal clamp(2.8rem,5.1vw,4.6rem)/1.08 Georgia,"Times New Roman",var(--display);
-  letter-spacing:-.05em;
+  font:normal clamp(2.8rem,5.1vw,4.6rem)/1.08 var(--signature),var(--display);
+  letter-spacing:-.02em;
   overflow-wrap:anywhere;
 }
 .case-intro .page-title > p { font-size:1.04rem; line-height:1.9; text-wrap:balance }

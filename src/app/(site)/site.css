@@ -2,10 +2,27 @@
 
 @font-face {
   font-family: Manrope;
-  src: url('/fonts/manrope.ttf') format('truetype');
+  src: url('/fonts/manrope.woff2') format('woff2');
   font-weight: 200 800;
   font-style: normal;
   font-display: swap;
+}
+
+@font-face {
+  font-family: Manrope;
+  src: url('/fonts/manrope-greek-cyrillic.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0370-04FF;
+}
+
+@font-face {
+  font-family: Fraunces;
+  src: url('/fonts/fraunces-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 93.5%;
 }
 
 :root {
@@ -24,6 +41,7 @@
   --pixel-mid: light-dark(#5d9dc2, #6796c5);
   --sans: Manrope, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --display: var(--sans);
+  --signature: Fraunces, Georgia, "Times New Roman";
   --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 }
 :root[data-theme=dark] { color-scheme:dark; --calendar-filter:invert(.87) hue-rotate(180deg) }

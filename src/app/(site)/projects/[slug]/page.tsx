@@ -47,6 +47,7 @@ export default async function ProjectDetail({ params }: PageProps) {
   const { t, href, en } = await getSiteLanguage()
   const project = await findProject((await params).slug)
   const cms = await getCMS()
+  const titleParts = t(project.title).split(/(?<=[\p{Ll}.])(?=\p{Lu})|(?<=[\p{Lu}\d])(?=\p{Lu}\p{Ll})/u)
   const category = typeof project.category === 'object' ? project.category : null
   const cover = imageModel(project.cover)
   const screenshots = (project.gallery ?? []).map(media => imageModel(media)).filter(media => media !== null)
@@ -67,7 +68,7 @@ export default async function ProjectDetail({ params }: PageProps) {
           </nav>
           <span className="project-status" data-status={project.status}>{t(projectStatusLabels[project.status])}</span>
         </div>
-        <h1>{t(project.title)}</h1>
+        <h1>{titleParts.flatMap((part, i) => i ? [<wbr key={i}/>, part] : part)}</h1>
         <p>{t(project.summary)}</p>
         {(project.featured || !!project.stack?.length) && <div className="case-meta tags project-tags">
           {project.featured && <span className="project-category">{t('精选项目')}</span>}

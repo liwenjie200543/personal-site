@@ -32,18 +32,14 @@
 }
 .profile-identity h1 {
   margin-left:-.035em;
-  font:normal clamp(3.2rem,7.3cqi,4.9rem)/1.08 Georgia, "Times New Roman", "Songti SC", SimSun, serif;
-  letter-spacing:-.04em;
+  font:normal clamp(3.2rem,7.3cqi,4.9rem)/1.08 var(--signature), "Songti SC", SimSun, serif;
+  letter-spacing:-.035em;
   word-spacing:.03em;
 }
 .profile-identity h1::after {
-  content:"";
-  display:inline-block;
-  width:.105em;
-  height:.105em;
-  margin-left:.055em;
-  border-radius:50%;
-  background:var(--coral);
+  content:"." / "";
+  font-family:Georgia, "Times New Roman", serif;
+  color:var(--coral);
 }
 .profile-identity > p { margin-top:10px; font-size:clamp(1rem,1.75cqi,1.18rem); line-height:1.5; font-weight:650; text-wrap:balance }
 .profile-contact {
