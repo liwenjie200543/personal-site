@@ -19,7 +19,28 @@
 .archive-tags a[aria-current] { color:var(--accent); font-weight:700; text-decoration:underline !important }
 .blog-archive .archive-tags { margin:1rem 0 1.5rem }
 .archive-results { border-top:1px solid var(--rule) }
-.archive-results .empty { padding:2rem 0 }
+.archive-empty {
+  display:grid;
+  justify-items:center;
+  gap:.5rem;
+  padding-top:clamp(28px,5vw,56px);
+  text-align:center;
+  text-wrap:balance;
+  color:var(--muted);
+}
+.archive-empty > svg { color:var(--accent) }
+.archive-empty a {
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  min-height:44px;
+  max-width:100%;
+  scroll-margin-block:7rem .5rem;
+  color:var(--accent);
+  font-size:.925rem;
+  font-weight:650;
+}
+.archive-empty a:hover { text-decoration:underline }
 .blog-pages { justify-content:center; padding-top:1.5rem; border-top:1px solid var(--rule); font-size:.925rem; color:var(--muted) }
 .blog-pages a { padding:.5rem 1rem; border-radius:8px; background:var(--surface); color:var(--accent); font-weight:650 }
 .blog-pages a:hover { background:var(--wash) }
