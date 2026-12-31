@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import './collection-cover.css'
 
 type Props = {
@@ -8,11 +8,15 @@ type Props = {
   children: ReactNode
 }
 
-// Content stays in the document even with images or JavaScript turned off.
 export function CollectionCover({ title, image, parent, children }: Props) {
+  const painting: CSSProperties & Record<'--cover-day' | '--cover-night', `url(${string})`> = {
+    '--cover-day': `url(/images/${image}.webp)`,
+    '--cover-night': `url(/images/${image}-night.webp)`,
+  }
+
   return (
     <header className="collection-cover">
-      <div aria-hidden="true" className="cover-painting" style={{ backgroundImage: 'url(/images/' + image + '.webp)' }}/>
+      <div aria-hidden="true" className="cover-painting" style={painting}/>
       {parent && <div className="cover-parent">{parent}</div>}
       <h1>{title}</h1>
       <div className="cover-meta">{children}</div>
