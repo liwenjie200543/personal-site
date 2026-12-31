@@ -67,6 +67,32 @@ test('a project status leaves room for whole words in featured work and the grid
   }
 })
 
+test('the KuseCode title can wrap only between Kuse and Code at 200% text on a phone', async t => {
+  const page = await openPage(t)
+  await page.setViewportSize({ width: 320, height: 812 })
+  await page.goto('/en/projects/kusecode')
+  const title = page.getByRole('heading', { name: 'KuseCode', exact: true })
+  const rendered = await title.evaluate(async element => {
+    document.documentElement.style.fontSize = '200%'
+    await document.fonts.ready
+    const lines = new Map<number, string>()
+    const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    while (text.nextNode()) {
+      const node = text.currentNode
+      const value = node.textContent!
+      for (let i = 0; i < value.length; i++) {
+        range.setStart(node, i)
+        range.setEnd(node, i + 1)
+        const { top, width } = range.getBoundingClientRect()
+        if (width) lines.set(top, (lines.get(top) ?? '') + value[i])
+      }
+    }
+    return [...lines.values()].join('\n')
+  })
+  assert.match(rendered, /^Kuse\n?Code$/)
+})
+
 test('source links include the visible action and project in their accessible name', async t => {
   const page = await openPage(t)
   for (const path of ['/en', '/en/projects', '/', '/projects']) {
