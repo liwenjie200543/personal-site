@@ -221,6 +221,19 @@ test(
       await expect(visitor.getByRole('link', { name: '阅读验收 ' + token, exact: true })).toBeVisible()
     })
 
+    await t.test('open article actions by keyboard and return focus to More options', async () => {
+      const post = (await cms.find({ collection: 'posts', where: { slug: { equals: slug } }, limit: 1 })).docs[0]
+      await editor.goto('/admin/collections/posts/' + post.id)
+      const more = editor.getByRole('button', { name: 'More options', exact: true })
+      await expect(more).toBeEnabled()
+      await more.press('Enter')
+      const create = editor.getByRole('link', { name: 'Create New', exact: true })
+      await expect(create).toBeFocused()
+      await editor.keyboard.press('Escape')
+      await expect(create).toBeHidden()
+      await expect(more).toBeFocused()
+    })
+
     await t.test('update the profile, create a friend, and verify mobile navigation', async () => {
       await editor.goto('/admin/globals/profile')
       await editor.locator('input[name=tagline]').fill('站点配置验收 ' + token)
