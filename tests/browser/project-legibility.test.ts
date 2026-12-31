@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { chromium } from '@playwright/test'
+import { chromium, expect, type Locator } from '@playwright/test'
 
 async function openPage(t: TestContext) {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
@@ -34,6 +34,19 @@ test('the project heading, period and count fit over the harbour at larger text 
   }
 })
 
+function splitWord(label: Locator) {
+  return label.evaluate(element => {
+    const text = element.firstChild!
+    const range = document.createRange()
+    for (const word of text.textContent!.matchAll(/\S+/g)) {
+      range.setStart(text, word.index)
+      range.setEnd(text, word.index + word[0].length)
+      if (range.getClientRects().length > 1) return word[0]
+    }
+    return null
+  })
+}
+
 test('a project status leaves room for whole words in featured work and the grid', async t => {
   const page = await openPage(t)
   for (const path of ['/en', '/en/projects', '/', '/projects']) {
@@ -46,19 +59,47 @@ test('a project status leaves room for whole words in featured work and the grid
       await page.setViewportSize({ width, height: 812 })
       for (const name of ['KuseCode', 'Personal Site']) {
         const heading = page.getByRole('heading', { name, exact: true })
-        const split = await heading.getByRole('link').evaluate(link => {
-          const text = link.firstChild!
-          const range = document.createRange()
-          for (const word of text.textContent!.matchAll(/\S+/g)) {
-            range.setStart(text, word.index)
-            range.setEnd(text, word.index + word[0].length)
-            if (range.getClientRects().length > 1) return word[0]
-          }
-          return null
-        })
+        const split = await splitWord(heading.getByRole('link'))
         assert.equal(split, null, path + ' at ' + width + 'px split a project name')
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
+  }
+})
+
+test('source links include the visible action and project in their accessible name', async t => {
+  const page = await openPage(t)
+  for (const path of ['/en', '/en/projects', '/', '/projects']) {
+    await page.goto(path)
+    const action = path.startsWith('/en') ? 'GitHub source' : 'GitHub 源码'
+    for (const name of ['KuseCode', 'Personal Site']) {
+      const project = page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) })
+      const source = project.getByRole('link').filter({ hasText: action })
+      await expect(source).toBeVisible()
+      await expect(source).toHaveAccessibleName(new RegExp(action))
+      await expect(source).toHaveAccessibleName(new RegExp(name))
+    }
+  }
+})
+
+test('contribution names and dates stay readable with a usable pull request link', async t => {
+  const page = await openPage(t)
+  await page.goto('/en')
+  const items = page.locator('.contributions li')
+  await expect(items.first()).toBeVisible()
+  for (const [width, scale] of [[375, 100], [320, 200], [768, 200]]) {
+    await page.setViewportSize({ width, height: 812 })
+    await page.evaluate(async scale => {
+      document.documentElement.style.fontSize = scale + '%'
+      await document.fonts.ready
+    }, scale)
+    for (const item of await items.all()) {
+      for (const label of await item.locator('h3, .contribution-result').all()) {
+        assert.equal(await splitWord(label), null, 'a contribution label wrapped inside a word at ' + width)
+      }
+      const link = await item.getByRole('link').boundingBox()
+      assert.ok(link && link.width >= 44 && link.height >= 44)
+      assert.ok(link.x >= 0 && link.x + link.width <= width)
     }
   }
 })
@@ -68,7 +109,7 @@ test('phone visitors get a full touch target for project details and source link
   await page.goto('/en/projects')
   for (const name of ['Grid view', 'Compact list']) {
     await page.getByRole('radio', { name }).tap()
-    for (const label of ['KuseCode project details', 'KuseCode on GitHub']) {
+    for (const label of ['KuseCode project details', 'GitHub source for KuseCode']) {
       const link = page.getByRole('link', { name: label })
       const box = await link.boundingBox()
       assert.ok(box && box.height >= 44 && box.width >= 44, name + ' has a small target for ' + label)
