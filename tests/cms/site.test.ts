@@ -350,6 +350,28 @@ test(
       await expect(visitor.locator('main')).toContainText('这是公开案例简介。')
     })
 
+    await t.test('the CMS language changes project labels and keeps the saved content', async () => {
+      const { docs } = await cms.find({ collection: 'projects', where: { slug: { equals: slug } }, limit: 1 })
+      const path = '/admin/collections/projects/' + docs[0].id
+      try {
+        for (const { lang, title, summary, status } of [
+          { lang: 'en', title: 'Project name', summary: 'Summary', status: 'Active' },
+          { lang: 'zh', title: '项目名称', summary: '项目简介', status: '进行中' },
+        ]) {
+          if (lang === 'zh') {
+            await editorContext.addCookies([{ name: 'payload-lng', value: lang, url: origin.origin }])
+          }
+          await editor.goto(path)
+          await expect(editor.locator('html')).toHaveAttribute('lang', lang)
+          await expect(editor.getByRole('textbox', { name: title })).toHaveValue('作品验收 ' + token)
+          await expect(editor.getByRole('textbox', { name: summary })).toHaveValue('这是公开案例简介。')
+          await expect(editor.getByText(status, { exact: true })).toBeVisible()
+        }
+      } finally {
+        await editorContext.addCookies([{ name: 'payload-lng', value: 'en', url: origin.origin }])
+      }
+    })
+
     await t.test('technical titles wrap without losing card text, links or covers', async () => {
       const projectTitle = 'OpenTelemetry.Instrumentation.AspNetCore'
       const postTitle = '@opentelemetry/instrumentation-undici'
