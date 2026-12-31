@@ -122,24 +122,24 @@ test(
         await mobile.setViewportSize({ width: 390, height: 844 })
         const createPath = '/admin/collections/projects/create'
         await mobile.goto(createPath)
-        await mobile.locator('[data-form-ready="true"] input[name=title]').fill('Mobile project')
-        await mobile.locator('textarea[name=summary]').fill('A project with a space in its slug.')
-        const slugInput = mobile.locator('input[name=slug]')
-        const invalidSlug = 'invalid slug'
-        let refreshReady = false
+        const title = mobile.locator('[data-form-ready="true"] input[name=title]')
+        await title.waitFor()
+        let refreshOK: boolean | undefined
         await mobile.route(createPath, async route => {
           const request = route.request()
-          const body = request.postData()
-          if (refreshReady || request.method() !== 'POST' || !body?.includes('"form-state"') || !body.includes(invalidSlug)) {
+          if (refreshOK !== undefined || request.method() !== 'POST' || !request.postData()?.includes('"form-state"')) {
             return route.continue()
           }
           const response = await route.fetch()
-          refreshReady = true
+          refreshOK = response.ok()
           await gate.promise
           await route.fulfill({ response })
         })
-        await slugInput.fill(invalidSlug)
-        await expect.poll(() => refreshReady).toBe(true)
+        await title.fill('Mobile project')
+        await mobile.locator('textarea[name=summary]').fill('A project with a space in its slug.')
+        const slugInput = mobile.locator('input[name=slug]')
+        await slugInput.fill('invalid slug')
+        await expect.poll(() => refreshOK).toBe(true)
         const [response] = await Promise.all([
           mobile.waitForResponse(res =>
             res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/projects',
@@ -154,13 +154,14 @@ test(
         const message = field.getByText(error.message, { exact: true })
         await expect(message).toBeVisible()
 
-        const refreshed = mobile.waitForResponse(res =>
-          res.request().method() === 'POST' && new URL(res.url()).pathname === createPath,
-        )
+        const releasedAt = await mobile.evaluate(() => performance.now())
         gate.resolve()
-        const refresh = await refreshed
-        expect(refresh.ok()).toBe(true)
-        await refresh.finished()
+        await mobile.waitForFunction(
+          mark => performance.getEntriesByName(location.href, 'resource').some(entry =>
+            entry instanceof PerformanceResourceTiming && entry.initiatorType === 'fetch' && entry.responseEnd >= mark,
+          ),
+          releasedAt,
+        )
         await mobile.evaluate(() => new Promise<void>(resolve => {
           requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
         }))
