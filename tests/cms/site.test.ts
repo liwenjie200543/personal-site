@@ -197,7 +197,9 @@ test(
         await preview.close()
         await publish.click()
       } finally {
-        await largeType.evaluate(style => style.remove())
+        await largeType.evaluate(style => {
+          style.parentNode?.removeChild(style)
+        })
         await editor.setViewportSize(desktop)
       }
       await poll(
