@@ -139,3 +139,18 @@ test('a reader keeps the chosen section visible after turning the phone', async 
   await expect(heading).not.toBeInViewport()
   await expect(selected).not.toHaveAttribute('href', '#section-2')
 })
+
+test('the footer link remains reachable after finishing an article', async t => {
+  const page = await openReader(t, 1440, 960)
+  await page.goto('/en' + article)
+  await expect(page.locator('.theme-button')).toBeEnabled()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')
+  const link = page.getByRole('link', { name: 'Top of page', exact: true })
+  await expect(link).toBeInViewport({ ratio: 1 })
+  const box = await link.boundingBox()
+  assert.ok(box)
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(page.locator('#main-content')).toBeFocused()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+})
