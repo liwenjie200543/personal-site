@@ -16,7 +16,15 @@ const configDir = path.dirname(fileURLToPath(import.meta.url))
 const env = getEnvironment(process.env)
 export default buildConfig({
   i18n: { supportedLanguages: { zh, en }, fallbackLanguage: 'zh' },
-  admin: { user: 'users', importMap: { baseDir: configDir } },
+  admin: {
+    user: 'users',
+    importMap: { baseDir: configDir },
+    components: {
+      graphics: { Logo: '/components/admin/Entry#EntryHeader' },
+      beforeLogin: ['/components/admin/Entry#LoginHeading'],
+      views: { createFirstUser: { Component: '/components/admin/Entry#FirstUser' } },
+    },
+  },
   collections: [Users, Posts, Projects, Categories, Tags, Friends, Media],
   globals: [Profile, SiteSettings, HomePage],
   upload: { limits: { fileSize: 12 * 1024 * 1024 } },
