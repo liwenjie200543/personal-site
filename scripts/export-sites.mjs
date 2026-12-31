@@ -118,6 +118,11 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
    themeToggle?.removeAttribute('data-state');
    for(const button of doc.querySelectorAll('.theme-button,.copy-control button,.menu-toggle,.search-trigger'))button.disabled=true;
    const navigation=doc.querySelector('.navigation-shell');if(navigation){navigation.dataset.ready='false';navigation.dataset.open='false';navigation.querySelector('button')?.setAttribute('aria-expanded','false');}
+   const article=doc.querySelector('main.blog-article');
+   if(article){
+    article.style.removeProperty('--reading-offset');
+    article.querySelectorAll('#article-contents a,.reading-menu a').forEach(link=>link.removeAttribute('aria-current'));
+   }
    if(doc.querySelector('.zoom-link')){
     const viewer=doc.createElement('script');viewer.src='/image-viewer.js';viewer.type='module';doc.head.append(viewer);
    }
@@ -134,7 +139,9 @@ export async function exportPublicSite({page,origin,hosted,outDir,repoRoot,nodeE
  await save('missing-page.css',await read('/missing-page.css'));
  const runtime=await readFile(join(repoRoot,'scripts/sites-runtime.js'),'utf8');
  const copy=await readFile(join(repoRoot,'src/components/copy.js'),'utf8');
- await save('site.js',runtime+'\n'+copy+'\ndocument.querySelectorAll("[data-copy-text]").forEach(attachCopy);\n');
+ const reading=await readFile(join(repoRoot,'src/components/blog/reading.js'),'utf8');
+ await save('site.js',runtime+'\n'+copy+'\ndocument.querySelectorAll("[data-copy-text]").forEach(attachCopy);\n'
+  +reading+'\ndocument.querySelectorAll(".reading-tools").forEach(attachReading);\n');
  for (const name of ['coast','coast-flight','coast-water','coast-paint','sailboat-model']){
   const source=await readFile(join(repoRoot,'src/components/home',name+'.js'),'utf8');
   await save(name+'.js',source+(name==='coast'?'\nmountCoast(document.querySelector(".hero"));\n':''));
